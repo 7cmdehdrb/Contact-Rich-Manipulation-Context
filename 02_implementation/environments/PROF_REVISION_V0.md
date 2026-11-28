@@ -317,6 +317,12 @@ python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline
 
 [전체 계약·기존환경 보존·실제범위·성능·미검증](../logs/2026-11-27_prof_revision_v0_3_3_ik_v1_implementation.md).
 
+### IK-v1 원통 2개 연속 Play
+
+후속 요청에 따라 시연의 최초 손 시작 자세만 일반 `Inspire-Sweep-Prof-Revision-v0_3_3`의 reset 분포로 변경했다. 실행기가 일반 task의 `object_spawn.ik_params`를 복사하며 checkpoint와 정책 설정은 IK-v1 그대로다. 일반 reset의 내부 IK solver는 유지한다. 두 번째 단계에서는 손을 재배치하지 않는다.
+
+2026-11-28 후속 요청으로 3개 시연을 2개로 간소화했다. 실행 파일 `scripts/play_three_cylinder_sequence.py`는 기존 이름을 유지한다. 기존 IK-v1 설정과 체크포인트를 로드하는 시연 전용 `ProfRevisionSequenceEnv(ProfRevisionV0_3_2Env)`이며 새 학습 task가 아니다. 중앙의 두 원통을 가까운 순서대로 왼쪽→오른쪽, 각각 6cm 이동시키도록 목표를 갱신한다. 시작 shelf XY는 (+0.035,−0.05), (−0.035,+0.05)m다. 각 단계는 부모와 같은 10초·성공 반경 3cm이며 미달도 기록하고 다음 단계로 진행한다. 물리 상태와 action/controller 상태를 보존하고, target·goal·새 단계 시작 OBB snapshot·접촉/거리 기준만 갱신한다. 물리 실패 시 전체 시연을 중단한다. [현재 실행·검증과 이전 3개 결과](../logs/2026-11-28_three_cylinder_sequence.md).
+
 ## Prof Revision v0_3_4
 
 `Inspire-Sweep-Prof-Revision-v0_3_4`는 일반 `ProfRevisionV0_3_3EnvCfg`를 직접 상속한다. Runtime `ProfRevisionV0_3_4Env`는 부모가 사용하던 `ProfRevisionV0_3_2Env`를 상속하고 상태 생성만 교체한다. 원통 타겟·장애물0–6개·목표6–12cm·기존 reset·108/176D 관측·12D 행동·물리dt0.01s/정책dt0.02s·10초episode·성공XY거리≤3cm·TCP4m/s 종료를 보존한다. IK/Hard 변형은 도입하지 않는다.
@@ -351,3 +357,29 @@ python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Prof-Rev
 ```
 
 장기 학습 결과는 미검증이다. [전체 변경 대조·검증·한계](../logs/2026-11-27_prof_revision_v0_3_4_implementation.md).
+
+## Prof Revision Hard-v0_3_4-IK
+
+전체 task ID는 `Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK`다. `ProfRevisionHardV0_3_4IKEnvCfg(ProfRevisionV0_3_4EnvCfg)`, runtime `ProfRevisionHardV0_3_4IKEnv(ProfRevisionV0_3_4Env)`, runner `ProfRevisionHardV0_3_4IKPPORunnerCfg(ProfRevisionV0_3_4PPORunnerCfg)`를 사용한다. 실험명은 `inspire_sweep_prof_revision_hard_v0_3_4_ik`다. 초기 개발 제안명v0_3_5를 대체하며 부모 보상14항·계수·state·관측108/176D·행동12D·PPO 수치·물리주기·10초·성공3cm·종료·빈curriculum을 유지한다.
+
+| 변경 | 최종 동작 |
+| --- | --- |
+| 초기 물체 영역 | 목표 영역에서 각 변6cm 추가 축소; 기준반지름4cm에서X±6/Y±36cm, 표면–선반 테두리 최소10cm |
+| 목표 영역 | footprint+기존2cm+추가2cm 여유를 적용한 직사각형; 기준반지름4cm에서X±12/Y±42cm 유지 |
+| 목표 | 시작점 면적 균등, 허용 방향 균등, 최소6cm~안전 ray 경계까지 거리 균등; 인위적 상한 없음 |
+| IK 위치 | 선반 안팎X−20~+30/Y±45cm, 기존 높이 offset1cm/jitter2cm, 최대257후보 |
+| 손 방향 | FK로 정의한 손 길이축roll±10°/pitch±5°/선반yaw±15°; 합성tilt≤10° |
+| 손가락 | 검지/중지/약지0~55%, 소지0~50%, 엄지굽힘0~30%·대립0~15%; 기존12관절mimic |
+| 초기 검사 | 전체 링크 대 선반/물체3mm 여유, 손 자체충돌OBB2mm, 경로 겹침 제외; 부모IK 품질/관절제한 |
+| 배치 | 실제 밀기 선분과 시작→선반 앞 접근 선분 예약; 목표/count/크기/yaw 보존 재시도 최대8회 |
+| reset | 선택한 관절·목표·raw/processed/previous action 동기화, 지정 행만 변경 |
+
+원통 타겟1개·장애물 요청0–6개·17-body pool을 유지한다. 이전 Hard의8종 타겟/0–10개 분포를 상속하는 환경이 아니다. 손 구조/FK 확인에서 50% 굽힘은 말단 센서 원점이 열린 상태 대비 약8–10cm 이동하여 의미 있는 자세 차이를 주었다. 엄지 대립은 제한하고 다른 손가락과의 겹침을 검사한다. 실행 중 PhysX self-collision 설정은 부모와 같고 초기 유효성만 추가한다.
+
+기존 넓은 RED를 긴 목표에 그대로 적용하면 실제 reset에서 배치가 불가능한 장면이 발생했다. 사용자 선택으로 실제 밀기/시작 접근 경로와 여유를 유지하고 그 사이 전체를 과도하게 비우던 영역만 줄였다. 원통은 실제 최대 XY 반폭을 안전 반경으로 사용한다. observer의 기존 퇴역 fallback은 유지하므로 요청/실제 장애물 수를 구분한다.
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK --num_envs 2048 --headless
+```
+
+실제64환경 측정1,424reset·부분reset·hold/finite 검사,2048행×100배치(실제64형상 재사용) 기하/IK, 공식train.py의PPO1회update를 통과했다. 장기 학습·실제2048개 PhysX clone의 전체 부하·연속 조작 개선은 미검증이다. [최종 명세](../../01_plan/environments/2026-11-28_PROF_REVISION_V0_3_5_SPEC.md) · [전체 대조·수치·실행 기록](../logs/2026-11-28_prof_revision_hard_v0_3_4_ik_implementation.md).

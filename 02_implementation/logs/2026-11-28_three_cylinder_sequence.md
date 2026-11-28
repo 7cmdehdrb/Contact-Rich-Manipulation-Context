@@ -1,0 +1,173 @@
+# IK-v1 체크포인트의 원통 연속 시연
+
+현재 구현은 아래 후속 요청에 따라 **2개·왼쪽→오른쪽**으로 간소화했다. 앞부분의 3개 배치와 결과는 변경 이력이다. 실행 파일 이름 `play_three_cylinder_sequence.py`는 기존 명령 호환을 위해 유지하지만, 현재는 2개만 생성하고 2단계에서 종료한다. 현재 기본 출력은 `outputs/two_cylinder_sequence/<실행시각>`이다.
+
+현재 손 시작 자세는 **일반 `Inspire-Sweep-Prof-Revision-v0_3_3`의 시작 분포**를 사용한다. IK-v1 체크포인트는 그대로 사용한다. 세부 변경과 검증은 마지막 후속 기록을 따른다.
+
+2026-11-28 KST. 사용자가 확인한 엇갈린 원통3개 배치를 한 장면에서 가까운 순서로 왼쪽→오른쪽→왼쪽 민다. 정책의 선반 중앙 학습 분포를 고려해 위치를 조정하며, 단계 종료 때 로봇·물체를 reset하지 않고 타겟·목표·관측 기준만 갱신한다.
+
+## 기준·범위
+
+코드 HEAD `545b03610e47f0fedaf756862caf579bf5ed262b`, 문서 HEAD `9dc6e2ab82b5fd071bc34cdd7a0dd662223e3e53`. 시작 시 IsaacLab의 기존 변경과 문서 저장소의 수치 실패 조사·인계 변경이 있었다. 이 변경과학습로그를 보존한다. [변경 전 소스6개·해시](../../../../outputs/three_cylinder_sequence_validation/before)를 저장했다.
+
+부모 task는 `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-v0_3_3-IK-v1`, 기본checkpoint는 `logs/TEMP/2026-11-28/inspire_sweep_prof_revision_v0_3_3_ik_v1/2026-11-27_19-25-38/model_16750.pt`다. 새 학습환경ID·PPO·보상 변경을 추가하지 않는다. 기존 task의 EnvCfg를 로드해 시연 실행기에서만 Scene/reset의 명시된 항목을 override하고, 별도 runtime `ProfRevisionSequenceEnv(ProfRevisionV0_3_2Env)`를 직접 생성한다.
+
+## 중앙 배치와 목표
+
+좌표는 shelf frame이며 로봇은+X쪽에서−X를 본다. 로봇 시점 왼쪽은−Y,오른쪽은+Y다. 위쪽카메라도화면오른쪽+Y·위쪽−X로 맞췄다.
+
+| 순서 | 물리 slot | 시작X/Y(m) | 목표X/Y(m) | 방향·거리 |
+| --- | --- | --- | --- | --- |
+| 1·가까움 | 0 | +0.065 / −0.05 | +0.065 / −0.11 | 왼쪽6cm |
+| 2 | 1 | 0 / +0.05 | 0 / +0.11 | 오른쪽6cm |
+| 3·안쪽 | 2 | −0.065 / −0.05 | −0.065 / −0.11 | 왼쪽6cm |
+
+세 개 모두 기존 cylinder 형상을 쓰며 실제 radius4cm·scale0.9–1.1·물성은 유지한다. 원통3개를 기존 반경2cm의 spawn 원 안에 동시에 놓을 수는 없으므로, 중앙±6.5cm의 전후 범위와 ±5cm의 좌우 시작 범위를 사용한다. 목표의 좌우 범위는 ±11cm다. 실제 cooked bounds로1cm 분리·선반 여유2cm를 검사하며 실패하면 원통 수를 줄이지 않고 중단한다.17개 고정 body 중 앞3개만 활성, 나머지14개는 부모 parking·중력 비활성 경로를 그대로 사용한다. 형상 재생성·진행 중 스폰은 없다.
+
+첫 안의 전후±6cm·좌우±2.5cm 배치는 실제8cm 지름에 맞지 않아 초기 overlap 검사에서 거부됐다. 전후±10cm·좌우±2cm로 바꾼8cm 스트로크 선행 Play는 첫 단계13.6mm 성공·2단계44.1mm 실패·3단계115.1mm 실패였다. 두 전환 모두 물리 reset0·bitwise 연속성을 확인했다. 같은 시작 배치의6cm 스트로크 녹화는 첫 단계14.9mm 성공·2단계36.7mm 실패·3단계136.6mm와 물체 전도 실패로20.72초에 중단됐다. 해당 영상·실패 metadata도 보존한다.
+
+전도 방향이 선반 안쪽−X여서 전후 범위를 더 줄이고, 원통끼리의 분리는 좌우 엇갈림으로 확보하는 위 최종 배치로 조정했다. 스트로크는 학습 거리 하한6cm다. 이 조정을 성공 보장으로 해석하지 않으며, 각 실제 실행의 결과는 완료 기록에서 구분한다.
+
+## 단계 전환 계약
+
+기존10초timeout을각단계에사용하며성공반경3cm·동시물리실패제외조건을유지한다. 목표반경첫진입만으로즉시단계를종료하지않는다. timeout에서목표미달이면실패를기록한뒤다음타겟으로전환하고,낙하/전도·선반·TCP속도물리실패면전체시연을멈춘다.
+
+자동reset호출을시연runtime의`_reset_idx`에서가로채며,두전환에서는부모`_reset_idx`·`scene.reset`·reset event·관절/물체state writer·ActionManager reset을호출하지않는다. 마지막단계후추가step도거부한다. 정책은한번load한같은인스턴스이고단계별`policy.reset`도호출하지않는다.
+
+갱신하는것은타겟ID0→1→2,목표command,현재물체pose에서다시계산한타겟/장애물초기가시OBB,타겟접촉sensor view/COM,접촉인정이력·거리증분cache,관측cache/history,episode카운터와stage별집계다. 밀어둔원통도다음단계의장애물로계속남는다. 장애물변위reference는각단계시작의실제현재위치다. 매step현재타겟의OBB를Actor에계속제공하지않으며,단계시작snapshot을다음전환까지고정하는부모계약을유지한다.
+
+유지하는것은팔·손관절위치와속도,로봇root,모든물체의pose/velocity,선반state,raw action/이전action,ActionTermtensor와OSCtensor다. 전환직전·직후이들전체buffer를복제해`torch.equal`로검사하고하나라도바뀌면중단한다. 전체손/F/T의물리상태와변화비용이력은유지하며,관측cache만새표본을읽도록무효화한다.
+
+## 코드와 부모 보존
+
+- [공통 계산](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/common/prof_revision_sequence.py): 고정중앙배치·관측용role순서변환·현재물체의가시성snapshot·target접촉view선택. observer입력만target-first로재정렬하고물리body나pose는재정렬하지않는다. `_obb_sources`는실제물리slot으로되돌린다.
+- [Runtime](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/runtime/prof_revision.py): 부모에기본geometry/target-speed hook을추가하고기존slot0동작을유지한다. 자식만현재stage의body를사용한다.
+- 기존`update_geometry`·`ContactSamples.capture`의`target_index=0`기본값을보존하고자식에서만0/1/2를전달한다. 접촉force·COM·trackedOBB·Formation·거리·성공판정의대상이같다.
+- [실행기](../../../../src/inspire_sweep_baseline/scripts/play_three_cylinder_sequence.py): 기존IK-v1cfg·PPO로드,한장면의최대3×10초Play,선택적3시점녹화,trace·단계결과·전환audit저장. 기존학습등록·EnvCfg·Reward·Scene선언은수정하지않는다.
+- [검사](../../../../src/inspire_sweep_baseline/tests/test_prof_revision_sequence.py): 원통수·실제크기/여유·중앙범위·목표거리·overlap거부·물리pose를쓰지않는OBB role변환·target접촉index전달.
+
+## 실행
+
+프로젝트루트에서IsaacLab환경을활성화한다. 기본checkpoint를변경하려면`--checkpoint`를지정한다. GUI는10초씩3번연속실행한후종료한다.
+
+```powershell
+python src/inspire_sweep_baseline/scripts/play_three_cylinder_sequence.py --real-time
+python src/inspire_sweep_baseline/scripts/play_three_cylinder_sequence.py --headless --record
+```
+
+기본출력은`outputs/three_cylinder_sequence/<실행시각>`이며`--output-dir`로지정할수있다. 세영상은`high_angle.mp4`, `rear_eye_level.mp4`, `inside_top_down.mp4`다. 정책50Hz·기본녹화25fps·960×540. `--record-every`는렌더주기만바꾸며정책/물리는바꾸지않는다. `--stage-seconds`는기본10초이며짧게지정한실행은lifecycle시험으로구분한다.
+
+산출물`metadata.json`에checkpoint해시·실제단계별성공·최종오차·각물체좌표·전환buffer검사·물리reset수,`trace.npz`에매step관절/물체state·target/stage·목표·행동·보상을저장한다. 새학습과수렴평가가아니다. 검증결과는아래완료기록으로이어진다.
+
+## 최종 배치의 실제 실행 결과
+
+`compact_play`는 기본 seed42, 단계별 10초, 동일한 model16750으로 실행했다. 1500 policy step / 30초를 완료했다. 두 번의 단계 전환에서 관절·물체·선반·action·controller tensor가 모두 동일했고, 최초 reset 이후 추가 물리 reset은 0회였다. 물리 실패는 없었다.
+
+| 단계 | 방향 | 10초 종료 시 XY 오차 | 3cm 성공 |
+| --- | --- | --- | --- |
+| 1 | 왼쪽 | 20.9mm | 성공 |
+| 2 | 오른쪽 | 82.2mm | 실패 |
+| 3 | 왼쪽 | 80.1mm | 실패 |
+
+이는 연속 실행과 역할 전환의 검증이며, 세 물체를 모두 성공적으로 밀었다는 결과가 아니다. 중앙에 모은 배치라도 체크포인트가 후속 단계의 새로운 손 자세와 물체 상태에 일반화한다는 보장은 없다. 성공을 만들기 위한 중간 관절/물체 보정, 정책 외 제어, 숨겨진 reset은 추가하지 않았다. 여러 seed의 성공률이나 새 학습 성능은 평가하지 않았다.
+
+[비녹화 실행 metadata](../../../../outputs/three_cylinder_sequence_validation/compact_play/metadata.json) · [step별 trace](../../../../outputs/three_cylinder_sequence_validation/compact_play/trace.npz). 녹화 유무에 따라 PhysX 접촉 궤적이 조금 달라질 수 있으므로 녹화 실행 결과는 별도로 기록한다. 이전 배치의 실패 실행도 validation 폴더에 남겼다. 이전 `central_play`와 `central_6cm_record`의 trace는 단계 경계에서 distance가 다음 목표 기준으로 저장되는 문제가 있었고, 최종 실행 전 이를 고쳤다. 이전 실행의 종료 오차는 metadata의 stage_results가 기준이다.
+
+## 검사와 최종 대조
+
+CPU 검사 명령:
+
+```powershell
+python -m pytest src/inspire_sweep_baseline/tests/test_prof_revision_sequence.py src/inspire_sweep_baseline/tests/test_prof_revision.py src/inspire_sweep_baseline/tests/test_prof_revision_precision.py src/inspire_sweep_baseline/tests/test_stabilize_sweep.py -q -p no:cacheprovider --basetemp outputs/three_cylinder_sequence_validation/pytest_final2_tmp
+```
+
+164개 통과, 기존 ONNX deprecation warning 1개. 새 배치 4개 검사는 실제 bounds 기반 분리/여유, 과대 크기 거부, 물리 pose를 유지하는 target/OBB 역할 전환, 접촉 COM의 physical slot 전달을 확인했다. CPU OBB 역할 검사에는 observer stub을 사용했다. 기존 observer의 Windows CPU native kernel은 fmin/fmax 컴파일 오류가 있어 CUDA 경로를 실제 Play에서 확인했다. 원래 observer 구현은 수정하지 않았다.
+
+| 항목 | 변경 전후 대조 |
+| --- | --- |
+| Gym 등록, EnvCfg, PPO, Reward, Termination, Curriculum | 기존 선언 보존. 시연에만 1환경·고정 배치·원통 3개·촬영 설정 적용 |
+| Scene/Event 원본 파일 | 저장한 변경 전 SHA256과 동일 |
+| 부모 runtime | geometry와 target speed의 기본 slot0 hook 추가 및 해당 호출 3곳 치환 |
+| 기존 runtime 자식 클래스 | AST 동일 |
+| 공용 geometry/contact | 선택 인자 `target_index=0` 추가. 기존 호출의 기본 동작 보존 |
+| 새 시연 runtime | target physical slot0→1→2, 새 관측 snapshot, 관측/목표/단계 cache 갱신 |
+| 물리 상태, action/OSC 상태 | 두 전환에서 `torch.equal` 검사 통과 |
+| 학습 로그와 체크포인트 | 정리·변경·새 학습 없음 |
+
+[소스 대조](../../../../outputs/three_cylinder_sequence_validation/source_audit.json) · [CPU 결과](../../../../outputs/three_cylinder_sequence_validation/pytest_final2.log). 정적 보존 검사와 실제 정책 성공을 구분한다.
+
+## 최종 녹화 실행
+
+다음 명령으로 최종 배치를 실제 녹화했다. 영상은 3개 모두 640×360, 25fps, 750frame, 30초이며 첫/마지막 frame 디코딩과 초기/종료 이미지 확인을 마쳤다.
+
+```powershell
+python src/inspire_sweep_baseline/scripts/play_three_cylinder_sequence.py --headless --record --width 640 --height 360 --output-dir outputs/three_cylinder_sequence_validation/compact_record
+```
+
+녹화 실행도 1500step·두 전환·물리 reset 0회다. 전환마다 55개 물리/action/controller buffer가 정확히 보존됐다. 첫 단계 오차 23.0mm로 성공, 두 번째 97.8mm·세 번째 166.0mm로 실패했다. 중간에 다른 원통도 접촉으로 이동했으며, 후속 단계는 그 상태에서 시작했다. 세 번째는 옆 방향 외에 선반 안쪽으로 크게 밀렸고 최종 frame에서 선반 가장자리로 이동한 것이 보인다. 30초 내 종료 term에 의한 물리 실패는 발생하지 않았지만, 이는 바람직한 최종 위치나 안정성을 의미하지 않는다. 같은 seed 비녹화 실행과의 차이는 물리 실행 결과로 그대로 보존한다.
+
+[위에서 본 영상](../../../../outputs/three_cylinder_sequence_validation/compact_record/inside_top_down.mp4) · [높은 시점](../../../../outputs/three_cylinder_sequence_validation/compact_record/high_angle.mp4) · [후면 눈높이](../../../../outputs/three_cylinder_sequence_validation/compact_record/rear_eye_level.mp4) · [녹화 실행 metadata](../../../../outputs/three_cylinder_sequence_validation/compact_record/metadata.json) · [trace·영상 검증](../../../../outputs/three_cylinder_sequence_validation/video_validation.json).
+
+기존 부모 계열의 실제 Isaac Sim 회귀 검사도 실행했다:
+
+```powershell
+python src/inspire_sweep_baseline/scripts/check_prof_revision.py --task Inspire-Sweep-Prof-Revision-v0_3_1 --headless --num-envs 4 --output outputs/three_cylinder_sequence_validation/parent_smoke.json
+```
+
+`PROF_REVISION_SMOKE_PASSED` 확인. 4환경에서 108D/176D 입력, 부분 reset, 자동 timeout, 고정 actor OBB와 live OBB 추적, 손가락 EEF frame, JIT export 등 기존 검사 통과. 이는 변경된 공유 함수의 기본 slot0 경로 회귀 검사다. 실제 IK-v1 체크포인트는 위 연속 Play에서 검증했다. [회귀 결과](../../../../outputs/three_cylinder_sequence_validation/parent_smoke.json).
+
+변경 Python 파일 6개에 대한 py_compile, 변경 Markdown 5개 수식 검사, 문서 4개 링크/anchor 검사(내부483·workspace 외부17, 오류0), 코드·문서 저장소 `git diff --check`를 통과했다. 최초 사용자 변경과 기존 학습 로그는 보존했다. 새 학습이나 연속 시나리오에 대한 정책 개선은 수행하지 않았다.
+
+## 후속: 원통 2개로 간소화
+
+사용자가 세 물체 대신 두 물체를 양옆으로 미는 간단한 시연을 요청했다. 기존 시연을 직접 수정했다. 이전 3단계 구현과 영상은 위 이력으로 남기며 현재 실행은 2단계다. 파일 이동 없이 기존 실행 파일 이름을 유지했다.
+
+| 항목 | 이전 | 현재 |
+| --- | --- | --- |
+| 활성 물체 / 단계 | 3 / 3 | 2 / 2 |
+| 방향 | 왼쪽→오른쪽→왼쪽 | 왼쪽→오른쪽 |
+| 시작 shelf XY(m) | (+.065,−.05), (0,+.05), (−.065,−.05) | (+.035,−.05), (−.035,+.05) |
+| 목표 shelf XY(m) | (+.065,−.11), (0,+.11), (−.065,−.11) | (+.035,−.11), (−.035,+.11) |
+| 종료 단계 | 3단계 후 | 2단계 후 |
+| 기본 출력 | outputs/three_cylinder_sequence | outputs/two_cylinder_sequence |
+
+두 원통을 앞뒤로 더 중앙에 모으면서, 좌우 10cm 간격으로 실제 지름 최대 8.8cm와 최소 1cm의 분리 여유를 유지한다. 17-body pool 중 처음 두 개만 활성화하고 나머지 15개는 기존 parking 경로로 처리한다. 목표 이동 거리 6cm, 각 단계 10초, 성공 반경 3cm, 동일 checkpoint/model16750과 정책 입력·행동·보상·제어·물리 실패 종료 조건은 그대로다. 단계 전환은 한 번만 발생한다. 목표 미달도 기록하고 다음 단계로 진행하며, 물리 실패 시 중단한다.
+
+수정 범위는 시연용 layout, 시연 runtime의 단계 종료/기록, 실행기의 활성 수/trace/결과 집계, 관련 검사·문서다. 공용 geometry/contact 기본 경로와 기존 학습 환경 설정은 이번 후속에서 수정하지 않았다. `SEQUENCE_COUNT`와 `DIRECTIONS`로 배치·종료·저장 개수를 일치시켰다. 출력 sentinel은 `TWO_CYLINDER_SEQUENCE_RESULT`다.
+
+현재 실행 명령:
+
+```powershell
+python src/inspire_sweep_baseline/scripts/play_three_cylinder_sequence.py --real-time
+python src/inspire_sweep_baseline/scripts/play_three_cylinder_sequence.py --headless --record --width 640 --height 360 --output-dir outputs/two_cylinder_sequence_validation/record
+```
+
+두 물체 배치·겹침 거부·물리 pose를 쓰지 않는 target 역할 전환·실제 contact slot 선택에 대한 4개 CPU 검사를 통과했다. 기존 전체 164개 및 부모 live 회귀 검사는 앞선 3개 구현 때 실행한 기록이며, 이번 후속에서 그 결과를 새로 실행한 것처럼 해석하지 않는다.
+
+최종 seed42/model16750 녹화 실행은 1000 policy step·20초·2단계를 완료했다. 첫 단계는 24.5mm 오차로 성공, 두 번째는 58.6mm로 실패했다. 물리 실패 종료는 없었다. 단계 전환은 1회, 최초 reset 이후 물리 reset 0회였으며 55개 물리/action/controller buffer 동일성 검사를 통과했다. 두 번째 물체는 오른쪽으로 이동했지만 선반 안쪽으로도 치우쳐 목표 반경을 충족하지 못했다. 성공을 보장하도록 정책을 수정하거나 중간 상태를 보정하지 않았다. 이 1회 실행의 1/2 성공을 일반 성공률로 해석하지 않는다.
+
+세 영상 모두 640×360·25fps·500frame·20초이며 첫/마지막 frame 디코딩, 초기/종료 이미지, trace의 2-body shape와 stage 경계·finite 검사를 통과했다. 변경 Python 4개 py_compile도 통과했다. 문서 수식·링크 및 두 저장소 diff 공백 검사를 완료했다.
+
+[현재 위 시점 영상](../../../../outputs/two_cylinder_sequence_validation/record/inside_top_down.mp4) · [높은 시점](../../../../outputs/two_cylinder_sequence_validation/record/high_angle.mp4) · [후면 눈높이](../../../../outputs/two_cylinder_sequence_validation/record/rear_eye_level.mp4) · [현재 결과 metadata](../../../../outputs/two_cylinder_sequence_validation/record/metadata.json) · [trace·영상 검사](../../../../outputs/two_cylinder_sequence_validation/validation.json).
+
+## 후속: 일반 환경의 손 시작 자세 사용
+
+사용자는 손 시작점을 IK 변형이 아닌 환경 기준으로 맞추도록 요청했다. 비교 대상은 체크포인트 환경의 직접 부모인 일반 `Inspire-Sweep-Prof-Revision-v0_3_3`으로 해석했다. 시연 실행기에서 이 task의 원본 EnvCfg를 로드하고 `events.object_spawn.params['ik_params']`만 deepcopy하여 덮어쓴다. 정책/runner/task 로드는 IK-v1/model16750 그대로이며, 학습 환경 선언과 공용 reset 함수는 수정하지 않는다.
+
+기존 IK-v1 시작 설정 `initial_pose_mode='shelf_area_v1'`, `initial_x_bounds=(-.2,.3)`, `front_y_bounds=(-.25,.25)` 대신 일반 환경의 `front_clearance=(.08,.10)`, `lateral_offset=(.10,.18)`, `height_jitter=.02`, `height_offset=.01`을 그대로 사용한다. 일반 환경도 관절 해를 구할 때 내부적으로 Warp IK를 사용한다. 이번 변경은 일반 환경의 기존 시작 위치/자세 생성 경로를 사용하는 것이며 reset solver 자체를 제거하는 것은 아니다.
+
+두 원통 배치·좌→우 목표·각 10초·중간 물리/action/controller 상태 보존은 유지한다. 최초 시작 자세만 바뀌며 두 번째 물체로 전환할 때 손을 일반 시작점으로 되돌리지 않는다. `metadata.json`에 `hand_start_reference_task`, 실제 `hand_start_params`, 최초 EEF world 위치와 관절 상태를 추가해 적용 여부를 확인할 수 있게 했다.
+
+검증 실행 명령:
+
+```powershell
+python src/inspire_sweep_baseline/scripts/play_three_cylinder_sequence.py --headless --record --width 640 --height 360 --output-dir outputs/two_cylinder_sequence_validation/base_start_record
+```
+
+실제 seed42/model16750 실행은 1000step·20초·2단계를 완료했고 **2/2 성공**했다. 각 단계 종료 XY 오차는 10.2mm, 5.4mm다. 단계 전환 1회에서 55개 물리/action/controller buffer의 동일성이 유지됐고 추가 물리 reset은 0회였다. 초기 EEF world 위치는 (−0.403416, +0.069146, 1.219411)m였다. 1회 실행의 결과이며 여러 seed의 성공률 검증은 아니다.
+
+이전 실행의 저장 config와 비교하면 `initial_pose_mode`, `initial_x_bounds`, `front_y_bounds` 제거 및 출력 log_dir 외 차이가 없었다. 실제 metadata의 시작 파라미터도 일반 환경과 일치한다. [설정 대조](../../../../outputs/two_cylinder_sequence_validation/base_start_config_audit.json).
+
+3개 영상은 모두 640×360·25fps·500frame·20초다. 첫/마지막 frame 디코딩, 초기/최종 이미지, trace의 physical body 수와 stage 경계·finite 검사를 통과했다. 실행기 py_compile, 변경 Markdown의 수식·링크 및 두 저장소의 diff 공백 검사도 통과했다. 앞선 CPU/부모 회귀 검사를 이번 손 시작 변경에서 다시 실행한 것은 아니다.
+
+[최신 위 시점 영상](../../../../outputs/two_cylinder_sequence_validation/base_start_record/inside_top_down.mp4) · [높은 시점](../../../../outputs/two_cylinder_sequence_validation/base_start_record/high_angle.mp4) · [후면 눈높이](../../../../outputs/two_cylinder_sequence_validation/base_start_record/rear_eye_level.mp4) · [실제 결과](../../../../outputs/two_cylinder_sequence_validation/base_start_record/metadata.json) · [검증 기록](../../../../outputs/two_cylinder_sequence_validation/base_start_validation.json).

@@ -1,5 +1,13 @@
 # Revision · Holding · Final 환경 안내
 
+2026-11-28 후속: **Hard-v0_3_4-IK 초기 물체에만 각 변6cm 추가 여유**를 적용했다. 기준반지름4cm에서 초기 중심 X±6/Y±36cm, 물체 표면–테두리 최소10cm다. 목표 영역·IK·보상은 유지한다. 관련26검사와 실제384초기화/부분8행 reset 통과. [후속 변경·검증](logs/2026-11-28_prof_revision_hard_v0_3_4_ik_implementation.md#후속--초기-타겟-스폰-영역-축소).
+
+2026-11-28 **Hard-v0_3_4-IK 구현**: `Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK`는 v0_3_4 보상/runtime을 상속하고 넓은 물체/목표 영역·최소6cm~안전 경계 목표·IK 안팎 위치·손 방향/굽힘 랜덤화를 결합한다. 원통 타겟·장애물0–6개 유지. 사용자 선택에 따라 실제 밀기 경로와 시작 접근 공간을 유지하면서 과도한 RED 예약만 축소했다. 실제64환경1,424reset·PPO1회 update,2048행×100배치 기하/IK 검증 통과. 초기 제안명v0_3_5는 대체됐다. [계약·학습](environments/PROF_REVISION_V0.md#prof-revision-hard-v0_3_4-ik) · [구현·검증](logs/2026-11-28_prof_revision_hard_v0_3_4_ik_implementation.md) · [최종 명세](../01_plan/environments/2026-11-28_PROF_REVISION_V0_3_5_SPEC.md).
+
+두 원통 시연의 최초 손 시작 자세는 일반 v0_3_3 분포로 변경했다. 정책은 IK-v1 checkpoint를 유지하며 단계 사이 물리 상태를 보존한다.
+
+2026-11-28 후속: **IK-v1 원통 2개 연속 시연**으로 간소화했다. 기존 실행 파일 이름을 유지하며 중앙 두 원통을 왼쪽→오른쪽으로 각각 6cm 민다. 각 10초 후 물리/action/controller 상태를 보존한 채 target·goal·관측을 갱신한다. [실행·변경 이력·검증](logs/2026-11-28_three_cylinder_sequence.md).
+
 2026-11-27: **Prof Revision v0_3_4 추가**. 일반 v0_3_3 직접 상속, retreat −100·팔/손 action-rate 및 joint-velocity 각각 통합·현재 유효 접촉에 맞춘 방향 gate·장애물 허용5N·손목 변화 허용5N/0.3Nm. 기존 그룹별 cap·나머지 Manager·Scene/reset·PPO 수치를 유지한다. [계약·학습](environments/PROF_REVISION_V0.md#prof-revision-v0_3_4) · [변경·검증](logs/2026-11-27_prof_revision_v0_3_4_implementation.md).
 
 2026-11-27 후속: **Prof Revision IK-v1 reset 후보 소진 수정**. 기존14후보가 모두 충돌할 때만 승인된 동일 범위의 양측9×9×3 격자를 최대3회 batch로 검사한다. 보상·Scene·EEF 범위와 기존IK 보존. 재현 회귀·2,097,152장면 후보 검사·실제128환경 검증 통과. [원인·수정·검증](logs/2026-11-27_prof_revision_v0_3_3_ik_v1_implementation.md).
