@@ -1,12 +1,18 @@
 # Prof Revision 환경 계통과 학습 기록
 
-구성 기준일: **2026-11-26**, 학습 상태 사용자 보고 기준일:2026-11-25. 대상은 `src/inspire_sweep_baseline`의 Prof Revision 9개 환경이다. 학습 상태·행동 관찰·후속 결정은 최신 사용자 보고를 반영하고, 구현 구성은 실제 EnvCfg·RewardsCfg·TerminationsCfg·PPOCfg를 기준으로 정리했다. 상세 구현 계약은 [Prof Revision v0와 파생 환경](PROF_REVISION_V0.md)을 따른다.
+구성 기준일: **2026-11-29**. 대상은 `src/inspire_sweep_baseline`의 `prof_revision_envs.py`에 정의되고 패키지 `__init__.py`에 등록된 **Prof Revision 15개 환경**이다. EnvCfg·등록 ID·runtime·Scene/Event·보상·종료·PPO를 현재 작업트리 코드와 대조했다. 상세 구현 계약은 [Prof Revision v0와 파생 환경](PROF_REVISION_V0.md)을 따른다.
+
+**학습 현황 최신 보고일: 2026-11-29(KST), 출처: 사용자.** `.180`·`.30`·`.250`의15개 환경 위치·성공률·행동 관찰을 [5절 최신 현황](#5-학습-위치와-진행-현황-메모)과 [6절 해석·우선사항](#6-학습-결과와-행동-메모)에 병합했다. GPU·실제 run 경로·checkpoint·평가 조건은 미제공이며 원격 프로세스나 지표를 독립 확인하지 않았다. 2026-11-25 보고와 기존 평가·구현 검증은 날짜가 명시된 이력으로 보존한다. [문서 갱신·검증 범위](../logs/2026-11-29_prof_revision_family_document_refresh.md).
+
+현재 학습 진행이 명시된 분기는 `.180`의 **Hard-v0_3_4-IK 재학습(약1k에서 약40%)**, `.30`의 **v0_3_4(약96%)**, `.250`의 **v0_3_3-IK-v1(약90%)**다. **Hard-v0_3_3의 Wrist3 급회전·반복 Termination은 반드시 해결해야 할 중요 사항**으로 기록한다. Hard-v0_3_4-IK의90%는 달성값이 아닌 사용자 기대다.
+
+2026-11-29 코드 대조: 누락된 `v0_3_3`, `Hard-v0_3_3`, `v0_3_3-IK`, `v0_3_3-IK-v1`, `v0_3_4`, `Hard-v0_3_4-IK`를 추가했다. 최신 Hard-IK는 **v0_3_4 직접 자식이며 원통·장애물 최대6개**다. 기존 Hard의 타겟8종·장애물 최대10개 구성과 구분한다.
 
 2026-11-26: **v0_3_2 추가**. v0_3_1을 직접 상속하여 거리 기반 힘 영향 완화·중심 정밀도·보상 비율 변경을 적용한다. 성공3cm·기존TCP 종료·관측·제어·과업 분포·PPO 수치는 보존한다. [상세 계약](PROF_REVISION_V0.md#prof-revision-v0_3_2) · [최종 대조·검증](../logs/2026-11-26_prof_revision_v0_3_2_implementation.md). 아래 기존8개 환경의 학습 상태 보고를 새 환경의 장기 학습 결과로 해석하지 않는다.
 
-## 현재 학습 현황 — 2026-11-25 최신 사용자 보고
+## 학습 현황 이력 — 2026-11-25 사용자 보고
 
-**v0_1·v0_2는 원하는 수준의 결과가 나오지 않아 의도적으로 학습을 중단했고, v0_3은 학습을 지속한다.** Joint Velocity 강제 종료 대신 EEF/TCP 선속도 터미네이션을 사용하는 방향으로 전환하기로 확정했다. 학습 상태는 사용자 보고이며 원격 프로세스를 별도로 확인하거나 중단한 기록이 아니다.
+**당시 보고: v0_1·v0_2는 원하는 수준의 결과가 나오지 않아 의도적으로 학습을 중단했고, v0_3은 학습을 지속했다.** Joint Velocity 강제 종료 대신 EEF/TCP 선속도 터미네이션을 사용하는 방향으로 전환하기로 확정했다. 학습 상태는 당시 사용자 보고이며 원격 프로세스를 별도로 확인하거나 중단한 기록이 아니다.
 
 | 마지막 보고 서버 | 환경 | 최신 상태 | 관찰·판단 |
 | --- | --- | --- | --- |
@@ -20,7 +26,7 @@
 | Reach5cm-v0 | .250 | 결과가 v0과 차이 없고 같은 우회 종료 문제로 직접 중단. 향후 사용 안 함 |
 | v1 | .180 | 생각보다 학습이 잘 됐으나 Joint 문제 우선 해결을 위해 직접 중단한 기존 상태 유지. 손가락 보상식은 v0_3_1에서 재사용 |
 
-2026-11-24에는 v0_1·v0_2·v0_3 모두 학습 중이라고 보고됐으나, 위2026-11-25 상태가 이를 대체한다. v0_1의 당시 “느리지만 성공률이 조금씩 상승” 관찰은 학습 지속 결정을 의미하지 않는다. 서버 약칭은 마지막 보고 위치이며, 중단 후 서버 재배치와 새 파생 환경의 장기 학습 시작 여부는 보고되지 않았다.
+2026-11-24에는 v0_1·v0_2·v0_3 모두 학습 중이라고 보고됐으나, 위2026-11-25 상태가 당시 보고를 대체했다. v0_1의 당시 “느리지만 성공률이 조금씩 상승” 관찰은 학습 지속 결정을 의미하지 않는다. 당시 미보고였던 새 분기의 서버·성과는5절의2026-11-29 보고로 갱신했다. 과거 중단 기록은 명시적인 재개 보고가 없는 한 재개로 바꾸지 않는다.
 
 v0_3을 기준으로 두 실험을 분리한다. **Hard-v0_3은 과업 난도를 높여 기존 기본 구성이 고난도 조건에도 유효한지 확인**하고, **v0_3_1은 만족스럽지 않은 손가락 자세를 개선하기 위해 손가락 보상에 거리·각도 결합을 도입**한다. 두 환경의 구현 검증 완료와 장기 학습 결과는 구분한다.
 
@@ -37,13 +43,19 @@ flowchart TD
     B --> D[v0_3: 면 선호 제거 + TCP 속도 종료]
     D --> F[v0_3_1: 손가락 거리와 각도 합산만 추가]
     F --> P[v0_3_2: 거리 정밀도와 힘 영향 완화 + 보상 비율 변경]
+    P --> Q[v0_3_3: 이탈 비용 -120]
+    Q --> HQ[Hard-v0_3_3: 8종 타겟과 장애물 0-10]
+    Q --> IK[v0_3_3-IK: 전면 연속 시작 영역]
+    Q --> IK1[v0_3_3-IK-v1: 선반 안팎 EEF 시작창]
+    Q --> N[v0_3_4: 비용 통합과 접촉 방향 조건 변경]
+    N --> W[Hard-v0_3_4-IK: 넓은 작업영역과 손 결합 reset]
     D --> H[Hard-v0_3: 긴 목표 + 장애물 0-10 + 8종 타겟]
     B --> E[v1: 손가락 거리와 각도 결합 + 관절 종료 사건 비용]
 ```
 
 **Reach5cm-v0, v0_1, v0_2, v0_3, v1은 모두 v0의 직접 자식**이다. 버전 번호가 순서대로 이어져도 v0_3이 v0_2를 상속하거나 v1이 v0_1을 상속하는 구조가 아니다. 예를 들어 v0_3에는 v0_2의 margin 비용과 종료 사건 비용이 들어가지 않는다.
 
-베이스 `ProfRevisionEnvCfg`는 Isaac Lab의 `ManagerBasedRLEnvCfg`를 직접 상속한다. Single Contact를 기능 기준으로 삼았지만 해당 EnvCfg를 Python 부모로 두지 않는다. 기존8개 환경은 실행 클래스 `runtime.prof_revision:ProfRevisionEnv`를 재사용한다. v0_3_2만 그 직접 자식인 `ProfRevisionV0_3_2Env`에서 상태 생성·추가telemetry를 확장한다.
+베이스 `ProfRevisionEnvCfg`는 Isaac Lab의 `ManagerBasedRLEnvCfg`를 직접 상속한다. Single Contact를 기능 기준으로 삼았지만 해당 EnvCfg를 Python 부모로 두지 않는다. **EnvCfg 상속과 등록된 runtime 클래스는 별개**이며 실행 클래스 대응은 아래 표를 따른다.
 
 | 환경 | 전체 Gym task ID | EnvCfg 클래스 | 직접 부모 |
 | --- | --- | --- | --- |
@@ -54,8 +66,25 @@ flowchart TD
 | v0_3 | `Inspire-Sweep-Prof-Revision-v0_3` | `ProfRevisionV0_3EnvCfg` | `ProfRevisionEnvCfg` |
 | v0_3_1 | `Inspire-Sweep-Prof-Revision-v0_3_1` | `ProfRevisionV0_3_1EnvCfg` | `ProfRevisionV0_3EnvCfg` |
 | v0_3_2 | `Inspire-Sweep-Prof-Revision-v0_3_2` | `ProfRevisionV0_3_2EnvCfg` | `ProfRevisionV0_3_1EnvCfg` |
+| v0_3_3 | `Inspire-Sweep-Prof-Revision-v0_3_3` | `ProfRevisionV0_3_3EnvCfg` | `ProfRevisionV0_3_2EnvCfg` |
+| Hard-v0_3_3 | `Inspire-Sweep-Prof-Revision-Hard-v0_3_3` | `ProfRevisionHardV0_3_3EnvCfg` | `ProfRevisionV0_3_3EnvCfg` |
+| v0_3_3-IK | `Inspire-Sweep-Prof-Revision-v0_3_3-IK` | `ProfRevisionV0_3_3IKEnvCfg` | `ProfRevisionV0_3_3EnvCfg` |
+| v0_3_3-IK-v1 | `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-v0_3_3-IK-v1` | `ProfRevisionV0_3_3IKV1EnvCfg` | `ProfRevisionV0_3_3EnvCfg` |
+| v0_3_4 | `Inspire-Sweep-Prof-Revision-v0_3_4` | `ProfRevisionV0_3_4EnvCfg` | `ProfRevisionV0_3_3EnvCfg` |
+| Hard-v0_3_4-IK | `Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK` | `ProfRevisionHardV0_3_4IKEnvCfg` | `ProfRevisionV0_3_4EnvCfg` |
 | Hard-v0_3 | `Inspire-Sweep-Prof-Revision-Hard-v0_3` | `ProfRevisionHardV0_3EnvCfg` | `ProfRevisionV0_3EnvCfg` |
 | v1 | `Inspire-Sweep-Prof-Revision-v1` | `ProfRevisionV1EnvCfg` | `ProfRevisionEnvCfg` |
+
+`v0_3_3-IK-v1`은 **`inspire_sweep_baseline/` 네임스페이스를 포함한 전체 ID**로 실행한다. 일반 IK와 IK-v1은 모두 일반 v0_3_3의 직접 자식이며 서로를 상속하지 않는다. Hard-v0_3_3도 Hard-v0_3의 EnvCfg를 상속하지 않고 Hard Scene/Event를 재사용한다. `v0_3_5` 또는 `Hard-v0_3_4`라는 별도 등록은 없다.
+
+| 대상 환경 | 등록 runtime (`inspire_sweep_baseline.runtime.prof_revision:` 뒤 클래스) | 직접 runtime 부모·역할 |
+| --- | --- | --- |
+| v0, Reach5cm-v0, v1, v0_1, v0_2, v0_3, Hard-v0_3, v0_3_1 | `ProfRevisionEnv` | `ManagerBasedRLEnv`; 공통 관측·접촉·종료 수명주기 |
+| v0_3_2, v0_3_3, Hard-v0_3_3, v0_3_3-IK, v0_3_3-IK-v1 | `ProfRevisionV0_3_2Env` | `ProfRevisionEnv`; 정밀도 상태·추가 지표 |
+| v0_3_4 | `ProfRevisionV0_3_4Env` | `ProfRevisionV0_3_2Env`; 접촉 기반 방향 판정 상태 |
+| Hard-v0_3_4-IK | `ProfRevisionHardV0_3_4IKEnv` | `ProfRevisionV0_3_4Env`; reset 뒤 손 hold·현재/이전 action을 초기 손 자세와 동기화 |
+
+별도 연속 원통 시연의 `ProfRevisionSequenceEnv`는 위 15개 학습 task의 등록 runtime이 아니다. 시연 실행기의 목표·단계 전환 조건을 학습 환경의 성공·종료 조건으로 옮기지 않는다.
 
 `Hard-v0_3`는2026-11-25 추가한 v0_3의 직접 자식이다. 목표 최소5cm·선반 경계까지, 장애물0–10개,8종 타겟을 사용하며 나머지 v0_3 구성을 상속한다. [상세 계약·실행](PROF_REVISION_V0.md#prof-revision-hard-v0_3) · [검증](../logs/2026-11-25_prof_revision_hard_v0_3_implementation.md).
 
@@ -65,7 +94,7 @@ flowchart TD
 
 ### 과업·Scene·제어
 
-선반 위 타겟을 목표 XY 위치까지 미는 과업이다. UR5e 팔과 Inspire 손을 사용하고, 타겟은 원통이며 활성 장애물은 최대6개다. 초기 타겟 반경2cm·목표 거리6–12cm·전 방향 목표 배치와 Warp IK reset을 사용한다. 자산·물성·배치의 상세값은 [베이스 계약](PROF_REVISION_V0.md)에 연결한다.
+선반 위 타겟을 목표 XY 위치까지 미는 과업이다. UR5e 팔과 Inspire 손을 사용하고, 타겟은 원통이며 활성 장애물은 최대6개다. 초기 타겟 **중심의 스폰 반경2cm**(`spawn_radius`, 물체 자체 반지름과 다름)·목표 거리6–12cm·전 방향 목표 배치와 Warp IK reset을 사용한다. 물리 객체 풀은 타겟1개+장애물 후보16개이며, 활성 장애물 수·관측16슬롯은 서로 다른 개념이다. 자산·물성·배치의 상세값은 [베이스 계약](PROF_REVISION_V0.md)에 연결한다.
 
 | 항목 | v0 기준 |
 | --- | --- |
@@ -149,6 +178,12 @@ PPO는 rollout36step, gamma0.98, lambda0.95,8epochs/4mini-batches, 학습률0.00
 | Hard-v0_3 | v0_3 | v0_3 | v0_3 | v0_3 | 없음 | 없음 | 16 |
 | v0_3_1 | v0_3 | v0_3 | **손가락별 거리×각도 합,0.245** | v0_3 | 없음 | 없음 | 16 |
 | v0_3_2 | v0_3_1 | v0_3_1 | **같은 식,0.1715** | v0_3_1 | 없음 | 없음 | 16 |
+| v0_3_3 | 10cm | 모든 면1 | 거리×각도 합,0.1715 | TCP >=4m/s | 없음 | 없음 | 16 |
+| Hard-v0_3_3 | v0_3_3 | v0_3_3 | v0_3_3 | v0_3_3 | 없음 | 없음 | 16 |
+| v0_3_3-IK | v0_3_3 | v0_3_3 | v0_3_3 | v0_3_3 | 없음 | 없음 | 16 |
+| v0_3_3-IK-v1 | v0_3_3 | v0_3_3 | v0_3_3 | v0_3_3 | 없음 | 없음 | 16 |
+| v0_3_4 | 10cm | 모든 면1 | 거리×각도 합,0.1715 | TCP >=4m/s | 없음 | 없음 | **14** |
+| Hard-v0_3_4-IK | v0_3_4 | v0_3_4 | v0_3_4 | v0_3_4 | 없음 | 없음 | **14** |
 | v1 | 부모 | 부모 | **손가락별 거리×각도 합,0.3675** | 부모 | 없음 | **팔 종료−3** | 17 |
 
 표의 “새 비용 없음”은 기존 관절 속도 L2·다른 비용까지 없다는 의미가 아니다. 초기5개 파생 환경은 표의 차이 외 관측·자산·물리·행동·reset·성공 반경·episode 길이·PPO 수치를 v0에서 상속한다. Hard-v0_3·v0_3_1의 부모는 v0_3이며, Hard만 목표 거리·활성 장애물 수·타겟 종류·배치 기하를 확장한다. v0_3_2는v0_3_1 직접 자식으로Sweep를거리 기반 힘 완화·가중 거리H로 바꾸고,weight는진행100·이탈−40·Reach9.8·Formation0.1715·장애물변위−300으로 조정한다. 장애물cap0.04는 유지한다.
@@ -190,7 +225,49 @@ r_{\mathrm{formation}}=0.3675\sum_{i=1}^{5}
 
 각도0°/180°에서 최대,±90°에서 최소이며 손등 방향도 허용한다. 퇴화 벡터의 각도 점수는0이다. 손가락별 곱을 **합산하며 평균화하지 않는다**. weight는 기존의1.5배지만 raw 최대가1→5이므로 최대 Formation 기여는 부모의7.5배다. 부모의 Sweep 면 선호는 그대로 남는다.
 
-## 개발 의도 관계와 현재 우선순위
+### v0_3_2 → v0_3_3 → v0_3_4 — 정밀도·비용 계승
+
+v0_3_2는 v0_3_1의 직접 자식이다. 힘 정렬의 영향은 목표 거리3–6cm에서 smoothstep으로 전환하며, 3cm 이내에서는 힘 정렬의 영향을 없앤다. 접촉 인정은 계속 필요하다. 가중 거리 H의 민감도는 반경6cm 안에서 중심 최대2배다. 성공 반경은3cm, Reach 반경은10cm로 서로 다르다.
+
+| 항목 | v0_3_2 | v0_3_3 및 Hard/IK/IK-v1 자식 | v0_3_4 및 Hard-v0_3_4-IK |
+| --- | --- | --- | --- |
+| sweep_progress / sweep_retreat weight | 100 / −40 | 100 / **−120** | 100 / **−100** |
+| reaching / contact_formation weight | 9.8 / 0.1715 | 동일 | 동일 |
+| obstacle_displacement weight / raw cap | −300 / 0.04 | 동일 | 동일 |
+| 방향 정렬 유효 조건 | 현재 접촉·유효 관측·수평 합력 >=1N | 동일 | 현재 접촉·유효 관측 유지, **별도1N 조건 제거** |
+| 행동 변화·관절 속도 비용 | 팔/손 별도4항, 각각−0.03 | 동일 | `action_rate`, `joint_velocity` **2항**, 각각−0.03 |
+| 비용 cap | 팔/손 각각100 | 동일 | **그룹별100을 각각 적용 후 합산** |
+| obstacle_contact 허용 힘 / weight | 50N / −0.04 | 동일 | **5N** / −0.04 |
+| wrench_change 허용 변화 / weight | 30N·3Nm / −0.1 | 동일 | **5N·0.3Nm** / −0.1 |
+
+v0_3_3의 보상 변경은 이탈 weight 하나다. v0_3_4는 통합 비용2항으로 보상 수가16→14가 되며, 팔/손 `action_limit`은 각각 유지한다. 방향은 여전히 **접촉 힘과 목표 방향의 정렬**이고 물체 이동 방향으로 교체한 것이 아니다. EnvCfg의 부모 후처리가 허용 힘을 다시 지정하므로 v0_3_4는 `super().__post_init__()` 뒤에5N·5N·0.3Nm를 재적용한다.
+
+### Scene·목표·초기 자세 분기
+
+아래 좌표는 선반 기준 XY이며, 최종 배치는 실제 형상·충돌·IK 유효성 검사에 제한된다. 시작창은 전체 영역에서 균일한 최종 분포를 보장한다는 뜻이 아니다.
+
+| 환경 | 타겟 / 활성 장애물 상한 | 타겟 시작·목표 | 초기 자세·배치 차이 |
+| --- | --- | --- | --- |
+| 일반 v0_3_3, v0_3_4 | 원통 / 6개 | 중심 스폰 반경2cm, 목표6–12cm | 기본 Circle 배치·Warp IK, 셀5mm |
+| Hard-v0_3, Hard-v0_3_3 | 8종 / 10개 | 중심 스폰 반경2cm, 목표 최소5cm~선반 내 유효 경계 | `ProfRevisionHardSceneCfg` + `ProfRevisionHardEventsCfg`, 셀1cm |
+| v0_3_3-IK | 원통 / 6개 | 일반 v0_3_3 유지 | `front_area`, Y±50cm의 전면 연속 시작 영역, 실제 충돌 형상 검사 |
+| v0_3_3-IK-v1 | 원통 / 6개 | 일반 v0_3_3 유지 | `shelf_area_v1`, EEF X−20~+30cm / Y±25cm |
+| Hard-v0_3_4-IK | **원통 / 6개** | 실제 크기 기반 넓은 시작 영역, 목표 최소6cm~안전 경계, 고정12cm 상한 없음 | 일반 Scene 유지, `ProfRevisionWideLayout`·손/타겟/목표 결합 reset, 기본 셀5mm |
+
+기존 Hard의8종은 환경 생성 시 타겟 형상으로 선택하며 매 reset 타겟 종류 재추첨을 뜻하지 않는다. Hard-v0_3_3은 보상 전체를 일반 v0_3_3에서 받고 Hard의 과업 분포만 재사용한다. 두 v0_3_3 IK 분기는 Event/초기 자세만 변경하며 보상·목표·Scene·관측·제어·종료·PPO 수치를 부모에서 유지한다.
+
+### Hard-v0_3_4-IK — 현재 코드의 넓은 작업영역 reset
+
+- 타겟/목표 영역은 실제 타겟 bounds에 `edge_clearance=0.02m`와 `target_workspace_inset_m=0.02m`를 적용한다. 초기 타겟에만 `target_spawn_extra_inset_m=0.06m`를 추가한다. 반지름4cm 원통 예에서는 시작 X±6/Y±36cm, 목표 X±12/Y±42cm다. 실제 크기에 따라 달라지는 값이며 고정 중심 좌표 제한이 아니다.
+- Event의 `initial_x_bounds`는 X−20~+30cm지만, **현재 결합 스폰의 `hand_start_candidates`는 내부 X 상한을+20cm로 제한**한다. 1mm 경계 여유 적용 뒤 내부 후보는 X−19.9~+19.9cm / Y±44.9cm, 외부 후보는 X+25.1~+49.9cm / 12≤abs(Y)≤44.9cm다. base 앞5cm 조건도 X 상한을 제한한다. `outside_fraction=0.2`로 **내부80%·외부20%를 추첨**하며, 실제 최종 손 자세는 추가 충돌·IK 검사에 제한된다.
+- 기준 자세 대비 roll±10° / pitch±5° / yaw±15°, 합성 tilt≤10°다. 손 drive 범위는 코드 순서로 `((0,0.30),(0,0.55),(0,0.55),(0,0.55),(0,0.50),(0,0.15))`이며 손 자체 여유2mm를 검사한다.
+- `coupled_hand_spawn=True`: 실제 손 형상·FK/IK를 먼저 확인하고 손과 밀기 경로, 초기 팔 점유공간을 장애물 금지구역에 포함한다. 손 전체의 base 앞 여유5cm, 초기 condition≤80, 관절 한계 여유0.05rad 및 선반 충돌을 검사한다. 배치 불가능 행의 타겟·목표는 같은 허용 영역에서 재추첨할 수 있으므로 최종 목표 분포에는 조건부 편향이 생길 수 있다.
+- Circle 배치의 기본5mm 경로가 실패한 행은2.5mm→1.25mm 셀에서 복구한다. 기본 세분화 예산은 단계별256회지만 **결합 스폰은 처음127라운드에서8회, 마지막128번째 라운드에서256회**로 설정한다. 세분화 자체는 start/goal/count/선택ID/크기/yaw를 보존한다. 결합 스폰은 실패 행의 손을 다시 시도하고, 4라운드마다 타겟·목표를 같은 허용 영역에서 재추첨한다(최대31회). 전체 예산 소진 시 진단 dump와 오류로 종료한다.
+- `target_box_debug_vis=True`는 현재 타겟 전체 bounds를 추적하는 주황색 시각 테두리다. debug 표시와 GUI/렌더링이 활성화될 때 생성하며, 충돌 형상이나 Actor의 초기 OBB 관측을 바꾸지 않는다. reset 뒤 손 hold와 이전/현재 action을 추첨된 손 자세에 맞춘다.
+
+이 분기의 `Hard`는 넓은 작업영역을 뜻한다. 보상14항·성공3cm·TCP4m/s 종료·관측108D+176D·행동12D·10초 episode·PPO 수치는 일반 v0_3_4를 계승한다. 위 내용은 코드 확인이며 새 물리 실행·학습 성능 검증을 뜻하지 않는다.
+
+## 개발 의도 관계와 당시 우선순위 — 2026-11-25 이력
 
 아래 화살표는 **문제 인식 → 실험 → 관찰 → 후속 결정**의 관계다. 코드 상속은1절을 따른다. v0_1의 관찰이 v0_2/v0_3 설계로 이어졌고,2026-11-25에는 Joint Velocity 강제 종료에서 EEF/TCP 선속도 종료로 방향을 확정했다. 초기5개 파생 환경은 v0의 직접 자식이고, Hard-v0_3·v0_3_1은 v0_3의 직접 자식이다.
 
@@ -239,11 +316,13 @@ flowchart TD
 
 v1에서 추가한 것은 누락된 **종료 사건 페널티**다. v0에도 Joint Termination 조건 자체는 이미 있었다. v0_1의 “부드러운 종료”는 우회 실패 종료 대신 감속·정지를 유도하려는 의도이며, 성공 종료 조건이나 감속 제어를 새로 추가했다는 뜻은 아니다.
 
-**현재 방침은 v0_3 학습을 지속하면서, 동일한 속도 종료 방식을 유지하는 두 자식으로 난도와 손가락 자세를 각각 검증하는 것이다.** 기존 v1 전체를 재개하는 대신 손가락 보상식만 v0_3_1에 이식했다. v0_1·v0_2의 의도적 중단은 실패한 프로세스나 자동 종료가 아니라 사용자 판단에 따른 학습 중단이다.
+**2026-11-25 당시 방침은 v0_3 학습을 지속하면서, 동일한 속도 종료 방식을 유지하는 두 자식으로 난도와 손가락 자세를 각각 검증하는 것이었다.** 기존 v1 전체를 재개하는 대신 손가락 보상식만 v0_3_1에 이식했다. v0_1·v0_2의 의도적 중단은 실패한 프로세스나 자동 종료가 아니라 사용자 판단에 따른 학습 중단이다.
 
 사용자가 표현한 “EEF 속도 터미네이션”은 현재 계열 코드의 `tcp_linear_velocity`로 연결한다. 실제 측정점은 **`wrist_3_link` 원점의 월드3D 선속도**, 임계값은 **>=4m/s**다. 손 쪽 EEF offset 속도와는 구분한다. 이 결정으로 기존 Joint Velocity **종료 조건**을 대체하며, 기존 관절 속도 L2 **보상 비용**이나 actuator 제한을 제거한다는 뜻은 아니다.
 
-### v0_3 계승 실험의 분리
+### v0_3 계승 실험의 분리 — 당시 계획·결과 상태
+
+아래 결과 상태는 분기 도입 당시 기록이다. Hard-v0_3과 v0_3_1의 후속 학습 성과는5절의2026-11-29 보고를 따른다.
 
 | 분기 | 사용자 목적 | v0_3 대비 독립 변화 | 보존하는 기준 | 결과 상태 |
 | --- | --- | --- | --- | --- |
@@ -264,18 +343,66 @@ v1에서 추가한 것은 누락된 **종료 사건 페널티**다. v0에도 Joi
 | Hard-v0_3 | `inspire_sweep_prof_revision_hard_v0_3` |
 | v0_3_1 | `inspire_sweep_prof_revision_v0_3_1` |
 | v0_3_2 | `inspire_sweep_prof_revision_v0_3_2` |
+| v0_3_3 | `inspire_sweep_prof_revision_v0_3_3` |
+| Hard-v0_3_3 | `inspire_sweep_prof_revision_hard_v0_3_3` |
+| v0_3_3-IK | `inspire_sweep_prof_revision_v0_3_3_ik` |
+| v0_3_3-IK-v1 | `inspire_sweep_prof_revision_v0_3_3_ik_v1` |
+| v0_3_4 | `inspire_sweep_prof_revision_v0_3_4` |
+| Hard-v0_3_4-IK | `inspire_sweep_prof_revision_hard_v0_3_4_ik` |
 | v1 | `inspire_sweep_prof_revision_v1` |
 
-기본 학습 로그는 `logs/rsl_rl/<experiment_name>/<run>/` 계열이다. 실제 저장 위치는 실행 옵션·복사/보관 위치에 따라 달라질 수 있으므로 아래 기록에는 실제 경로를 적는다. workspace 루트에서 예를 들어 다음과 같이 실행한다.
+등록된 PPO 설정 경로는 `inspire_sweep_baseline.agent.prof_revision_ppo_cfg:<클래스>`다. EnvCfg 표의 클래스 이름에서 `EnvCfg`를 `PPORunnerCfg`로 바꾸면 각 환경의 등록 PPO 클래스가 된다(예: `ProfRevisionHardV0_3_4IKPPORunnerCfg`). 모든 분기는 같은 PPO 수치를 상속하고 위 실험명만 분리한다.
+
+`train.py`는 **실행 작업 디렉터리 기준** `logs/rsl_rl/<experiment_name>/<run>/`를 만든다. 이 이름은 서버·GPU·현재 run의 실제 위치를 뜻하지 않는다. 실제 저장 위치는 실행 옵션·복사/보관 위치에 따라 달라질 수 있으므로 아래 기록에는 사용자가 전달한 실제 경로를 적는다. workspace 루트에서 예를 들어 다음과 같이 실행한다(이번 문서 작업에서 실행하지 않음).
 
 ```bash
 python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Prof-Revision-v0_3 --num_envs 2048 --headless
 python src/inspire_sweep_baseline/scripts/play.py --task Inspire-Sweep-Prof-Revision-v0_3 --checkpoint /absolute/path/to/model.pt --num_envs 1 --real-time
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK --num_envs 2048 --headless
+python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-v0_3_3-IK-v1 --num_envs 2048 --headless
 ```
 
 ## 5. 학습 위치와 진행 현황 메모
 
-**상태는2026-11-25 사용자 보고 기준**이다. 호스트는2026-11-24에 제공된 마지막 위치를 보존하며, 중단 후의 서버 할당을 추정하지 않는다. 원격 프로세스는 별도 확인하지 않았으며, 알려지지 않은 GPU·PID·run 경로·seed 등은 뒤의 run별 상세 메모에 추가한다.
+### 최신 보고 — 2026-11-29 사용자 제공
+
+아래15개 행은 사용자가 보고한 컴퓨터별 학습 현황이다. 실험명은4절의 PPO `experiment_name`과 대응하며, Gym task ID는1절을 따른다. **성공률은 사용자 보고의 근사값**이며 동일 checkpoint·평가 방식으로 재측정한 비교가 아니다. 25k/1k는 사용자가 제공한 학습 진행 표기(약25,000/1,000 iteration)로 기록하되, 정확한 checkpoint와 집계 시점은 미확인이다. “최저 거리”의 집계 방식도 미제공이므로 최종 거리나 성공률로 환산하지 않는다.
+
+#### .180 컴퓨터
+
+| PPO experiment_name | 성공률·거리·진행 지점 | 실행 상태 | 관찰·판단·기대 |
+| --- | --- | --- | --- |
+| `inspire_sweep_prof_revision_hard_v0_3` | **약50%**, 최저 거리 **약3cm**, **약25k에서 달성** | 현재 실행 여부 미보고 | 정확도 개선 필요 |
+| `inspire_sweep_prof_revision_hard_v0_3_3` | 성공률·iteration 미보고 | 반복 Termination 보고; 현재 실행 여부 미보고 | **Wrist3 조인트 급회전으로 인한 종료가 지속 발생. 반드시 해결해야 하는 중요 사항** |
+| `inspire_sweep_prof_revision_hard_v0_3_4_ik` | **약1k에서 이미 약40%** | **환경 문제 개선 후 재학습 중** | 더 높은 성공률 가능성을 기대하며, **약90%는 기대치**. 문제·수정 내용과 현재 run의 코드 버전 대응은 미제공 |
+| `inspire_sweep_prof_revision_v0_2` | **약40%** | 이전 의도적 중단 기록 유지; 재개 미보고 | 기존 접촉 시 Joint 급증 회피 관찰에 성공률 수치 추가 |
+| `inspire_sweep_prof_revision_v1` | **약25%** | 이전 사용자 중단 기록 유지; 재개 미보고 | 과거 “예상보다 양호”라는 정성 평가에 수치 추가 |
+
+#### .30 컴퓨터
+
+| PPO experiment_name | 성공률·거리 | 실행 상태 | 관찰·판단 |
+| --- | --- | --- | --- |
+| `inspire_sweep_prof_revision_v0` | 최저 거리 **약2cm**, 성공률 미보고 | 이전 사용자 중단 기록 유지; 재개 미보고 | **의도적 Termination 문제** 지속 기록 |
+| `inspire_sweep_prof_revision_v0_3` | 성공률 미보고 | 11-25에는 학습 지속; 이번 현재 실행 여부 미보고 | **역방향 비용이 작아 반복 흔들기로 정방향 보상을 계속 얻는 행동**이 등장했다고 사용자 보고. “무한 발산”은 사용자 표현이며 수학적 발산 검증은 아님 |
+| `inspire_sweep_prof_revision_v0_3_2` | **약80%** | 현재 실행 여부 미보고 | 구현 당시 “장기 학습 미실행” 이후 학습 성과가 보고됨 |
+| `inspire_sweep_prof_revision_v0_3_3` | **약95%** | 현재 실행 여부 미보고 | 새 성공률 기록; 부모와 동일 조건의 인과 비교는 미실시 |
+| `inspire_sweep_prof_revision_v0_3_4` | **약96%** | **학습 진행 중** | 최신 사용자 보고 성과 |
+
+#### .250 컴퓨터
+
+| PPO experiment_name | 성공률·거리 | 실행 상태 | 관찰·판단·기대 |
+| --- | --- | --- | --- |
+| `inspire_sweep_prof_revision_reach5cm_v0` | 최저 거리 **약2cm**, 성공률 미보고 | 이전 사용자 중단·사용 중단 방침 유지; 재개 미보고 | Termination 문제 |
+| `inspire_sweep_prof_revision_v0_1` | **약40% 도달 후 약20%로 감소** | 이전 의도적 중단 기록 유지; 재개 미보고 | **학습 불안정**. 기존 당김 부재·접촉 회피 관찰에 하락 추세 추가 |
+| `inspire_sweep_prof_revision_v0_3_1` | **약75%** | 현재 실행 여부 미보고 | 학습 지속 시 더 높아질 가능성이 있다는 **사용자 기대**, 재개·지속 결정은 미보고 |
+| `inspire_sweep_prof_revision_v0_3_3_ik` | **약50%** | **중단; 사유 미확인** | 사용자가 중단 이유를 기억하지 못함. 성공률이나 다른 IK 분기의 문제로 사유를 추정하지 않음 |
+| `inspire_sweep_prof_revision_v0_3_3_ik_v1` | **약90%** | **학습 진행 중** | 일반 IK와 별도 분기이며 현재 성과를 서로 대체하지 않음 |
+
+기존 중단 기록을 유지한 행은 **과거 이력의 보존**이지 현재 프로세스를 확인했다는 뜻이 아니다. 모든 행의 GPU·PID·작업 디렉터리·실제 run/checkpoint·seed·평가 episode 수는 미제공이다. 기존 로컬 평가 경로나 코드 기본 로그 이름을 이 컴퓨터들의 실제 경로로 배정하지 않는다.
+
+### 기존 학습 메모 — 당시 기록 보존
+
+아래는 **2026-11-25 사용자 보고와 이후 구현 당시 메모**다. 호스트는2026-11-24에 제공된 위치를 보존한다. 이 표의 “미보고”·“로컬 검증만”·“장기 학습 미실행”은 당시 상태이며 위2026-11-29 현황이 최신이다. 특히 v0_3_2는 이제 `.30`에서 약80% 성과가 보고됐다. 원격 프로세스는 별도 확인하지 않았다.
 
 | 환경 | 학습 위치 | 학습 진행·중단 정보 | 현재 연구 방침 | 학습 메모 |
 | --- | --- | --- | --- | --- |
@@ -293,9 +420,20 @@ python src/inspire_sweep_baseline/scripts/play.py --task Inspire-Sweep-Prof-Revi
 
 ## 6. 학습 결과와 행동 메모
 
-### 사용자 보고에 따른 결과·해석·후속 결정
+### 최신 관찰·우선사항 — 2026-11-29 사용자 보고
 
-아래는 **2026-11-25 최신 사용자 보고와 기존 관찰**을 요약한 표다. 수치가 주어지지 않은 곳은 정성 관찰·사용자 해석으로 기록하며, 구현 smoke 결과를 학습 성능으로 대체하지 않는다.
+성공률·컴퓨터·실행 상태는5절의 최신 표를 기준으로 관리한다. 다음은 기존 기록과 함께 해석할 때 구분해야 할 사항이다.
+
+1. **Hard-v0_3_3 Wrist3 급회전·반복 종료는 반드시 해결해야 하는 중요 사항이다.** 이번 기록은 사용자 관찰이며 기존 [수치 오류·물리 급증 조사](../experiments/2026-11-27_prof_revision_hard_v0_3_3_numerical_failure.md)와 함께 추적한다. 현재 EnvCfg는 TCP 선속도 종료를 사용하므로, Wrist3 급회전 관찰을 삭제된 `arm_joint_velocity` 종료 항의 재도입으로 해석하지 않는다. 이번 run의 실제 종료 term·발생 경로는 로그 대조가 필요하며, 과거 수치 오류와 동일 사건이라고 확정하지 않는다.
+2. **v0_3의 반복 흔들기 보상 획득**은 새 행동 관찰이다. 역방향 비용 부족이라는 사용자 해석을 기록하되, 이후 v0_3_2/v0_3_3/v0_3_4의 성공률 상승만으로 해당 행동이 완전히 해결됐거나 특정 weight가 원인임을 확정하지 않는다. 버전별 비용 변화는3절의 코드 비교를 따른다.
+3. **Hard-v0_3 정확도와 v0_1 학습 안정성**은 별도 문제다. Hard의 약25k·50%·3cm 기록은 정확도 개선 필요를, v0_1의40%→20%는 성과 하락을 나타낸다. v0/Reach5cm의 최저 거리2cm도 기존 Termination 문제나 낮은 최종 성공률과 양립할 수 있으므로 성공 판정으로 대체하지 않는다.
+4. **진행·기대·미확인을 구분한다.** Hard-v0_3_4-IK는 환경 개선 후 재학습 중이고 약1k·40%가 보고값,90%는 기대치다. v0_3_1의 추가 향상도 기대이며, v0_3_3-IK의 중단 이유는 미확인으로 남긴다. 일반 v0_3_4와 IK-v1은 학습 진행 중이라는 명시 보고를 반영한다.
+
+이번 사용자 성공률과 아래 과거 checkpoint Play 평가(예: v0_3_1/model_15550의65.23%)는 평가 대상·시점·집계 조건이 다를 수 있어 병존시킨다. 새 수치로 과거 평가표를 덮어쓰거나 동일 조건의 개선폭을 계산하지 않는다. 환경 코드 변경·원인 재진단·재학습 실행은 이번 문서 갱신에 포함하지 않았다.
+
+### 과거 사용자 보고에 따른 결과·해석·후속 결정 — 2026-11-25
+
+아래는 **2026-11-25 당시 사용자 보고와 기존 관찰**을 요약한 표다. 수치 미보고와 당시 방침을 보존하며, 후속 성과·현재 상태는5절과 위 최신 관찰을 따른다. 구현 smoke 결과를 학습 성능으로 대체하지 않는다.
 
 | 환경 | 관찰된 학습 결과 | 사용자 원인 해석 | 실험에 대한 판단 | 후속 결정 |
 | --- | --- | --- | --- | --- |
@@ -340,6 +478,8 @@ v0_3_1/model_15550의 [2026-11-26 방향별 Play 보고서](../experiments/2026-
 
 ### 구현 검증과 학습 성능의 구분
 
+아래 표는 기존 문서에 남아 있던9개 환경의 구현 당시 검증 이력과 당시 결과 상태다. 이번 문서 갱신에서는 시뮬레이션·PPO를 재실행하지 않았다. 2026-11-29에 사용자 성공률이 추가됐어도 과거 구현 검증 결과가 새 성능 검증으로 바뀌는 것은 아니다. 최신 사용자 보고는5절을 따른다.
+
 | 환경 | 확인된 구현 검증 기록 | 장기 결과 상태 |
 | --- | --- | --- |
 | v0 | [관측·GPU·collection 검증](../logs/2026-11-23_prof_revision_v0_implementation.md) | 위 과거 checkpoint 평가 참고 |
@@ -381,6 +521,15 @@ Sweep·retreat·Formation·속도 L2·margin·사건 비용:
 현재 구성의 근거는 다음 실제 파일이다. 세부 구현 설명은 [베이스·파생 계약](PROF_REVISION_V0.md)에서 관리하고, 이 문서는 상속 비교와 학습 기록의 진입점으로 사용한다.
 
 - [환경 상속](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/envs/prof_revision_envs.py)
+- [Gym 등록·entry point](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/__init__.py)
+- [실행 클래스](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/runtime/prof_revision.py)
+- [Scene 구성](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/assets/scenes/prof_revision.py)
+- [Event·reset 설정](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/events/prof_revision.py)
+- [reset 실행·OBB snapshot](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/event_functions/prof_revision.py)
+- [배치·작업영역·세분화 복구](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/common/prof_revision_layout.py)
+- [충돌 검사·결합 손 초기화](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/common/prof_revision_initial_pose.py)
+- [정밀도·접촉 방향 상태](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/common/prof_revision_state.py)
+- [타겟 시각 테두리](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/command_functions/revision.py)
 - [보상 구성](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/rewards/prof_revision.py)
 - [종료 구성](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/terminations/prof_revision.py)
 - [PPO 구성](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/agent/prof_revision_ppo_cfg.py)

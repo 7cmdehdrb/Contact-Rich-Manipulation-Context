@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-11-29 **두 원통 연속 시연 갱신**: 동일 IK-v1 task ID와 실행기를 유지하고 기본 checkpoint를11-29폴더의model33650으로 변경했다. 양쪽 목표 거리6→10cm, 현재 OBB–목표 XY거리3cm 미만 연속3초에서 조기 전환/완료한다. 범위 이탈 시 타이머0, 미달 시 기존 단계10초 제한·물리 실패 우선 중단·물리/action/controller 상태 보존 유지. 학습 환경의 설정/성공/보상은 수정하지 않았다. [현재 조건·실행·검증](../02_implementation/logs/2026-11-28_three_cylinder_sequence.md).
+
 2026-11-29 후속: **Hard-v0_3_4-IK 외부 시작 확률20%·타겟 시각 Bounding Box**. 외부50%→20%, 내부80%로 변경했다. 실제 타겟의 전체 bounds를 따라가는 주황색 테두리만 추가하며 충돌·질량은 없다. 실제96후보에서 내부24/외부6을 사선·Top View로 촬영했다. [변경·검증·사진](../02_implementation/logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
 
 2026-11-29 **Hard-v0_3_4-IK 손·타겟·목표 결합 스폰**: 손을 먼저IK/FK 검사하고 실제 손크기를 포함한3점 convex hull 및초기팔 점유공간을 장애물 금지구역으로 예약한다. 내부와 고정외부EEF창(X+25~+50cm,12≤abs(Y)≤45cm)을80:20(외부20%) 혼합하며, 손전체는선반끝~base−5cm 안에둔다. condition≤80/관절여유0.05rad와선반턱·기둥 통과를검사한다. 인구/ID/yaw는유지하고 불가능한행의타겟·목표는같은영역에서재추첨하므로목표분포에조건부편향이생길수있다. 논리10,240장면·실제64환경내외부/부분/자동reset·model14400재개PPO1회 통과. [구현·영역·검증·제한](../02_implementation/logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).

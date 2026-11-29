@@ -321,7 +321,7 @@ python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline
 
 후속 요청에 따라 시연의 최초 손 시작 자세만 일반 `Inspire-Sweep-Prof-Revision-v0_3_3`의 reset 분포로 변경했다. 실행기가 일반 task의 `object_spawn.ik_params`를 복사하며 checkpoint와 정책 설정은 IK-v1 그대로다. 일반 reset의 내부 IK solver는 유지한다. 두 번째 단계에서는 손을 재배치하지 않는다.
 
-2026-11-28 후속 요청으로 3개 시연을 2개로 간소화했다. 실행 파일 `scripts/play_three_cylinder_sequence.py`는 기존 이름을 유지한다. 기존 IK-v1 설정과 체크포인트를 로드하는 시연 전용 `ProfRevisionSequenceEnv(ProfRevisionV0_3_2Env)`이며 새 학습 task가 아니다. 중앙의 두 원통을 가까운 순서대로 왼쪽→오른쪽, 각각 6cm 이동시키도록 목표를 갱신한다. 시작 shelf XY는 (+0.035,−0.05), (−0.035,+0.05)m다. 각 단계는 부모와 같은 10초·성공 반경 3cm이며 미달도 기록하고 다음 단계로 진행한다. 물리 상태와 action/controller 상태를 보존하고, target·goal·새 단계 시작 OBB snapshot·접촉/거리 기준만 갱신한다. 물리 실패 시 전체 시연을 중단한다. [현재 실행·검증과 이전 3개 결과](../logs/2026-11-28_three_cylinder_sequence.md).
+2026-11-28 후속 요청으로 3개 시연을 2개로 간소화했다. 실행 파일 `scripts/play_three_cylinder_sequence.py`는 기존 이름을 유지한다. 기존 IK-v1 설정과 체크포인트를 로드하는 시연 전용 `ProfRevisionSequenceEnv(ProfRevisionV0_3_2Env)`이며 새 학습 task가 아니다. 2026-11-29 후속 요청으로 기본 체크포인트를 model33650으로 갱신하고 목표 거리를 각각6→10cm로 늘렸다. 시작 shelf XY는 (+0.035,−0.05), (−0.035,+0.05)m, 목표는 (+0.035,−0.15), (−0.035,+0.15)m다. 현재 추적 OBB 중심과 목표의 XY 거리가 **3cm 미만으로 연속3초** 유지되면 즉시 다음 단계로 전환하며 두 번째 완료 시 종료한다. 정확히3cm이거나 범위 밖이면 타이머를 초기화한다. 미달 시 기존10초 제한에서 실패를 기록하고 다음 단계로 진행한다. 물리 상태와 action/controller 상태를 보존하고, target·goal·새 단계 시작 OBB snapshot·접촉/거리 기준·체류 타이머만 갱신한다. 물리 실패 시 전체 시연을 중단한다. 학습 환경의 성공 판정과 보상은 그대로다. [현재 실행·검증과 이전 결과](../logs/2026-11-28_three_cylinder_sequence.md).
 
 ## Prof Revision v0_3_4
 

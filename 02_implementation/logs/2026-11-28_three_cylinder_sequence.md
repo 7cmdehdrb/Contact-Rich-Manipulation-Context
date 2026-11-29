@@ -171,3 +171,61 @@ python src/inspire_sweep_baseline/scripts/play_three_cylinder_sequence.py --head
 3개 영상은 모두 640×360·25fps·500frame·20초다. 첫/마지막 frame 디코딩, 초기/최종 이미지, trace의 physical body 수와 stage 경계·finite 검사를 통과했다. 실행기 py_compile, 변경 Markdown의 수식·링크 및 두 저장소의 diff 공백 검사도 통과했다. 앞선 CPU/부모 회귀 검사를 이번 손 시작 변경에서 다시 실행한 것은 아니다.
 
 [최신 위 시점 영상](../../../../outputs/two_cylinder_sequence_validation/base_start_record/inside_top_down.mp4) · [높은 시점](../../../../outputs/two_cylinder_sequence_validation/base_start_record/high_angle.mp4) · [후면 눈높이](../../../../outputs/two_cylinder_sequence_validation/base_start_record/rear_eye_level.mp4) · [실제 결과](../../../../outputs/two_cylinder_sequence_validation/base_start_record/metadata.json) · [검증 기록](../../../../outputs/two_cylinder_sequence_validation/base_start_validation.json).
+
+## 2026-11-29 후속: 최신 체크포인트·10cm 목표·3초 유지 조기 전환
+
+사용자는 동일 환경 ID로 두 원통 연속 녹화를 다시 사용하되, 특히 두 번째가 짧았던 목표를 더 멀리 두고 XY 거리3cm 미만 상태가3초 유지되면 다음 단계로 전환하도록 요청했다. 기존 시연을 직접 수정했다. 코드 기준 HEAD `ede16c418749c2d0e1818399d6ad0dcf62859c56`, 문서 HEAD `a91c1ae966ffb8aa08caa25893688476934ed238`; 시작 시 코드 작업트리는 IsaacLab 서브모듈의 기존 변경 외 깨끗했다. 사용자 변경과 학습 로그는 보존했다.
+
+| 항목 | 이전 | 현재 |
+| --- | --- | --- |
+| task ID | inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-v0_3_3-IK-v1 | 동일 |
+| 기본 checkpoint | 11-28폴더/model16750 | 11-29폴더/model33650 |
+| 시작 shelf XY(m) | (+.035,−.05), (−.035,+.05) | 동일 |
+| 목표 shelf XY(m) | (+.035,−.11), (−.035,+.11) | (+.035,−.15), (−.035,+.15) |
+| 명목 목표 이동 | 각각6cm | 각각10cm |
+| 시연 성공 | 10초 종료 시 반경 내 | 현재 추적 OBB 중심–목표의XY거리3cm 미만 연속3초 |
+| 조기 전환 | 없음 | 1단계 성공 즉시2단계, 2단계 성공 즉시 전체 종료 |
+| 미달/물리 실패 | 10초에서 미달 기록 후 전환/물리 실패 중단 | 동일; 물리 실패 우선 |
+| 중간 상태 | 물리/action/OSC 보존 | 동일; 새 목표의 체류 타이머만0으로 초기화 |
+
+사용자가 명시한 '미만'에 따라 이번 시연 전용 조건은 strict `<.03`이다. 학습 환경의 inclusive 성공 반경은 변경하지 않는다. policy dt=.02s에서 연속150표본이 필요하며 정확히3cm/범위 밖이면 누적을0으로 초기화한다. Z 거리는 사용하지 않는다. `mdp/termination_functions/prof_revision.py`에 시연 전용 함수를 추가하고 `configure_sequence`가 로드한 Cfg 인스턴스의 success term에만 연결한다. 기존 termination 함수와 모든 학습 EnvCfg·등록·runtime·관측108/176D·행동12D·보상·PPO·장애물/원통 구성·일반 환경 기준 최초 손 자세·접촉/OBB 역할 교체는 유지한다. 공용 runtime에서는 `ProfRevisionSequenceEnv`만 변경했다. 기존 success 함수와 다른 runtime 클래스의 AST가 HEAD와 같은 것을 검사했다.
+
+실행기는 기본 체크포인트 경로, 도움말, metadata/trace의 체류 시간 기록을 갱신했다. 기본10초는 미달 시 제한이며 `--stage-seconds`로 기존처럼 조절할 수 있다. 물체의 실제 시작 위치가 앞 단계에서 접촉으로 이동하면 다음 단계의 실제 이동 거리는 명목10cm와 다를 수 있다. 중간 물체 pose를 보정하지 않는다.
+
+현재 실행 명령(프로젝트 루트, Win11 PowerShell):
+
+```powershell
+python src/inspire_sweep_baseline/scripts/play_three_cylinder_sequence.py --headless --record
+```
+
+위 명령은 기본 checkpoint `logs/TEMP/2026-11-29/inspire_sweep_prof_revision_v0_3_3_ik_v1/2026-11-27_19-25-38/model_33650.pt`를 사용하고 `outputs/two_cylinder_sequence/<실행시각>`에 저장한다. 이번 실제 검증은 다음과 같이 실행했다.
+
+```powershell
+python src/inspire_sweep_baseline/scripts/play_three_cylinder_sequence.py --headless --record --width 640 --height 360 --output-dir outputs/two_cylinder_sequence_2026-11-29/record_verified
+```
+
+최초 제한 권한 실행은 Sim 캐시 쓰기와 원격 자산 접근 단계에서 진행이 멈춰 해당 검증 프로세스만 정리하고 기존 캐시/자산 접근 권한으로 다시 실행했다. 최초 pytest 회귀는 기본 사용자 Temp 접근 실패1개가 있어 workspace 안의 `--basetemp`로 재실행했다. 아래 수치는 최종 정상 실행 결과다.
+
+| 검사 | 실제 결과 |
+| --- | --- |
+| CPU 회귀 | ProfRevision/precision/sequence70개 통과, 기존 ONNX deprecation 경고1개 |
+| 경계/체류 검사 | 2.98초에서는 미완료, 3.00초에서 완료; 정확히3cm/범위 밖 타이머0; 재진입 시 처음부터150표본; Z10m 차이 무시 |
+| 최신 정책 녹화 | seed42/model33650,395step=7.90초, 두 단계 모두 성공 |
+| 1단계 | 217step=4.34초, 최종XY오차25.648mm, 연속150표본 후 전환 |
+| 2단계 | 178step=3.56초, 최종XY오차13.940mm, 연속150표본 후 종료 |
+| 연속성 | 물리 reset0회, 단계 전환1회, 물리/action/controller55개 buffer 비트 보존 |
+| trace | 모든 값 finite, 목표 체류 시간의 표본별 재계산 일치, 각 단계 최초3초 달성 표본에서만종료 |
+| 영상 | 세 시점 모두640×360/25fps/198frame; 첫·마지막 frame 디코딩 및 최종 Top View 확인 |
+
+검증 명령:
+
+```powershell
+python -m pytest src/inspire_sweep_baseline/tests/test_prof_revision.py src/inspire_sweep_baseline/tests/test_prof_revision_precision.py src/inspire_sweep_baseline/tests/test_prof_revision_sequence.py -q -p no:cacheprovider --basetemp outputs/two_cylinder_sequence_2026-11-29/pytest_tmp
+python outputs/two_cylinder_sequence_2026-11-29/validate.py
+```
+
+[최신 위 시점 영상](../../../../outputs/two_cylinder_sequence_2026-11-29/record_verified/inside_top_down.mp4) · [높은 시점](../../../../outputs/two_cylinder_sequence_2026-11-29/record_verified/high_angle.mp4) · [후면 눈높이](../../../../outputs/two_cylinder_sequence_2026-11-29/record_verified/rear_eye_level.mp4) · [결과 metadata](../../../../outputs/two_cylinder_sequence_2026-11-29/record_verified/metadata.json) · [trace/영상/보존 검증](../../../../outputs/two_cylinder_sequence_2026-11-29/validation.json).
+
+최종 변경Python5개 compile, Markdown5개 수식 검사, 문서4개 링크537개 오류0, 두 저장소 diff 공백 검사를 통과했다. README 전체 검사에서는 기존 `FINAL_GOAL_ACCURACY_V0_2_ENVIRONMENT.md` 누락 링크1개만 확인됐으며 이번 수정과 무관하다. 문서 실제 렌더링은 미검증이다.
+
+이1회 실행의2/2 완료는 여러 seed의 성공률을 입증하지 않는다. 첫 물체가 단계 전환 이후에도 목표 안에 머무르는 것은 별도 종료 조건으로 추가하지 않았다. 새로운 학습이나 체크포인트 변경은 수행하지 않았다.

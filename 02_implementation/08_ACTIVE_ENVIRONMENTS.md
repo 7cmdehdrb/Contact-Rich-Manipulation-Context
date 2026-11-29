@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-11-29 **두 원통 연속 시연**: 동일 IK-v1 task ID, 기본model33650, 양쪽10cm 목표. XY거리3cm 미만을 연속3초 유지하면 다음 단계로 전환하고 최종 단계에서는 종료한다. 미달 시 기존10초 제한과 물리 실패 중단을 유지한다. 단계 전환은 물리/action/controller를 보존하며 학습 환경은 변경하지 않는다. [현재 시연·실행·검증](logs/2026-11-28_three_cylinder_sequence.md).
+
 2026-11-29 후속: **Hard-v0_3_4-IK 내부80/외부20 혼합과 타겟 표시**. 실제 타겟의 크기·자세를 따르는 주황색 Bounding Box를 렌더링 시에만 생성한다. 충돌·질량은 추가하지 않는다. 내부24/외부6의 사선·Top View를 저장했다. [현재 계약·검증·사진](logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
 
 2026-11-29 **Hard-v0_3_4-IK 접근 간섭 억제**: 실제 선택한손→타겟→목표의면적에손형상여유를더해장애물스폰을금지한다. 고정외부창과내부창혼합,손전체의base앞경계·IKcondition·선반턱/기둥검사,인구보존/불가능command재선정을적용했다. 관련135검사·논리10,240장면·실제64환경·PPO재개1회 통과. [현행 랜덤화·검증](logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
