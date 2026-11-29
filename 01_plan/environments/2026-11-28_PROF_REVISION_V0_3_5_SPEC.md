@@ -1,5 +1,11 @@
 # Prof Revision Hard-v0_3_4-IK 개발 명세 — 넓은 물체·목표 영역과 IK 시작 분포
 
+2026-11-29 최신 후속: 손 시작의 내부/외부 혼합을 **80:20**으로 변경했다. 타겟 전체 실제 bounds에 주황색 시각용 Bounding Box를 추가하며 관측·보상·충돌에는 사용하지 않는다. 초기30상태(내부24/외부6)를 사선·Top View로 촬영했다. [현행 구현·검증·사진](../../02_implementation/logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
+
+2026-11-29 현행 랜덤화: 실제 선택한손·타겟·목표의convex hull에손형상을더해장애물금지구역을설정한다. 내부/고정외부 시작창을혼합하고손전체의베이스앞경계와특이점근접도를검사한다. 인구는유지하며불가능한조합만타겟·목표까지재추첨한다. 아래초기설계중고정앞접근예약/기존EEF창은이후속으로대체됐다. [정확한현행계약·검증](../../02_implementation/logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
+
+2026-11-29 후속: 기본5mm 실패행만2.5mm→1.25mm 인증셀에서각최대256회 재배치한다. 목표·개수·선택ID·크기·yaw·여유를보존하며 소진시재현자료를저장한다. [후속 구현·검증](../../02_implementation/logs/2026-11-29_prof_revision_hard_v0_3_4_ik_adaptive_reset.md).
+
 2026-11-28. 사용자 요청은 IK-v1의 다양한 손 시작 위치, v0_3_4의 보상, 선반의 대부분을 사용하는 물체/목표 랜덤화를 결합하는 것이다. 후속 답변으로 목표 거리는 **최소 6cm, 인위적인 최대 거리 제한 없음, 선반 안전 영역 경계까지**로 확정했다. 후속 구현 요청에서 코드명은 **Hard-v0_3_4-IK**로 확정했다. 구현·검증 결과는 [구현 기록](../../02_implementation/logs/2026-11-28_prof_revision_hard_v0_3_4_ik_implementation.md)을 따른다.
 
 전체 Gym ID는 `Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK`, 실험명은 `inspire_sweep_prof_revision_hard_v0_3_4_ik`다. 초기 제안명 v0_3_5를 대체하며 문서 파일명은 기존 링크 보존을 위해 유지한다. 추가 축소 여유 2cm와 IK 좌우 후보 ±45cm를 구현값으로 사용한다.

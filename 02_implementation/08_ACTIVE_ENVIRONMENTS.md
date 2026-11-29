@@ -1,5 +1,11 @@
 # Revision · Holding · Final 환경 안내
 
+2026-11-29 후속: **Hard-v0_3_4-IK 내부80/외부20 혼합과 타겟 표시**. 실제 타겟의 크기·자세를 따르는 주황색 Bounding Box를 렌더링 시에만 생성한다. 충돌·질량은 추가하지 않는다. 내부24/외부6의 사선·Top View를 저장했다. [현재 계약·검증·사진](logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
+
+2026-11-29 **Hard-v0_3_4-IK 접근 간섭 억제**: 실제 선택한손→타겟→목표의면적에손형상여유를더해장애물스폰을금지한다. 고정외부창과내부창혼합,손전체의base앞경계·IKcondition·선반턱/기둥검사,인구보존/불가능command재선정을적용했다. 관련135검사·논리10,240장면·실제64환경·PPO재개1회 통과. [현행 랜덤화·검증](logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
+
+2026-11-29 **Hard-v0_3_4-IK 배치 복구**: 기본5mm 실패행만2.5/1.25mm 각최대256회 재배치한다. command/count/선택ID/여유를보존하며실패dump와진단3개를추가했다. 오류기하256행·204,800장면·실제64환경reset/부분/자동reset·checkpoint재개PPO1회 통과. [변경·검증·재개](logs/2026-11-29_prof_revision_hard_v0_3_4_ik_adaptive_reset.md).
+
 2026-11-28 후속: **Hard-v0_3_4-IK 초기 물체에만 각 변6cm 추가 여유**를 적용했다. 기준반지름4cm에서 초기 중심 X±6/Y±36cm, 물체 표면–테두리 최소10cm다. 목표 영역·IK·보상은 유지한다. 관련26검사와 실제384초기화/부분8행 reset 통과. [후속 변경·검증](logs/2026-11-28_prof_revision_hard_v0_3_4_ik_implementation.md#후속--초기-타겟-스폰-영역-축소).
 
 2026-11-28 **Hard-v0_3_4-IK 구현**: `Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK`는 v0_3_4 보상/runtime을 상속하고 넓은 물체/목표 영역·최소6cm~안전 경계 목표·IK 안팎 위치·손 방향/굽힘 랜덤화를 결합한다. 원통 타겟·장애물0–6개 유지. 사용자 선택에 따라 실제 밀기 경로와 시작 접근 공간을 유지하면서 과도한 RED 예약만 축소했다. 실제64환경1,424reset·PPO1회 update,2048행×100배치 기하/IK 검증 통과. 초기 제안명v0_3_5는 대체됐다. [계약·학습](environments/PROF_REVISION_V0.md#prof-revision-hard-v0_3_4-ik) · [구현·검증](logs/2026-11-28_prof_revision_hard_v0_3_4_ik_implementation.md) · [최종 명세](../01_plan/environments/2026-11-28_PROF_REVISION_V0_3_5_SPEC.md).

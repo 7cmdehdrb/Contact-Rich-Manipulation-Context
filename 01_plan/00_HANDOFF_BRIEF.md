@@ -1,5 +1,11 @@
 # 현재 개발 인계
 
+2026-11-29 후속: **Hard-v0_3_4-IK 외부 시작 확률20%·타겟 시각 Bounding Box**. 외부50%→20%, 내부80%로 변경했다. 실제 타겟의 전체 bounds를 따라가는 주황색 테두리만 추가하며 충돌·질량은 없다. 실제96후보에서 내부24/외부6을 사선·Top View로 촬영했다. [변경·검증·사진](../02_implementation/logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
+
+2026-11-29 **Hard-v0_3_4-IK 손·타겟·목표 결합 스폰**: 손을 먼저IK/FK 검사하고 실제 손크기를 포함한3점 convex hull 및초기팔 점유공간을 장애물 금지구역으로 예약한다. 내부와 고정외부EEF창(X+25~+50cm,12≤abs(Y)≤45cm)을80:20(외부20%) 혼합하며, 손전체는선반끝~base−5cm 안에둔다. condition≤80/관절여유0.05rad와선반턱·기둥 통과를검사한다. 인구/ID/yaw는유지하고 불가능한행의타겟·목표는같은영역에서재추첨하므로목표분포에조건부편향이생길수있다. 논리10,240장면·실제64환경내외부/부분/자동reset·model14400재개PPO1회 통과. [구현·영역·검증·제한](../02_implementation/logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
+
+2026-11-29 **Hard-v0_3_4-IK Circle reset 복구 적용**: 기본5mm 실패 행만2.5mm→1.25mm 인증셀에서각최대256회 재배치한다. start/goal/count/선택ID/크기/여유/yaw를유지하고 예산소진시형상·난수dump를저장한다. 오류기하GPU256행·논리2048×100배치·실제64환경강제복구/부분/자동reset·model14400 재개PPO1회 통과. 기본경로 출력/RNG 및ProfRevision Cfg는수정전과일치했다. 장기학습·실제2048 PhysX는미검증. [변경·검증·재개](../02_implementation/logs/2026-11-29_prof_revision_hard_v0_3_4_ik_adaptive_reset.md).
+
 2026-11-28 후속: **Hard-v0_3_4-IK 초기 타겟 영역만 축소**. 선반 끝의 물체를 밀기 위해 손이 바깥으로 나가는 배치를 줄이도록 `target_spawn_extra_inset_m=.06`을 추가했다. 반지름4cm 기준 초기 X±6/Y±36cm, 물체 표면–테두리 최소10cm. 목표 X±12/Y±42cm·최소6cm 이동·IK/보상은 유지한다. 관련26검사와 실제64환경×6회 초기화·부분8행 reset 통과, 측정 최소 간격10.02cm. [변경 대조·검증](../02_implementation/logs/2026-11-28_prof_revision_hard_v0_3_4_ik_implementation.md#후속--초기-타겟-스폰-영역-축소).
 
 2026-11-28 **Hard-v0_3_4-IK 구현**: 초기 제안명v0_3_5를 사용자 지정명 `Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK`로 대체했다. v0_3_4 직접 상속·보상14항/관측/제어/종료/PPO 수치 유지, 원통·장애물0–6개. 실제 크기 기반 넓은 시작/목표 영역, 목표 최소6cm~안전 경계, EEF X−20~+30/Y±45cm, roll±10°/pitch±5°/yaw±15°·합성 tilt≤10°. 실제 손 FK 확인 후 네 손가락 최대50–55%·엄지 굽힘30%/대립15%와 초기 자체 충돌 검사를 적용했다. 사용자 선택에 따라 기존 넓은 RED 예약을 실제 밀기 경로+시작 접근 공간으로 축소하고 여유·count/goal을 보존한다. 실제64환경1,424reset/부분reset/finite 및 PPO1회 update 통과, 실제64형상 기반2048행×100배치(204,800장면) 배치/IK 통과. 장기 학습·실제2048 PhysX clone·연속 조작 개선은 미검증. [최종 명세](environments/2026-11-28_PROF_REVISION_V0_3_5_SPEC.md) · [구현·검증·명령](../02_implementation/logs/2026-11-28_prof_revision_hard_v0_3_4_ik_implementation.md).

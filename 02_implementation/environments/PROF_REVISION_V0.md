@@ -360,6 +360,10 @@ python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Prof-Rev
 
 ## Prof Revision Hard-v0_3_4-IK
 
+2026-11-29 후속: **손을 먼저 선택한 뒤 실제 손·타겟·목표 hull을 장애물 금지구역으로 사용**한다. 내부와 고정 외부EEF창을80:20(외부20%)으로 혼합하고, 전체손은base앞5cm 경계안에둔다. IKcondition≤80·관절여유0.05rad를 검사한다.4개 손 제안후에도불가능한행은타겟·목표만같은영역에서재추첨한다. 인구/선택ID/yaw는보존하나 최종command분포는안전한배치가능성에조건부가된다. [정확한영역·구현·검증·제한](../logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
+
+2026-11-29: coarse 격자 소진에 대해 실패 행 전용 적응형 복구와 상세 failure dump를 적용했다. 기본 성공 경로의 반환값·난수 상태는 수정 전과 일치한다. `Reset/layout_refined_fraction`, `Reset/layout_refined_attempts`, `Reset/layout_cell_size_m`으로 사용량을 확인한다. [구현·검증·재개](../logs/2026-11-29_prof_revision_hard_v0_3_4_ik_adaptive_reset.md).
+
 전체 task ID는 `Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK`다. `ProfRevisionHardV0_3_4IKEnvCfg(ProfRevisionV0_3_4EnvCfg)`, runtime `ProfRevisionHardV0_3_4IKEnv(ProfRevisionV0_3_4Env)`, runner `ProfRevisionHardV0_3_4IKPPORunnerCfg(ProfRevisionV0_3_4PPORunnerCfg)`를 사용한다. 실험명은 `inspire_sweep_prof_revision_hard_v0_3_4_ik`다. 초기 개발 제안명v0_3_5를 대체하며 부모 보상14항·계수·state·관측108/176D·행동12D·PPO 수치·물리주기·10초·성공3cm·종료·빈curriculum을 유지한다.
 
 | 변경 | 최종 동작 |
@@ -367,11 +371,12 @@ python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Prof-Rev
 | 초기 물체 영역 | 목표 영역에서 각 변6cm 추가 축소; 기준반지름4cm에서X±6/Y±36cm, 표면–선반 테두리 최소10cm |
 | 목표 영역 | footprint+기존2cm+추가2cm 여유를 적용한 직사각형; 기준반지름4cm에서X±12/Y±42cm 유지 |
 | 목표 | 시작점 면적 균등, 허용 방향 균등, 최소6cm~안전 ray 경계까지 거리 균등; 인위적 상한 없음 |
-| IK 위치 | 선반 안팎X−20~+30/Y±45cm, 기존 높이 offset1cm/jitter2cm, 최대257후보 |
+| IK 위치 | 내부EEF X−20~+20/Y±45cm, 외부고정 X+25~+50/12≤abs(Y)≤45cm,80:20;손전체 X−19.5cm~base−5cm;condition≤80·관절여유0.05rad |
 | 손 방향 | FK로 정의한 손 길이축roll±10°/pitch±5°/선반yaw±15°; 합성tilt≤10° |
 | 손가락 | 검지/중지/약지0~55%, 소지0~50%, 엄지굽힘0~30%·대립0~15%; 기존12관절mimic |
+| 타겟 표시 | 실제 full bounds+각면3mm의 주황색2mm 테두리; 현재 물체 자세 추적; 렌더링 시에만 생성; 충돌·질량 없음 |
 | 초기 검사 | 전체 링크 대 선반/물체3mm 여유, 손 자체충돌OBB2mm, 경로 겹침 제외; 부모IK 품질/관절제한 |
-| 배치 | 실제 밀기 선분과 시작→선반 앞 접근 선분 예약; 목표/count/크기/yaw 보존 재시도 최대8회 |
+| 배치 | 실제손·타겟·목표hull+손형상/초기팔 예약,선반턱·기둥 통과검사; 기본5mm·실패세분화;count/ID/크기/yaw/여유 보존,불가능한행만손→command순으로재선정 |
 | reset | 선택한 관절·목표·raw/processed/previous action 동기화, 지정 행만 변경 |
 
 원통 타겟1개·장애물 요청0–6개·17-body pool을 유지한다. 이전 Hard의8종 타겟/0–10개 분포를 상속하는 환경이 아니다. 손 구조/FK 확인에서 50% 굽힘은 말단 센서 원점이 열린 상태 대비 약8–10cm 이동하여 의미 있는 자세 차이를 주었다. 엄지 대립은 제한하고 다른 손가락과의 겹침을 검사한다. 실행 중 PhysX self-collision 설정은 부모와 같고 초기 유효성만 추가한다.
