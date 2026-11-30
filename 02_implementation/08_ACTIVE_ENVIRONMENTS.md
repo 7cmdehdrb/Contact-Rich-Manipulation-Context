@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-11-30 **Hard-v0_3_4-IK-v2 추가**: 전체 ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v2`. IK-v1 상속, 변위 허용 거리만1cm→0. 정규화 기준1cm/weight−1, 에피소드 전체 변위비용 상한100. 나머지 구성 유지. CPU65개 통과, GPU·학습 미검증. [구현·수식·실행](logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v2_implementation.md).
+
 2026-11-30 **Hard-v0_3_4-IK-v1 추가**: 전체 ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v1`, 부모Hard-IK 직접 상속. 목표5–10cm∩선반 안전 영역, 장애물 all-contact load 및 초기 가시OBB 중심 최대변위의 사건 비용(weight−8/허용1cm). 부모의 도달 후 보상·관측·제어·종료·PPO 유지. 손 후보 재검사·재사용과 인증scene복구로 reset 비용을 제어한다. 정적메시 접촉 계측 한계·실제GPU검증·시간은 [구현 로그](logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v1_implementation.md), 설계는 [명세](../01_plan/environments/2026-11-30_PROF_REVISION_HARD_V0_3_4_IK_V1_SPEC.md).
 
 2026-11-30 최신 시연: **clutter-clear**는 Hard-IK/model11250으로 대상2개를 치우고 종료한다. 주변 장애물4개 추가, 총6개; 밀기와 시작 접근 경로에 손 여유8cm를 추가 확보한다. 실제seed42/2단계 모두 성공,6.46초·물리 reset0. 기존 모드/학습 환경은 유지한다. [실행·영상·규칙](logs/2026-11-28_three_cylinder_sequence.md#추가-후속--당기기-제거주변-장애물-추가).

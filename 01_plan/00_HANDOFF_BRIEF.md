@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-11-30 **Hard-v0_3_4-IK-v2 추가**: IK-v1 상속, 장애물 변위 허용 거리만 1cm→0. 정규화 기준1cm/weight−1, 에피소드 전체 변위비용 상한100. runtime·나머지 설정은 부모 재사용. CPU65개 통과, GPU·학습 미검증. [구현·수식·실행](../02_implementation/logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v2_implementation.md).
+
 2026-11-30 **Hard-v0_3_4-IK-v1 구현·GPU검증 완료**: 전체task ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v1`. 부모Hard-IK 직접상속, 목표5–10cm∩선반경계, 전체장애물접촉load 및 초기유효가시OBB 중심의 최대변위 증가비용(weight−8/허용1cm), 도달후보상은유지한다. 안팎각2개 손후보재검사·재사용, 인증scene이있으면신규IK1batch/scene2round 소진시인증scene복구.2048headless 전체reset최초4.68초/이후약.42초, 강제복구.22초, PPO12iteration7.63–9.34초(권장5초미달·최소10초충족),61회귀검사통과. 정적메시force는GPU제약으로normal잔차이며마찰·상쇄한계가있다. 장기성능개선미검증. [명세](environments/2026-11-30_PROF_REVISION_HARD_V0_3_4_IK_V1_SPEC.md) · [구현·수식·실측·제약](../02_implementation/logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v1_implementation.md).
 
 2026-11-30 **Hard-v0_3_4-IK 정책 랜덤 평가 완료**: model11250을8seed×64환경×4완료episode(2,048회)로실제Play했다. 최종안전성공80.2%,성공오차평균10.8mm,장애물존재1,748회중1cm이상이동67회(3.8%). 미달/횡오차289회중283회는마지막3초5mm범위정체. seed1003동일재생에서팔측48N/장애물114.1mm이동·손접촉0·접촉비용0,변위비용−29.44를확인했다. native환경/보상/정책은수정하지않았다. [수치·공간지도·원시·개선실험](../02_implementation/experiments/2026-11-30_prof_revision_hard_v0_3_4_ik_policy_analysis.md) · [구현·검증](../02_implementation/logs/2026-11-30_prof_revision_hard_v0_3_4_ik_policy_analysis.md).

@@ -1,5 +1,9 @@
 # Prof Revision v0 학습 환경
 
+## Prof Revision Hard v0_3_4 IK v2
+
+전체 task ID는 `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v2`, 실험명은 `inspire_sweep_prof_revision_hard_v0_3_4_ik-v2`다. IK-v1의 EnvCfg와 PPO를 직접 상속하고 runtime는 그대로 재사용한다. `obstacle_free_displacement_m`은 0m, 정규화 기준 .01m, weight −1이다. 전체 유효 OBB의 `(M/.01)^2` 합을100으로 제한한 잠재 비용의 증가량에 −1을 곱한다. 에피소드 전체 변위비용은 최대 −100이며 작은 변위도 비용을 부과한다. 단일 OBB 3cm 최대변위는 −9다. M은 초기 유효 가시 OBB 중심의 에피소드 최대 3D 변위다. 나머지 전체 구성은 v1과 같다. [수식·대조·검증·실행](../logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v2_implementation.md).
+
 ## Prof Revision Hard v0_3_4 IK v1
 
 전체 Gym ID는 `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v1`, 실험명은 `inspire_sweep_prof_revision_hard_v0_3_4_ik-v1`이다. `ProfRevisionHardV0_3_4IKV1EnvCfg`/runtime는 부모Hard-v0_3_4-IK 직접 상속이며 다음 차이만 적용한다.
