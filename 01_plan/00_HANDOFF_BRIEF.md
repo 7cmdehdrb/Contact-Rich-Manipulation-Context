@@ -1,5 +1,17 @@
 # 현재 개발 인계
 
+2026-11-30 **Hard-v0_3_4-IK-v1 구현·GPU검증 완료**: 전체task ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v1`. 부모Hard-IK 직접상속, 목표5–10cm∩선반경계, 전체장애물접촉load 및 초기유효가시OBB 중심의 최대변위 증가비용(weight−8/허용1cm), 도달후보상은유지한다. 안팎각2개 손후보재검사·재사용, 인증scene이있으면신규IK1batch/scene2round 소진시인증scene복구.2048headless 전체reset최초4.68초/이후약.42초, 강제복구.22초, PPO12iteration7.63–9.34초(권장5초미달·최소10초충족),61회귀검사통과. 정적메시force는GPU제약으로normal잔차이며마찰·상쇄한계가있다. 장기성능개선미검증. [명세](environments/2026-11-30_PROF_REVISION_HARD_V0_3_4_IK_V1_SPEC.md) · [구현·수식·실측·제약](../02_implementation/logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v1_implementation.md).
+
+2026-11-30 **Hard-v0_3_4-IK 정책 랜덤 평가 완료**: model11250을8seed×64환경×4완료episode(2,048회)로실제Play했다. 최종안전성공80.2%,성공오차평균10.8mm,장애물존재1,748회중1cm이상이동67회(3.8%). 미달/횡오차289회중283회는마지막3초5mm범위정체. seed1003동일재생에서팔측48N/장애물114.1mm이동·손접촉0·접촉비용0,변위비용−29.44를확인했다. native환경/보상/정책은수정하지않았다. [수치·공간지도·원시·개선실험](../02_implementation/experiments/2026-11-30_prof_revision_hard_v0_3_4_ik_policy_analysis.md) · [구현·검증](../02_implementation/logs/2026-11-30_prof_revision_hard_v0_3_4_ik_policy_analysis.md).
+
+2026-11-30 최신 후속: **당기기 없는 장애물4개 추가 시연**은 `play_three_cylinder_sequence.py --scenario clutter-clear --headless --record`다. 원통6개 중앞2개만왼쪽→오른쪽 정리,2초 도달/10초 미달 전환 유지. 두 밀기/시작 접근 경로에 물체 반경·간격 외 손 여유8cm를 확보한다. model11250/seed42 실제2/2 성공(18.3/14.1mm),6.46초, 물리 reset0, 주변 장애물 최대이동약0.05mm. 이전3단계 모드는 유지한다. [배치·실행·검증](../02_implementation/logs/2026-11-28_three_cylinder_sequence.md#추가-후속--당기기-제거주변-장애물-추가).
+
+2026-11-30 추가 후속: Hard-IK clear-and-pull 시연은 **미달이어도 단계 시작10초 후 완료 취급으로 다음 타겟 전환**한다. XY≤3cm 연속2초면 조기 전환한다. 마지막 단계는10초에서 전체 완료하고, 기존 물리 실패 중단은 유지한다. 이전30초 미달 중단과 아래 녹화 결과는 변경 전 이력이다. [현행 전환·검증](../02_implementation/logs/2026-11-28_three_cylinder_sequence.md#추가-후속--미달이어도10초-후-자동-전환).
+
+2026-11-30 **Hard-IK 정리 후 당기기 시연**: `play_three_cylinder_sequence.py --scenario clear-and-pull`은 model11250으로 원통3개 중 앞2개를 왼쪽/오른쪽으로 치운 뒤 뒤 중앙 원통을 앞으로 당긴다. 사용자 후속에 따라 그림 모양 대신 통로 확보와 당기기에 집중한다. XY≤3cm 연속2초, 단계당30초 미달 시 중단, 단계 사이 물리/action/OSC 보존. 기존 두 원통 기본 모드와 학습 환경은 유지한다. 최초 손 후보는 고정 배치의 접근 충돌을 줄이도록 앞쪽 중앙으로 한정한다. [현재 배치·실행·검증](../02_implementation/logs/2026-11-28_three_cylinder_sequence.md#2026-11-30-후속-hard-ik-앞쪽-정리-후-안쪽-물체-당기기).
+
+최종 model11250/seed42 녹화는 앞2개 정리 성공(16.8/10.0mm), 뒤 당기기는30초/149.6mm timeout이었다. 총36.44초, 물리 reset0, 두 전환 각55개 buffer 보존. 현재3단계 성공 시연을 확보한 상태가 아니며 강제 전환으로 숨기지 않는다.
+
 2026-11-29 **두 원통 연속 시연 갱신**: 동일 IK-v1 task ID와 실행기를 유지하고 기본 checkpoint를11-29폴더의model33650으로 변경했다. 양쪽 목표 거리6→10cm, 현재 OBB–목표 XY거리3cm 미만 연속3초에서 조기 전환/완료한다. 범위 이탈 시 타이머0, 미달 시 기존 단계10초 제한·물리 실패 우선 중단·물리/action/controller 상태 보존 유지. 학습 환경의 설정/성공/보상은 수정하지 않았다. [현재 조건·실행·검증](../02_implementation/logs/2026-11-28_three_cylinder_sequence.md).
 
 2026-11-29 후속: **Hard-v0_3_4-IK 외부 시작 확률20%·타겟 시각 Bounding Box**. 외부50%→20%, 내부80%로 변경했다. 실제 타겟의 전체 bounds를 따라가는 주황색 테두리만 추가하며 충돌·질량은 없다. 실제96후보에서 내부24/외부6을 사선·Top View로 촬영했다. [변경·검증·사진](../02_implementation/logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).

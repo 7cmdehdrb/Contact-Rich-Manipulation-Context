@@ -1,5 +1,21 @@
 # Prof Revision v0 학습 환경
 
+## Prof Revision Hard v0_3_4 IK v1
+
+전체 Gym ID는 `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v1`, 실험명은 `inspire_sweep_prof_revision_hard_v0_3_4_ik-v1`이다. `ProfRevisionHardV0_3_4IKV1EnvCfg`/runtime는 부모Hard-v0_3_4-IK 직접 상속이며 다음 차이만 적용한다.
+
+- 초기 물체 영역은 부모 유지, 목표는XY5–10cm와 물체형상 여유를 포함한 선반 내부 유효 영역의 교집합.
+- `obstacle_contact`는 로봇 전체·target·다른 장애물의 접촉점 normal/friction magnitude합과 정적normal 잔차에서 실제질량 지지하중·5N을 뺀 비용. weight−.04/raw cap100. 정적 메시 마찰과 다중정적접촉의 상쇄는GPU API 제약으로 남는다.
+- `obstacle_displacement`는 초기 유효 가시OBB 중심을source link-local 좌표로 추적하여 최대3D변위의1cm 초과량을1cm로 정규화한 제곱potential 증가량. weight−8, 사건 발생step에 과금, 기존 지속비용 제거.
+- reset은 새 target/goal·장애물을 표집하고, 안팎 범주별2개씩 총4개의 과거 손 후보가 새 충돌·lane·shelf-transit 검사를 통과하면 재사용한다. 후보별 최대8회 재사용 및10% 신규표집으로 갱신한다. 인증scene이 있는 env는 신규IK8후보1batch·scene2round로 제한하고 소진행은 마지막 인증scene으로 복구한다. 비율을 기록하며 최초생성에cache가 없으면 부모128round·IK8batch 한도를 유지한다.
+- 부모의 나머지 보상·성공3cm·timeout10초·관측·제어·물성·PPO는 유지한다. 정책 입력에live OBB를 추가하지 않는다.
+
+[명세](../../01_plan/environments/2026-11-30_PROF_REVISION_HARD_V0_3_4_IK_V1_SPEC.md) · [검증·실측 시간·변경 대조](../logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v1_implementation.md).
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v1 --num_envs 2048 --headless
+```
+
 2026-11-27: **[v0_3_4](#prof-revision-v0_3_4)** 추가. 일반 v0_3_3 상속, retreat−100·팔/손 비용 통합·접촉과 방향 판정 통일·허용 접촉5N/손목 변화5N·0.3Nm.
 
 2026-11-26: **Contact Formation 사진 환경**은 [별도 standalone 실행 파일](../logs/2026-11-26_contact_formation_photography.md)로 제공한다. v0_3_2 학습 설정·리워드·Gym 등록은 변경하지 않는다. 후속: 위·옆 접근 × 가까움·6cm 추가 이격의4개 자세를 버튼으로 선택한다(`--pose`, `--retreat-cm`).
@@ -322,6 +338,16 @@ python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline
 후속 요청에 따라 시연의 최초 손 시작 자세만 일반 `Inspire-Sweep-Prof-Revision-v0_3_3`의 reset 분포로 변경했다. 실행기가 일반 task의 `object_spawn.ik_params`를 복사하며 checkpoint와 정책 설정은 IK-v1 그대로다. 일반 reset의 내부 IK solver는 유지한다. 두 번째 단계에서는 손을 재배치하지 않는다.
 
 2026-11-28 후속 요청으로 3개 시연을 2개로 간소화했다. 실행 파일 `scripts/play_three_cylinder_sequence.py`는 기존 이름을 유지한다. 기존 IK-v1 설정과 체크포인트를 로드하는 시연 전용 `ProfRevisionSequenceEnv(ProfRevisionV0_3_2Env)`이며 새 학습 task가 아니다. 2026-11-29 후속 요청으로 기본 체크포인트를 model33650으로 갱신하고 목표 거리를 각각6→10cm로 늘렸다. 시작 shelf XY는 (+0.035,−0.05), (−0.035,+0.05)m, 목표는 (+0.035,−0.15), (−0.035,+0.15)m다. 현재 추적 OBB 중심과 목표의 XY 거리가 **3cm 미만으로 연속3초** 유지되면 즉시 다음 단계로 전환하며 두 번째 완료 시 종료한다. 정확히3cm이거나 범위 밖이면 타이머를 초기화한다. 미달 시 기존10초 제한에서 실패를 기록하고 다음 단계로 진행한다. 물리 상태와 action/controller 상태를 보존하고, target·goal·새 단계 시작 OBB snapshot·접촉/거리 기준·체류 타이머만 갱신한다. 물리 실패 시 전체 시연을 중단한다. 학습 환경의 성공 판정과 보상은 그대로다. [현재 실행·검증과 이전 결과](../logs/2026-11-28_three_cylinder_sequence.md).
+
+### Hard-IK 원통 정리 후 당기기
+
+최신 별도 모드 `--scenario clutter-clear`는 당기기를 제거한2단계다. 같은 시작/목표를 쓰는 대상2개에 주변 장애물4개를 추가하고 밀기/시작 접근 공간에 물체 크기·간격 외 손 여유8cm를 확보한다.2초 도달 또는10초 미달 전환, 중간 물리/제어 보존을 유지한다. 실제seed42는2/2 성공(18.3/14.1mm),6.46초였다. [현행 배치·영상·검증](../logs/2026-11-28_three_cylinder_sequence.md#추가-후속--당기기-제거주변-장애물-추가).
+
+최신 후속: 목표 미달이어도 단계 시작10초 후 완료 취급으로 다음 타겟에 전환한다. 도달XY≤3cm 연속2초의 조기 전환은 유지하며 최종 단계도10초에서 완료한다. 아래30초 중단 결과는 변경 전 이력이다.
+
+최종 model11250/seed42 녹화는 앞2개 정리에 성공했지만 마지막 당기기는149.6mm 오차로30초 timeout이다. 3단계 성공을 검증한 시연으로 해석하지 않는다.
+
+Hard-IK 정책으로 앞 왼쪽 원통을12cm, 앞 오른쪽 원통을안쪽 측면으로약13.4cm 치우고 뒤 중앙 원통을 앞으로13cm 당기는 시연은 기존 실행기의 `--scenario clear-and-pull` 모드를 사용한다. 사용자 후속에 따라 그림의 추가 장애물은 빼고 필수3개로 단순화했다. 등록된 `Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK`와 기본model11250을 로드하며 학습 환경 선언을 바꾸지 않는다. 최초 손은 앞쪽 중앙의 무충돌 IK 후보를 사용한다. XY거리≤3cm를 연속2초 유지해야 다음 단계로 전환하고, 단계당30초 미달 또는 물리 실패 시 전체 종료한다. 단계 사이 원통·손·팔·action/OSC는 보존하고 현재 장면의 OBB/goal/contact를 새 대상에 맞춘다. [배치·실행·검증](../logs/2026-11-28_three_cylinder_sequence.md#2026-11-30-후속-hard-ik-앞쪽-정리-후-안쪽-물체-당기기).
 
 ## Prof Revision v0_3_4
 

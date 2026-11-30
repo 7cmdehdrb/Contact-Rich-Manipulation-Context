@@ -1,5 +1,13 @@
 # Revision · Holding · Final 환경 안내
 
+2026-11-30 **Hard-v0_3_4-IK-v1 추가**: 전체 ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v1`, 부모Hard-IK 직접 상속. 목표5–10cm∩선반 안전 영역, 장애물 all-contact load 및 초기 가시OBB 중심 최대변위의 사건 비용(weight−8/허용1cm). 부모의 도달 후 보상·관측·제어·종료·PPO 유지. 손 후보 재검사·재사용과 인증scene복구로 reset 비용을 제어한다. 정적메시 접촉 계측 한계·실제GPU검증·시간은 [구현 로그](logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v1_implementation.md), 설계는 [명세](../01_plan/environments/2026-11-30_PROF_REVISION_HARD_V0_3_4_IK_V1_SPEC.md).
+
+2026-11-30 최신 시연: **clutter-clear**는 Hard-IK/model11250으로 대상2개를 치우고 종료한다. 주변 장애물4개 추가, 총6개; 밀기와 시작 접근 경로에 손 여유8cm를 추가 확보한다. 실제seed42/2단계 모두 성공,6.46초·물리 reset0. 기존 모드/학습 환경은 유지한다. [실행·영상·규칙](logs/2026-11-28_three_cylinder_sequence.md#추가-후속--당기기-제거주변-장애물-추가).
+
+2026-11-30 추가 후속: clear-and-pull은 목표 미달 시 **단계10초 후 다음 타겟으로 전환**한다. 도달XY≤3cm 연속2초 조기 전환과 물리/제어 보존은 유지한다.30초 미달 중단은 이전 이력이다. [현행 동작·검증](logs/2026-11-28_three_cylinder_sequence.md#추가-후속--미달이어도10초-후-자동-전환).
+
+2026-11-30 **Hard-IK 원통 정리/당기기 시연**: 기존 실행기에 `--scenario clear-and-pull` 추가. 사용자 후속에 따라 필수 원통3개만 앞2개/뒤1개로 단순화했다. 앞 왼쪽→오른쪽→뒤 정면 당기기3단계, 동일model11250 연속 실행. 도달XY≤3cm 연속2초, 단계30초 미달 시 종료, 중간 물리/제어 reset 없음. 학습 task와 기존2개 시연은 보존한다. [실행·배치·검증](logs/2026-11-28_three_cylinder_sequence.md#2026-11-30-후속-hard-ik-앞쪽-정리-후-안쪽-물체-당기기).
+
 2026-11-29 **두 원통 연속 시연**: 동일 IK-v1 task ID, 기본model33650, 양쪽10cm 목표. XY거리3cm 미만을 연속3초 유지하면 다음 단계로 전환하고 최종 단계에서는 종료한다. 미달 시 기존10초 제한과 물리 실패 중단을 유지한다. 단계 전환은 물리/action/controller를 보존하며 학습 환경은 변경하지 않는다. [현재 시연·실행·검증](logs/2026-11-28_three_cylinder_sequence.md).
 
 2026-11-29 후속: **Hard-v0_3_4-IK 내부80/외부20 혼합과 타겟 표시**. 실제 타겟의 크기·자세를 따르는 주황색 Bounding Box를 렌더링 시에만 생성한다. 충돌·질량은 추가하지 않는다. 내부24/외부6의 사선·Top View를 저장했다. [현재 계약·검증·사진](logs/2026-11-29_prof_revision_hard_v0_3_4_ik_hand_aware_spawn.md).
