@@ -1,5 +1,9 @@
 # 현재 개발 인계
 
+2026-12-01 **v3 손 시작 방향 수정·새 시드 사진20개**: 내부/외부 모두 실제 손 전체가 타겟의 밀기 반대쪽 Y에3mm 이상 떨어져 시작한다. 내부 실패 시 동일command/장애물로 외부를 먼저 시도하고 자세/scene캐시도 재검사한다. 최종 외부비율은 최초20%보다 높아질 수 있다. 새seed647199179·CUDA64후보 방향위반0개·최소간격3.458mm·외부전환9개, 무작위20개 재촬영. CPU77개 및 부모보존감사 통과. [현재계약·새사진·검증](../02_implementation/logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md#후속--밀기-반대편-손-시작과-외부-전환새-랜덤-사진20개).
+
+2026-12-01 **Hard-v0_3_4-IK-v3 추가·초기화사진20개**: v2 직접상속, 전체접촉력 유지·변위weight−.5(가중후episode최대비용50), 외부IK는 일반v0_3_4의X.28–.30m/타겟Y기준반대쪽.10–.18m, 전체물체scale.9–1.5. 실제bounds기반Z/배치규칙 유지, 외부캐시후보재검사. 실제reset에서큰물체의고정주차간격실패발견→v3만비활성주차간격자동확장. CPU71개·부모보존대조·CUDA64환경reset/렌더통과, 내부16/외부4개를두시점촬영. 물리rollout/PPO/장기학습미검증. [계약·수정·사진·검증·실행](../02_implementation/logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md).
+
 2026-11-30 **Hard-v0_3_4-IK-v2 추가**: IK-v1 상속, 장애물 변위 허용 거리만 1cm→0. 정규화 기준1cm/weight−1, 에피소드 전체 변위비용 상한100. runtime·나머지 설정은 부모 재사용. CPU65개 통과, GPU·학습 미검증. [구현·수식·실행](../02_implementation/logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v2_implementation.md).
 
 2026-11-30 **Hard-v0_3_4-IK-v1 구현·GPU검증 완료**: 전체task ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v1`. 부모Hard-IK 직접상속, 목표5–10cm∩선반경계, 전체장애물접촉load 및 초기유효가시OBB 중심의 최대변위 증가비용(weight−8/허용1cm), 도달후보상은유지한다. 안팎각2개 손후보재검사·재사용, 인증scene이있으면신규IK1batch/scene2round 소진시인증scene복구.2048headless 전체reset최초4.68초/이후약.42초, 강제복구.22초, PPO12iteration7.63–9.34초(권장5초미달·최소10초충족),61회귀검사통과. 정적메시force는GPU제약으로normal잔차이며마찰·상쇄한계가있다. 장기성능개선미검증. [명세](environments/2026-11-30_PROF_REVISION_HARD_V0_3_4_IK_V1_SPEC.md) · [구현·수식·실측·제약](../02_implementation/logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v1_implementation.md).

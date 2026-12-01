@@ -1,0 +1,1487 @@
+[
+  {
+    "environment": "inspire_sweep_prof_revision_hard_v0_3_4_ik",
+    "run": "logs\\TEMP\\2026-12-01\\inspire_sweep_prof_revision_hard_v0_3_4_ik\\2026-11-29_16-32-58",
+    "checkpoint": "logs\\TEMP\\2026-12-01\\inspire_sweep_prof_revision_hard_v0_3_4_ik\\2026-11-29_16-32-58\\model_24100.pt",
+    "checkpoint_step": 24100,
+    "event_files": [
+      {
+        "path": "logs\\TEMP\\2026-12-01\\inspire_sweep_prof_revision_hard_v0_3_4_ik\\2026-11-29_16-32-58\\events.out.tfevents.1795937669.ssu-System-Product-Name.2633487.0",
+        "sha256": "9ce10c4ff01096f7a1235d628ecaefd8e1096b0cb8de08a1471243dfbbf7e151"
+      }
+    ],
+    "log_max_step": 24124,
+    "duplicate_scalars": 0,
+    "episode_length_s": 10.0,
+    "reward_config": {
+      "sweep_progress": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:precision_sweep_progress",
+        "params": {},
+        "weight": 100.0
+      },
+      "sweep_retreat": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:precision_sweep_retreat",
+        "params": {},
+        "weight": -100.0
+      },
+      "reaching": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:reaching",
+        "params": {},
+        "weight": 9.8
+      },
+      "shelf_collision": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.sweep:ShelfCollisionPenalty",
+        "params": {},
+        "weight": -0.5
+      },
+      "shelf_failure": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.wrench_refactor_relative_ik_test:holding_shelf_failure",
+        "params": {},
+        "weight": -3.0
+      },
+      "obstacle_contact": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.contact_sweep_clutter_fusion:obstacle_contact_force_cost",
+        "params": {
+          "free_force": 5.0,
+          "max_cost": 100.0
+        },
+        "weight": -0.04
+      },
+      "wrench_change": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.contact_sweep_clutter_fusion:WrenchMagnitudeChangePenalty",
+        "params": {
+          "free_force_change": 5.0,
+          "free_moment_change": 0.3,
+          "saturation_ratio": 2.5,
+          "sharpness": 3.0,
+          "max_positive_fraction": null
+        },
+        "weight": -0.1
+      },
+      "object_tilt": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.contact_sweep_clutter_fusion:active_object_tilt_cost",
+        "params": {
+          "free_angle": 0.08726646259971647,
+          "fail_angle": 0.9
+        },
+        "weight": -30.0
+      },
+      "obstacle_displacement": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.contact_sweep_clutter_fusion:active_obstacle_displacement_cost",
+        "params": {
+          "displacement_max_cost": 0.04
+        },
+        "weight": -300.0
+      },
+      "arm_action_limit": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.stabilize_sweep:action_limit_excess",
+        "params": {
+          "action_group": "arm",
+          "max_cost": 10.0
+        },
+        "weight": -3.0
+      },
+      "hand_action_limit": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.stabilize_sweep:action_limit_excess",
+        "params": {
+          "action_group": "hand",
+          "hand_normalized": true,
+          "max_cost": 10.0
+        },
+        "weight": -3.0
+      },
+      "contact_formation": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:contact_formation",
+        "params": {},
+        "weight": 0.1715
+      },
+      "action_rate": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:combined_action_rate_l2",
+        "params": {
+          "max_cost_per_group": 100.0
+        },
+        "weight": -0.03
+      },
+      "joint_velocity": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:combined_joint_velocity_l2",
+        "params": {
+          "arm_asset_cfg": {
+            "name": "robot",
+            "joint_names": [
+              "shoulder_pan_joint",
+              "shoulder_lift_joint",
+              "elbow_joint",
+              "wrist_1_joint",
+              "wrist_2_joint",
+              "wrist_3_joint"
+            ],
+            "joint_ids": [
+              null,
+              null,
+              null
+            ],
+            "fixed_tendon_names": null,
+            "fixed_tendon_ids": [
+              null,
+              null,
+              null
+            ],
+            "body_names": null,
+            "body_ids": [
+              null,
+              null,
+              null
+            ],
+            "object_collection_names": null,
+            "object_collection_ids": [
+              null,
+              null,
+              null
+            ],
+            "preserve_order": true
+          },
+          "hand_asset_cfg": {
+            "name": "robot",
+            "joint_names": [
+              "inspire_left_thumb_1_joint",
+              "inspire_left_thumb_2_joint",
+              "inspire_left_thumb_3_joint",
+              "inspire_left_thumb_4_joint",
+              "inspire_left_index_1_joint",
+              "inspire_left_index_2_joint",
+              "inspire_left_middle_1_joint",
+              "inspire_left_middle_2_joint",
+              "inspire_left_ring_1_joint",
+              "inspire_left_ring_2_joint",
+              "inspire_left_little_1_joint",
+              "inspire_left_little_2_joint"
+            ],
+            "joint_ids": [
+              null,
+              null,
+              null
+            ],
+            "fixed_tendon_names": null,
+            "fixed_tendon_ids": [
+              null,
+              null,
+              null
+            ],
+            "body_names": null,
+            "body_ids": [
+              null,
+              null,
+              null
+            ],
+            "object_collection_names": null,
+            "object_collection_ids": [
+              null,
+              null,
+              null
+            ],
+            "preserve_order": true
+          },
+          "max_cost_per_group": 100.0
+        },
+        "weight": -0.03
+      }
+    },
+    "obstacle_settings": {
+      "obstacle_observation_slots": 16
+    },
+    "windows": {
+      "1": {
+        "start": 24100,
+        "end": 24100,
+        "n": 1,
+        "positive": 1.9439198672771454,
+        "penalty": 1.0603619535970665,
+        "net": 0.8835579136800789,
+        "penalty_to_positive_pct": 54.54761646540085,
+        "positive_absolute_pct": 64.7049772018887,
+        "terms": {
+          "sweep_progress": {
+            "value": 1.3097161054611206,
+            "weight": 100.0,
+            "within_sign_pct": 67.37500488102135,
+            "absolute_pct": 43.594981548036266
+          },
+          "sweep_retreat": {
+            "value": -0.07230137288570404,
+            "weight": -100.0,
+            "within_sign_pct": 6.818555931815173,
+            "absolute_pct": 2.406610870636136
+          },
+          "reaching": {
+            "value": 0.29321739077568054,
+            "weight": 9.8,
+            "within_sign_pct": 15.083820877163577,
+            "absolute_pct": 9.75998285974242
+          },
+          "shelf_collision": {
+            "value": -0.044391877949237823,
+            "weight": -0.5,
+            "within_sign_pct": 4.186483473746604,
+            "absolute_pct": 1.477620296498026
+          },
+          "shelf_failure": {
+            "value": -0.0060515874065458775,
+            "weight": -3.0,
+            "within_sign_pct": 0.5707095945886284,
+            "absolute_pct": 0.20143208152106495
+          },
+          "obstacle_contact": {
+            "value": -2.289044687131536e-06,
+            "weight": -0.04,
+            "within_sign_pct": 0.00021587389847083899,
+            "absolute_pct": 7.619274168045427e-05
+          },
+          "wrench_change": {
+            "value": -0.0005012850742787123,
+            "weight": -0.1,
+            "within_sign_pct": 0.04727490198777904,
+            "absolute_pct": 0.016685687434371387
+          },
+          "object_tilt": {
+            "value": -0.0009228487615473568,
+            "weight": -30.0,
+            "within_sign_pct": 0.08703148565607964,
+            "absolute_pct": 0.03071778270384828
+          },
+          "obstacle_displacement": {
+            "value": -0.0016790234949439764,
+            "weight": -300.0,
+            "within_sign_pct": 0.15834437375353047,
+            "absolute_pct": 0.05588768281583516
+          },
+          "arm_action_limit": {
+            "value": -0.08681126683950424,
+            "weight": -3.0,
+            "within_sign_pct": 8.186946593567821,
+            "absolute_pct": 2.8895846666689593
+          },
+          "hand_action_limit": {
+            "value": -0.20249198377132416,
+            "weight": -3.0,
+            "within_sign_pct": 19.09649653916858,
+            "absolute_pct": 6.740112807140087
+          },
+          "contact_formation": {
+            "value": 0.34098637104034424,
+            "weight": 0.1715,
+            "within_sign_pct": 17.541174241815067,
+            "absolute_pct": 11.350012794110011
+          },
+          "action_rate": {
+            "value": -0.29565128684043884,
+            "weight": -0.03,
+            "within_sign_pct": 27.88211005095956,
+            "absolute_pct": 9.84099709908066
+          },
+          "joint_velocity": {
+            "value": -0.34955713152885437,
+            "weight": -0.03,
+            "within_sign_pct": 32.96583118085777,
+            "absolute_pct": 11.635297630870635
+          }
+        },
+        "context": {
+          "Train/mean_reward": 7.334170818328857,
+          "Train/mean_episode_length": 484.4700012207031,
+          "Metrics/timeout_success_rate": 0.9248335957527161
+        }
+      },
+      "100": {
+        "start": 24001,
+        "end": 24100,
+        "n": 100,
+        "positive": 1.8809124839305877,
+        "penalty": 1.058131509390428,
+        "net": 0.8227809745401597,
+        "penalty_to_positive_pct": 56.25628616059931,
+        "positive_absolute_pct": 63.9974252922027,
+        "terms": {
+          "sweep_progress": {
+            "value": 1.2613334274291992,
+            "weight": 100.0,
+            "within_sign_pct": 67.05965525803522,
+            "absolute_pct": 42.91645277496977
+          },
+          "sweep_retreat": {
+            "value": -0.08113458070904017,
+            "weight": -100.0,
+            "within_sign_pct": 7.667721827486306,
+            "absolute_pct": 2.7605772793268386
+          },
+          "reaching": {
+            "value": 0.2842037218809128,
+            "weight": 9.8,
+            "within_sign_pct": 15.109885457669222,
+            "absolute_pct": 9.66993765750926
+          },
+          "shelf_collision": {
+            "value": -0.04625749096274376,
+            "weight": -0.5,
+            "within_sign_pct": 4.37162021471149,
+            "absolute_pct": 1.5738958337426734
+          },
+          "shelf_failure": {
+            "value": -0.005101783810532652,
+            "weight": -3.0,
+            "within_sign_pct": 0.48215025875864004,
+            "absolute_pct": 0.17358650711341742
+          },
+          "obstacle_contact": {
+            "value": -8.47634079468662e-05,
+            "weight": -0.04,
+            "within_sign_pct": 0.008010668541162431,
+            "absolute_pct": 0.0028840469261260213
+          },
+          "wrench_change": {
+            "value": -0.0005124415009049698,
+            "weight": -0.1,
+            "within_sign_pct": 0.048428904758745804,
+            "absolute_pct": 0.017435652615935465
+          },
+          "object_tilt": {
+            "value": -0.0053487479757111656,
+            "weight": -30.0,
+            "within_sign_pct": 0.5054899063342788,
+            "absolute_pct": 0.1819893811683734
+          },
+          "obstacle_displacement": {
+            "value": -0.01649503768858267,
+            "weight": -300.0,
+            "within_sign_pct": 1.5588835170483855,
+            "absolute_pct": 0.5612382028328832
+          },
+          "arm_action_limit": {
+            "value": -0.0878251900523901,
+            "weight": -3.0,
+            "within_sign_pct": 8.300025967753736,
+            "absolute_pct": 2.988223049807116
+          },
+          "hand_action_limit": {
+            "value": -0.17642716571688652,
+            "weight": -3.0,
+            "within_sign_pct": 16.67346300069292,
+            "absolute_pct": 6.0028759732014105
+          },
+          "contact_formation": {
+            "value": 0.33537533462047575,
+            "weight": 0.1715,
+            "within_sign_pct": 17.830459284295564,
+            "absolute_pct": 11.411034859723673
+          },
+          "action_rate": {
+            "value": -0.28515071272850034,
+            "weight": -0.03,
+            "within_sign_pct": 26.94851350686749,
+            "absolute_pct": 9.702158707950817
+          },
+          "joint_velocity": {
+            "value": -0.3537935948371887,
+            "weight": -0.03,
+            "within_sign_pct": 33.435692227046836,
+            "absolute_pct": 12.037710073111716
+          }
+        },
+        "context": {
+          "Train/mean_reward": 8.192242007255555,
+          "Train/mean_episode_length": 492.35620056152345,
+          "Metrics/timeout_success_rate": 0.9145810037851334
+        }
+      },
+      "500": {
+        "start": 23601,
+        "end": 24100,
+        "n": 500,
+        "positive": 1.853896929204464,
+        "penalty": 1.0276272933009138,
+        "net": 0.8262696359035502,
+        "penalty_to_positive_pct": 55.4306594456621,
+        "positive_absolute_pct": 64.337370990155,
+        "terms": {
+          "sweep_progress": {
+            "value": 1.2329599764347077,
+            "weight": 100.0,
+            "within_sign_pct": 66.5063929397515,
+            "absolute_pct": 42.78846475781817
+          },
+          "sweep_retreat": {
+            "value": -0.08240242032706738,
+            "weight": -100.0,
+            "within_sign_pct": 8.018706866219636,
+            "absolute_pct": 2.8596816810868777
+          },
+          "reaching": {
+            "value": 0.2867427905201912,
+            "weight": 9.8,
+            "within_sign_pct": 15.467029801016876,
+            "absolute_pct": 9.95108034423806
+          },
+          "shelf_collision": {
+            "value": -0.04599380511790514,
+            "weight": -0.5,
+            "within_sign_pct": 4.4757282545664205,
+            "absolute_pct": 1.596162362914834
+          },
+          "shelf_failure": {
+            "value": -0.005420384550583549,
+            "weight": -3.0,
+            "within_sign_pct": 0.5274659972461758,
+            "absolute_pct": 0.18810824175098298
+          },
+          "obstacle_contact": {
+            "value": -0.00010087500282196515,
+            "weight": -0.04,
+            "within_sign_pct": 0.009816302416213321,
+            "absolute_pct": 0.003500751513178609
+          },
+          "wrench_change": {
+            "value": -0.0005010868332465179,
+            "weight": -0.1,
+            "within_sign_pct": 0.048761534119723664,
+            "absolute_pct": 0.017389645012626045
+          },
+          "object_tilt": {
+            "value": -0.006000581559348636,
+            "weight": -30.0,
+            "within_sign_pct": 0.5839258648019893,
+            "absolute_pct": 0.2082433148568626
+          },
+          "obstacle_displacement": {
+            "value": -0.01369300561262935,
+            "weight": -300.0,
+            "within_sign_pct": 1.3324875372514762,
+            "absolute_pct": 0.4752000870124143
+          },
+          "arm_action_limit": {
+            "value": -0.07755887646228075,
+            "weight": -3.0,
+            "within_sign_pct": 7.5473741275544,
+            "absolute_pct": 2.691592035094753
+          },
+          "hand_action_limit": {
+            "value": -0.16436271448433398,
+            "weight": -3.0,
+            "within_sign_pct": 15.9943897515969,
+            "absolute_pct": 5.704019879500674
+          },
+          "contact_formation": {
+            "value": 0.3341941622495651,
+            "weight": 0.1715,
+            "within_sign_pct": 18.026577259231615,
+            "absolute_pct": 11.597825888098757
+          },
+          "action_rate": {
+            "value": -0.2794289894104004,
+            "weight": -0.03,
+            "within_sign_pct": 27.19166678736479,
+            "absolute_pct": 9.697263247971149
+          },
+          "joint_velocity": {
+            "value": -0.35216455394029617,
+            "weight": -0.03,
+            "within_sign_pct": 34.269676976862264,
+            "absolute_pct": 12.22146776313066
+          }
+        },
+        "context": {
+          "Train/mean_reward": 8.21632856452465,
+          "Train/mean_episode_length": 491.59272052001955,
+          "Metrics/timeout_success_rate": 0.9050141327381134
+        }
+      }
+    }
+  },
+  {
+    "environment": "inspire_sweep_prof_revision_hard_v0_3_4_ik-v1",
+    "run": "logs\\TEMP\\2026-12-01\\inspire_sweep_prof_revision_hard_v0_3_4_ik-v1\\2026-11-30_16-32-29",
+    "checkpoint": "logs\\TEMP\\2026-12-01\\inspire_sweep_prof_revision_hard_v0_3_4_ik-v1\\2026-11-30_16-32-29\\model_9900.pt",
+    "checkpoint_step": 9900,
+    "event_files": [
+      {
+        "path": "logs\\TEMP\\2026-12-01\\inspire_sweep_prof_revision_hard_v0_3_4_ik-v1\\2026-11-30_16-32-29\\events.out.tfevents.1796024091.irol-System-Product-Name.2854549.0",
+        "sha256": "72403eab7d536e8f4b7496599466668aa574171281484c3ce0b159dce2d7e59f"
+      }
+    ],
+    "log_max_step": 9930,
+    "duplicate_scalars": 0,
+    "episode_length_s": 10.0,
+    "reward_config": {
+      "sweep_progress": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:precision_sweep_progress",
+        "params": {},
+        "weight": 100.0
+      },
+      "sweep_retreat": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:precision_sweep_retreat",
+        "params": {},
+        "weight": -100.0
+      },
+      "reaching": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:reaching",
+        "params": {},
+        "weight": 9.8
+      },
+      "shelf_collision": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.sweep:ShelfCollisionPenalty",
+        "params": {},
+        "weight": -0.5
+      },
+      "shelf_failure": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.wrench_refactor_relative_ik_test:holding_shelf_failure",
+        "params": {},
+        "weight": -3.0
+      },
+      "obstacle_contact": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:obstacle_all_contact_load",
+        "params": {},
+        "weight": -0.04
+      },
+      "wrench_change": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.contact_sweep_clutter_fusion:WrenchMagnitudeChangePenalty",
+        "params": {
+          "free_force_change": 5.0,
+          "free_moment_change": 0.3,
+          "saturation_ratio": 2.5,
+          "sharpness": 3.0,
+          "max_positive_fraction": null
+        },
+        "weight": -0.1
+      },
+      "object_tilt": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.contact_sweep_clutter_fusion:active_object_tilt_cost",
+        "params": {
+          "free_angle": 0.08726646259971647,
+          "fail_angle": 0.9
+        },
+        "weight": -30.0
+      },
+      "obstacle_displacement": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:obstacle_obb_displacement_increment",
+        "params": {},
+        "weight": -8.0
+      },
+      "arm_action_limit": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.stabilize_sweep:action_limit_excess",
+        "params": {
+          "action_group": "arm",
+          "max_cost": 10.0
+        },
+        "weight": -3.0
+      },
+      "hand_action_limit": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.stabilize_sweep:action_limit_excess",
+        "params": {
+          "action_group": "hand",
+          "hand_normalized": true,
+          "max_cost": 10.0
+        },
+        "weight": -3.0
+      },
+      "contact_formation": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:contact_formation",
+        "params": {},
+        "weight": 0.1715
+      },
+      "action_rate": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:combined_action_rate_l2",
+        "params": {
+          "max_cost_per_group": 100.0
+        },
+        "weight": -0.03
+      },
+      "joint_velocity": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:combined_joint_velocity_l2",
+        "params": {
+          "arm_asset_cfg": {
+            "name": "robot",
+            "joint_names": [
+              "shoulder_pan_joint",
+              "shoulder_lift_joint",
+              "elbow_joint",
+              "wrist_1_joint",
+              "wrist_2_joint",
+              "wrist_3_joint"
+            ],
+            "joint_ids": [
+              null,
+              null,
+              null
+            ],
+            "fixed_tendon_names": null,
+            "fixed_tendon_ids": [
+              null,
+              null,
+              null
+            ],
+            "body_names": null,
+            "body_ids": [
+              null,
+              null,
+              null
+            ],
+            "object_collection_names": null,
+            "object_collection_ids": [
+              null,
+              null,
+              null
+            ],
+            "preserve_order": true
+          },
+          "hand_asset_cfg": {
+            "name": "robot",
+            "joint_names": [
+              "inspire_left_thumb_1_joint",
+              "inspire_left_thumb_2_joint",
+              "inspire_left_thumb_3_joint",
+              "inspire_left_thumb_4_joint",
+              "inspire_left_index_1_joint",
+              "inspire_left_index_2_joint",
+              "inspire_left_middle_1_joint",
+              "inspire_left_middle_2_joint",
+              "inspire_left_ring_1_joint",
+              "inspire_left_ring_2_joint",
+              "inspire_left_little_1_joint",
+              "inspire_left_little_2_joint"
+            ],
+            "joint_ids": [
+              null,
+              null,
+              null
+            ],
+            "fixed_tendon_names": null,
+            "fixed_tendon_ids": [
+              null,
+              null,
+              null
+            ],
+            "body_names": null,
+            "body_ids": [
+              null,
+              null,
+              null
+            ],
+            "object_collection_names": null,
+            "object_collection_ids": [
+              null,
+              null,
+              null
+            ],
+            "preserve_order": true
+          },
+          "max_cost_per_group": 100.0
+        },
+        "weight": -0.03
+      }
+    },
+    "obstacle_settings": {
+      "obstacle_observation_slots": 16,
+      "obstacle_free_force_n": 5.0,
+      "obstacle_free_displacement_m": 0.01,
+      "obstacle_displacement_scale_m": 0.01
+    },
+    "windows": {
+      "1": {
+        "start": 9900,
+        "end": 9900,
+        "n": 1,
+        "positive": 2.0410724133253098,
+        "penalty": 1.7582889139885083,
+        "net": 0.28278349933680147,
+        "penalty_to_positive_pct": 86.14534704939295,
+        "positive_absolute_pct": 53.721460990086086,
+        "terms": {
+          "sweep_progress": {
+            "value": 1.5224436521530151,
+            "weight": 100.0,
+            "within_sign_pct": 74.59037916605095,
+            "absolute_pct": 40.07104144604736
+          },
+          "sweep_retreat": {
+            "value": -0.7274108529090881,
+            "weight": -100.0,
+            "within_sign_pct": 41.370382712533114,
+            "absolute_pct": 19.14560870217032
+          },
+          "reaching": {
+            "value": 0.29234579205513,
+            "weight": 9.8,
+            "within_sign_pct": 14.323146506048799,
+            "absolute_pct": 7.694603562799884
+          },
+          "shelf_collision": {
+            "value": -0.029763231053948402,
+            "weight": -0.5,
+            "within_sign_pct": 1.6927383672364398,
+            "absolute_pct": 0.7833745856172956
+          },
+          "shelf_failure": {
+            "value": 0.0,
+            "weight": -3.0,
+            "within_sign_pct": 0.0,
+            "absolute_pct": 0.0
+          },
+          "obstacle_contact": {
+            "value": 0.0,
+            "weight": -0.04,
+            "within_sign_pct": 0.0,
+            "absolute_pct": 0.0
+          },
+          "wrench_change": {
+            "value": -0.00126340938732028,
+            "weight": -0.1,
+            "within_sign_pct": 0.0718544817787856,
+            "absolute_pct": 0.03325320438036678
+          },
+          "object_tilt": {
+            "value": -0.0005793125601485372,
+            "weight": -30.0,
+            "within_sign_pct": 0.03294751821157893,
+            "absolute_pct": 0.015247630068344046
+          },
+          "obstacle_displacement": {
+            "value": 0.0,
+            "weight": -8.0,
+            "within_sign_pct": 0.0,
+            "absolute_pct": 0.0
+          },
+          "arm_action_limit": {
+            "value": -0.06374967098236084,
+            "weight": -3.0,
+            "within_sign_pct": 3.6256652973913646,
+            "absolute_pct": 1.677904929022174
+          },
+          "hand_action_limit": {
+            "value": -0.24214813113212585,
+            "weight": -3.0,
+            "within_sign_pct": 13.771805600641379,
+            "absolute_pct": 6.373390427262329
+          },
+          "contact_formation": {
+            "value": 0.2262829691171646,
+            "weight": 0.1715,
+            "within_sign_pct": 11.086474327900254,
+            "absolute_pct": 5.955815981238843
+          },
+          "action_rate": {
+            "value": -0.35960695147514343,
+            "weight": -0.03,
+            "within_sign_pct": 20.452096843368583,
+            "absolute_pct": 9.464931616003701
+          },
+          "joint_velocity": {
+            "value": -0.3337673544883728,
+            "weight": -0.03,
+            "within_sign_pct": 18.982509178838754,
+            "absolute_pct": 8.784827915389382
+          }
+        },
+        "context": {
+          "Train/mean_reward": 2.9569039344787598,
+          "Train/mean_episode_length": 500.0,
+          "Metrics/timeout_success_rate": 0.9278583526611328
+        }
+      },
+      "100": {
+        "start": 9801,
+        "end": 9900,
+        "n": 100,
+        "positive": 2.047659738212824,
+        "penalty": 1.7215060998092935,
+        "net": 0.3261536384035306,
+        "penalty_to_positive_pct": 84.0718830225087,
+        "positive_absolute_pct": 54.326602389226274,
+        "terms": {
+          "sweep_progress": {
+            "value": 1.534899423122406,
+            "weight": 100.0,
+            "within_sign_pct": 74.95871479418989,
+            "absolute_pct": 40.72252294231367
+          },
+          "sweep_retreat": {
+            "value": -0.7394907420873642,
+            "weight": -100.0,
+            "within_sign_pct": 42.9560337990835,
+            "absolute_pct": 19.61948011487376
+          },
+          "reaching": {
+            "value": 0.28530354470014574,
+            "weight": 9.8,
+            "within_sign_pct": 13.933152045522743,
+            "absolute_pct": 7.569408112057487
+          },
+          "shelf_collision": {
+            "value": -0.03339544508606195,
+            "weight": -0.5,
+            "within_sign_pct": 1.9398969942518043,
+            "absolute_pct": 0.8860168674240749
+          },
+          "shelf_failure": {
+            "value": -0.0033288691530469804,
+            "weight": -3.0,
+            "within_sign_pct": 0.19336958221732406,
+            "absolute_pct": 0.08831845814441043
+          },
+          "obstacle_contact": {
+            "value": -9.111425018563323e-05,
+            "weight": -0.04,
+            "within_sign_pct": 0.005292705625366461,
+            "absolute_pct": 0.002417358484641412
+          },
+          "wrench_change": {
+            "value": -0.0011559727927669882,
+            "weight": -0.1,
+            "within_sign_pct": 0.06714892226609279,
+            "absolute_pct": 0.030669194257941935
+          },
+          "object_tilt": {
+            "value": -0.0016384488149924436,
+            "weight": -30.0,
+            "within_sign_pct": 0.09517531277838337,
+            "absolute_pct": 0.043469799032568576
+          },
+          "obstacle_displacement": {
+            "value": -0.06680022852940425,
+            "weight": -8.0,
+            "within_sign_pct": 3.880336441259447,
+            "absolute_pct": 1.7722814914521747
+          },
+          "arm_action_limit": {
+            "value": -0.05617757011204958,
+            "weight": -3.0,
+            "within_sign_pct": 3.2632803402946333,
+            "absolute_pct": 1.490451004976978
+          },
+          "hand_action_limit": {
+            "value": -0.18774199336767197,
+            "weight": -3.0,
+            "within_sign_pct": 10.905682726797762,
+            "absolute_pct": 4.980995833979812
+          },
+          "contact_formation": {
+            "value": 0.22745677039027215,
+            "weight": 0.1715,
+            "within_sign_pct": 11.108133160287364,
+            "absolute_pct": 6.034671334855111
+          },
+          "action_rate": {
+            "value": -0.31249727964401247,
+            "weight": -0.03,
+            "within_sign_pct": 18.15255140127767,
+            "absolute_pct": 8.290886978005629
+          },
+          "joint_velocity": {
+            "value": -0.3191884359717369,
+            "weight": -0.03,
+            "within_sign_pct": 18.541231774148013,
+            "absolute_pct": 8.468410510141737
+          }
+        },
+        "context": {
+          "Train/mean_reward": 2.957594189941883,
+          "Train/mean_episode_length": 494.9716003417969,
+          "Metrics/timeout_success_rate": 0.935582059621811
+        }
+      },
+      "500": {
+        "start": 9401,
+        "end": 9900,
+        "n": 500,
+        "positive": 2.061119908541441,
+        "penalty": 1.7933887867633402,
+        "net": 0.26773112177810066,
+        "penalty_to_positive_pct": 87.01040533019928,
+        "positive_absolute_pct": 53.47296040743438,
+        "terms": {
+          "sweep_progress": {
+            "value": 1.5450839195251465,
+            "weight": 100.0,
+            "within_sign_pct": 74.96332033484315,
+            "absolute_pct": 40.08510660274888
+          },
+          "sweep_retreat": {
+            "value": -0.7483374981880188,
+            "weight": -100.0,
+            "within_sign_pct": 41.727566477015735,
+            "absolute_pct": 19.414601375775252
+          },
+          "reaching": {
+            "value": 0.28479624968767164,
+            "weight": 9.8,
+            "within_sign_pct": 13.8175488241831,
+            "absolute_pct": 7.388652412033344
+          },
+          "shelf_collision": {
+            "value": -0.03551474558934569,
+            "weight": -0.5,
+            "within_sign_pct": 1.9803149128328021,
+            "absolute_pct": 0.9213819035511994
+          },
+          "shelf_failure": {
+            "value": -0.0031864912243327126,
+            "weight": -3.0,
+            "within_sign_pct": 0.17767989004122225,
+            "absolute_pct": 0.08266919278750655
+          },
+          "obstacle_contact": {
+            "value": -0.0001312141429097551,
+            "weight": -0.04,
+            "within_sign_pct": 0.007316547526014526,
+            "absolute_pct": 0.0034041729642376593
+          },
+          "wrench_change": {
+            "value": -0.0013611132866935805,
+            "weight": -0.1,
+            "within_sign_pct": 0.0758961635502406,
+            "absolute_pct": 0.03531223806425881
+          },
+          "object_tilt": {
+            "value": -0.0021095344456116437,
+            "weight": -30.0,
+            "within_sign_pct": 0.11762839497947762,
+            "absolute_pct": 0.054729009904201036
+          },
+          "obstacle_displacement": {
+            "value": -0.10208254162720556,
+            "weight": -8.0,
+            "within_sign_pct": 5.692159022107046,
+            "absolute_pct": 2.648393081887542
+          },
+          "arm_action_limit": {
+            "value": -0.0552788420394063,
+            "weight": -3.0,
+            "within_sign_pct": 3.0823679978044285,
+            "absolute_pct": 1.4341345787270388
+          },
+          "hand_action_limit": {
+            "value": -0.20275293883681297,
+            "weight": -3.0,
+            "within_sign_pct": 11.30557636655775,
+            "absolute_pct": 5.260149992236067
+          },
+          "contact_formation": {
+            "value": 0.23123973932862282,
+            "weight": 0.1715,
+            "within_sign_pct": 11.219130840973753,
+            "absolute_pct": 5.999201392652155
+          },
+          "action_rate": {
+            "value": -0.3241496430635452,
+            "weight": -0.03,
+            "within_sign_pct": 18.0747000012508,
+            "absolute_pct": 8.40962282581942
+          },
+          "joint_velocity": {
+            "value": -0.318484224319458,
+            "weight": -0.03,
+            "within_sign_pct": 17.758794226334476,
+            "absolute_pct": 8.2626412208489
+          }
+        },
+        "context": {
+          "Train/mean_reward": 2.1060053740348668,
+          "Train/mean_episode_length": 495.3260399780273,
+          "Metrics/timeout_success_rate": 0.9334323345422745
+        }
+      }
+    }
+  },
+  {
+    "environment": "inspire_sweep_prof_revision_hard_v0_3_4_ik-v2",
+    "run": "logs\\TEMP\\2026-12-01\\inspire_sweep_prof_revision_hard_v0_3_4_ik-v2\\2026-11-30_17-48-50",
+    "checkpoint": "logs\\TEMP\\2026-12-01\\inspire_sweep_prof_revision_hard_v0_3_4_ik-v2\\2026-11-30_17-48-50\\model_6750.pt",
+    "checkpoint_step": 6750,
+    "event_files": [
+      {
+        "path": "logs\\TEMP\\2026-12-01\\inspire_sweep_prof_revision_hard_v0_3_4_ik-v2\\2026-11-30_17-48-50\\events.out.tfevents.1796028729.min-System-Product-Name.3695663.0",
+        "sha256": "51a382835a4c7b9908e07187c5de0782c9fe5b65e6ebe80b1061bd6068d34f0c"
+      }
+    ],
+    "log_max_step": 6764,
+    "duplicate_scalars": 0,
+    "episode_length_s": 10.0,
+    "reward_config": {
+      "sweep_progress": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:precision_sweep_progress",
+        "params": {},
+        "weight": 100.0
+      },
+      "sweep_retreat": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:precision_sweep_retreat",
+        "params": {},
+        "weight": -100.0
+      },
+      "reaching": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:reaching",
+        "params": {},
+        "weight": 9.8
+      },
+      "shelf_collision": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.sweep:ShelfCollisionPenalty",
+        "params": {},
+        "weight": -0.5
+      },
+      "shelf_failure": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.wrench_refactor_relative_ik_test:holding_shelf_failure",
+        "params": {},
+        "weight": -3.0
+      },
+      "obstacle_contact": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:obstacle_all_contact_load",
+        "params": {},
+        "weight": -0.04
+      },
+      "wrench_change": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.contact_sweep_clutter_fusion:WrenchMagnitudeChangePenalty",
+        "params": {
+          "free_force_change": 5.0,
+          "free_moment_change": 0.3,
+          "saturation_ratio": 2.5,
+          "sharpness": 3.0,
+          "max_positive_fraction": null
+        },
+        "weight": -0.1
+      },
+      "object_tilt": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.contact_sweep_clutter_fusion:active_object_tilt_cost",
+        "params": {
+          "free_angle": 0.08726646259971647,
+          "fail_angle": 0.9
+        },
+        "weight": -30.0
+      },
+      "obstacle_displacement": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:obstacle_obb_displacement_increment",
+        "params": {},
+        "weight": -1.0
+      },
+      "arm_action_limit": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.stabilize_sweep:action_limit_excess",
+        "params": {
+          "action_group": "arm",
+          "max_cost": 10.0
+        },
+        "weight": -3.0
+      },
+      "hand_action_limit": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.stabilize_sweep:action_limit_excess",
+        "params": {
+          "action_group": "hand",
+          "hand_normalized": true,
+          "max_cost": 10.0
+        },
+        "weight": -3.0
+      },
+      "contact_formation": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:contact_formation",
+        "params": {},
+        "weight": 0.1715
+      },
+      "action_rate": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:combined_action_rate_l2",
+        "params": {
+          "max_cost_per_group": 100.0
+        },
+        "weight": -0.03
+      },
+      "joint_velocity": {
+        "func": "inspire_sweep_baseline.mdp.reward_functions.prof_revision:combined_joint_velocity_l2",
+        "params": {
+          "arm_asset_cfg": {
+            "name": "robot",
+            "joint_names": [
+              "shoulder_pan_joint",
+              "shoulder_lift_joint",
+              "elbow_joint",
+              "wrist_1_joint",
+              "wrist_2_joint",
+              "wrist_3_joint"
+            ],
+            "joint_ids": [
+              null,
+              null,
+              null
+            ],
+            "fixed_tendon_names": null,
+            "fixed_tendon_ids": [
+              null,
+              null,
+              null
+            ],
+            "body_names": null,
+            "body_ids": [
+              null,
+              null,
+              null
+            ],
+            "object_collection_names": null,
+            "object_collection_ids": [
+              null,
+              null,
+              null
+            ],
+            "preserve_order": true
+          },
+          "hand_asset_cfg": {
+            "name": "robot",
+            "joint_names": [
+              "inspire_left_thumb_1_joint",
+              "inspire_left_thumb_2_joint",
+              "inspire_left_thumb_3_joint",
+              "inspire_left_thumb_4_joint",
+              "inspire_left_index_1_joint",
+              "inspire_left_index_2_joint",
+              "inspire_left_middle_1_joint",
+              "inspire_left_middle_2_joint",
+              "inspire_left_ring_1_joint",
+              "inspire_left_ring_2_joint",
+              "inspire_left_little_1_joint",
+              "inspire_left_little_2_joint"
+            ],
+            "joint_ids": [
+              null,
+              null,
+              null
+            ],
+            "fixed_tendon_names": null,
+            "fixed_tendon_ids": [
+              null,
+              null,
+              null
+            ],
+            "body_names": null,
+            "body_ids": [
+              null,
+              null,
+              null
+            ],
+            "object_collection_names": null,
+            "object_collection_ids": [
+              null,
+              null,
+              null
+            ],
+            "preserve_order": true
+          },
+          "max_cost_per_group": 100.0
+        },
+        "weight": -0.03
+      }
+    },
+    "obstacle_settings": {
+      "obstacle_observation_slots": 16,
+      "obstacle_free_force_n": 5.0,
+      "obstacle_free_displacement_m": 0.0,
+      "obstacle_displacement_scale_m": 0.01,
+      "obstacle_displacement_max_cost": 100.0
+    },
+    "windows": {
+      "1": {
+        "start": 6750,
+        "end": 6750,
+        "n": 1,
+        "positive": 1.7801725268363953,
+        "penalty": 1.2490457220083044,
+        "net": 0.5311268048280908,
+        "penalty_to_positive_pct": 70.16430728925054,
+        "positive_absolute_pct": 58.76673057530033,
+        "terms": {
+          "sweep_progress": {
+            "value": 1.1947596073150635,
+            "weight": 100.0,
+            "within_sign_pct": 67.11482113693279,
+            "absolute_pct": 39.44118611363601
+          },
+          "sweep_retreat": {
+            "value": -0.4122990667819977,
+            "weight": -100.0,
+            "within_sign_pct": 33.00912524795921,
+            "absolute_pct": 13.610741548227587
+          },
+          "reaching": {
+            "value": 0.27441486716270447,
+            "weight": 9.8,
+            "within_sign_pct": 15.415071462223743,
+            "absolute_pct": 9.058933514195035
+          },
+          "shelf_collision": {
+            "value": -0.03360132500529289,
+            "weight": -0.5,
+            "within_sign_pct": 2.6901597286019516,
+            "absolute_pct": 1.1092408088492123
+          },
+          "shelf_failure": {
+            "value": 0.0,
+            "weight": -3.0,
+            "within_sign_pct": 0.0,
+            "absolute_pct": 0.0
+          },
+          "obstacle_contact": {
+            "value": -7.463244401151314e-05,
+            "weight": -0.04,
+            "within_sign_pct": 0.005975157089647111,
+            "absolute_pct": 0.002463752621323237
+          },
+          "wrench_change": {
+            "value": -0.0005192366661503911,
+            "weight": -0.1,
+            "within_sign_pct": 0.04157066927186024,
+            "absolute_pct": 0.01714094606251697
+          },
+          "object_tilt": {
+            "value": -5.587675332208164e-05,
+            "weight": -30.0,
+            "within_sign_pct": 0.004473555478196509,
+            "absolute_pct": 0.0018445931831881784
+          },
+          "obstacle_displacement": {
+            "value": -0.004894812125712633,
+            "weight": -1.0,
+            "within_sign_pct": 0.3918841431875213,
+            "absolute_pct": 0.1615866445931865
+          },
+          "arm_action_limit": {
+            "value": -0.04551532492041588,
+            "weight": -3.0,
+            "within_sign_pct": 3.6440079108739996,
+            "absolute_pct": 1.502543599748046
+          },
+          "hand_action_limit": {
+            "value": -0.15200677514076233,
+            "weight": -3.0,
+            "within_sign_pct": 12.169832734093596,
+            "absolute_pct": 5.018019919784107
+          },
+          "contact_formation": {
+            "value": 0.3109980523586273,
+            "weight": 0.1715,
+            "within_sign_pct": 17.47010740084347,
+            "absolute_pct": 10.266610947469285
+          },
+          "action_rate": {
+            "value": -0.26277726888656616,
+            "weight": -0.03,
+            "within_sign_pct": 21.038242576425002,
+            "absolute_pct": 8.674755243759199
+          },
+          "joint_velocity": {
+            "value": -0.3373014032840729,
+            "weight": -0.03,
+            "within_sign_pct": 27.004728277019012,
+            "absolute_pct": 11.134932367871308
+          }
+        },
+        "context": {
+          "Train/mean_reward": 4.784529685974121,
+          "Train/mean_episode_length": 500.0,
+          "Metrics/timeout_success_rate": 0.9563643336296082
+        }
+      },
+      "100": {
+        "start": 6651,
+        "end": 6750,
+        "n": 100,
+        "positive": 1.7748410606384275,
+        "penalty": 1.2288391916434813,
+        "net": 0.5460018689949462,
+        "penalty_to_positive_pct": 69.23657666571314,
+        "positive_absolute_pct": 59.08888135779676,
+        "terms": {
+          "sweep_progress": {
+            "value": 1.1928831672668456,
+            "weight": 100.0,
+            "within_sign_pct": 67.21070374818542,
+            "absolute_pct": 39.71405299750555
+          },
+          "sweep_retreat": {
+            "value": -0.39277226507663726,
+            "weight": -100.0,
+            "within_sign_pct": 31.96286932803091,
+            "absolute_pct": 13.076367392243116
+          },
+          "reaching": {
+            "value": 0.28161602556705473,
+            "weight": 9.8,
+            "within_sign_pct": 15.867112374882442,
+            "absolute_pct": 9.375699206102574
+          },
+          "shelf_collision": {
+            "value": -0.036523337848484515,
+            "weight": -0.5,
+            "within_sign_pct": 2.972182047647525,
+            "absolute_pct": 1.2159529237753446
+          },
+          "shelf_failure": {
+            "value": -0.004759254360105842,
+            "weight": -3.0,
+            "within_sign_pct": 0.38729675880053044,
+            "absolute_pct": 0.15844743649029272
+          },
+          "obstacle_contact": {
+            "value": -0.00013849595794283688,
+            "weight": -0.04,
+            "within_sign_pct": 0.011270470447610708,
+            "absolute_pct": 0.004610875536356472
+          },
+          "wrench_change": {
+            "value": -0.0005972880742046982,
+            "weight": -0.1,
+            "within_sign_pct": 0.04860587766621194,
+            "absolute_pct": 0.019885208279108134
+          },
+          "object_tilt": {
+            "value": -0.0006494314355859387,
+            "weight": -30.0,
+            "within_sign_pct": 0.052849179941711684,
+            "absolute_pct": 0.021621190707385145
+          },
+          "obstacle_displacement": {
+            "value": -0.008577582573052496,
+            "weight": -1.0,
+            "within_sign_pct": 0.6980231938713328,
+            "absolute_pct": 0.2855690969947973
+          },
+          "arm_action_limit": {
+            "value": -0.04611613191664219,
+            "weight": -3.0,
+            "within_sign_pct": 3.7528207295346174,
+            "absolute_pct": 1.5353209410891044
+          },
+          "hand_action_limit": {
+            "value": -0.15304571405053138,
+            "weight": -3.0,
+            "within_sign_pct": 12.45449486729375,
+            "absolute_pct": 5.095273171445659
+          },
+          "contact_formation": {
+            "value": 0.30034186780452726,
+            "weight": 0.1715,
+            "within_sign_pct": 16.922183876932134,
+            "absolute_pct": 9.99912915418864
+          },
+          "action_rate": {
+            "value": -0.2603024439513683,
+            "weight": -0.03,
+            "within_sign_pct": 21.1827915093783,
+            "absolute_pct": 8.66611696613231
+          },
+          "joint_velocity": {
+            "value": -0.32535724639892577,
+            "weight": -0.03,
+            "within_sign_pct": 26.476796037387494,
+            "absolute_pct": 10.831953439509764
+          }
+        },
+        "context": {
+          "Train/mean_reward": 5.469444522857666,
+          "Train/mean_episode_length": 493.1886996459961,
+          "Metrics/timeout_success_rate": 0.9538753098249435
+        }
+      },
+      "500": {
+        "start": 6251,
+        "end": 6750,
+        "n": 500,
+        "positive": 1.7935318025350573,
+        "penalty": 1.3524985397444185,
+        "net": 0.4410332627906388,
+        "penalty_to_positive_pct": 75.4097885430711,
+        "positive_absolute_pct": 57.00936123952139,
+        "terms": {
+          "sweep_progress": {
+            "value": 1.2219118359088899,
+            "weight": 100.0,
+            "within_sign_pct": 68.12880787403856,
+            "absolute_pct": 38.83979818909013
+          },
+          "sweep_retreat": {
+            "value": -0.4422815017700195,
+            "weight": -100.0,
+            "within_sign_pct": 32.70107055742902,
+            "absolute_pct": 14.058399114153545
+          },
+          "reaching": {
+            "value": 0.2805559567809105,
+            "weight": 9.8,
+            "within_sign_pct": 15.642653025965878,
+            "absolute_pct": 8.91777657101781
+          },
+          "shelf_collision": {
+            "value": -0.03667820136994124,
+            "weight": -0.5,
+            "within_sign_pct": 2.711884729788493,
+            "absolute_pct": 1.165856567783953
+          },
+          "shelf_failure": {
+            "value": -0.005150529029662721,
+            "weight": -3.0,
+            "within_sign_pct": 0.38081586621424496,
+            "absolute_pct": 0.16371517338675362
+          },
+          "obstacle_contact": {
+            "value": -0.0002849074082520175,
+            "weight": -0.04,
+            "within_sign_pct": 0.021065265497873027,
+            "absolute_pct": 0.009056092194126331
+          },
+          "wrench_change": {
+            "value": -0.0006491317935287952,
+            "weight": -0.1,
+            "within_sign_pct": 0.047995008826513155,
+            "absolute_pct": 0.020633360867666102
+          },
+          "object_tilt": {
+            "value": -0.0013478451787850645,
+            "weight": -30.0,
+            "within_sign_pct": 0.09965594336536339,
+            "absolute_pct": 0.04284272661555054
+          },
+          "obstacle_displacement": {
+            "value": -0.01857723173004342,
+            "weight": -1.0,
+            "within_sign_pct": 1.3735491155172677,
+            "absolute_pct": 0.5904975384497778
+          },
+          "arm_action_limit": {
+            "value": -0.054160120129585265,
+            "weight": -3.0,
+            "within_sign_pct": 4.004449434734318,
+            "absolute_pct": 1.7215383908326587
+          },
+          "hand_action_limit": {
+            "value": -0.17760517489910127,
+            "weight": -3.0,
+            "within_sign_pct": 13.131635242479694,
+            "absolute_pct": 5.645373870438146
+          },
+          "contact_formation": {
+            "value": 0.2910640098452568,
+            "weight": 0.1715,
+            "within_sign_pct": 16.228539099995555,
+            "absolute_pct": 9.251786479413438
+          },
+          "action_rate": {
+            "value": -0.2878375733792782,
+            "weight": -0.03,
+            "within_sign_pct": 21.28191380034102,
+            "absolute_pct": 9.149230683221056
+          },
+          "joint_velocity": {
+            "value": -0.327926323056221,
+            "weight": -0.03,
+            "within_sign_pct": 24.24596503580619,
+            "absolute_pct": 10.42349524253539
+          }
+        },
+        "context": {
+          "Train/mean_reward": 4.431856079101562,
+          "Train/mean_episode_length": 492.5779998779297,
+          "Metrics/timeout_success_rate": 0.9443461990356445
+        }
+      }
+    }
+  }
+]

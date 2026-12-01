@@ -1,5 +1,13 @@
 # Prof Revision v0 학습 환경
 
+## Prof Revision Hard v0_3_4 IK v3
+
+현재 손 시작 규칙: goalY≤targetY이면 전체 손은 타겟의+Y, 반대면−Y에3mm 이상 떨어져 시작한다. 내부에서 안전한 자세/배치를 찾지 못하면 같은 타겟·목표·장애물로 외부를 먼저 시도한다. 최초 외부20%가 최종 비율을 강제하지 않는다. 새seed647199179의실제64후보에서방향위반0개/CPU77개통과. [현재초기화계약·재촬영20개](../logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md#후속--밀기-반대편-손-시작과-외부-전환새-랜덤-사진20개).
+
+실제1.5배초기화에서기존비활성주차의45cm격자한도를넘는문제를확인해v3만bounds기반주차간격자동확장을적용했다. 활성배치·Z·여유·인구는유지한다. CUDA64환경reset/렌더와CPU71개검사를통과했고초기상태20개를두시점으로촬영했다. [사진·후속수정·검증](../logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md#후속--실제-초기화-사진20개와-큰-물체-주차-복구).
+
+2026-12-01: `ProfRevisionHardV0_3_4IKV3EnvCfg`는 v2를 직접 상속한다. 전체접촉력 비용 유지, 변위weight−.5(가중후에피소드최대비용50), 전체물체scale.9–1.5를 적용한다. 외부IK는 일반v0_3_4의 X.28–.30m와 타겟Y기준 밀기반대쪽.10–.18m를 사용하고 캐시후보도 현재명령으로 재검사한다. 내부창·외부20%·목표5–10cm·실제bounds기반 스폰Z/배치경계·runtime·관측·행동·성공·종료·PPO수치는 보존한다. ID는 `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v3`, 실험명은 `inspire_sweep_prof_revision_hard_v0_3_4_ik-v3`. [전체계약·검증·실행](../logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md).
+
 ## Prof Revision Hard v0_3_4 IK v2
 
 전체 task ID는 `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v2`, 실험명은 `inspire_sweep_prof_revision_hard_v0_3_4_ik-v2`다. IK-v1의 EnvCfg와 PPO를 직접 상속하고 runtime는 그대로 재사용한다. `obstacle_free_displacement_m`은 0m, 정규화 기준 .01m, weight −1이다. 전체 유효 OBB의 `(M/.01)^2` 합을100으로 제한한 잠재 비용의 증가량에 −1을 곱한다. 에피소드 전체 변위비용은 최대 −100이며 작은 변위도 비용을 부과한다. 단일 OBB 3cm 최대변위는 −9다. M은 초기 유효 가시 OBB 중심의 에피소드 최대 3D 변위다. 나머지 전체 구성은 v1과 같다. [수식·대조·검증·실행](../logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v2_implementation.md).

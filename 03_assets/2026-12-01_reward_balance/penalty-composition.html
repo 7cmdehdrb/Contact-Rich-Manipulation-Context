@@ -1,0 +1,31 @@
+<section id="ik-penalty-composition" data-viz-composition>
+  <div data-viz-container></div>
+  <script type="application/json" data-viz-chart>
+    {
+      "id": "ik-penalty-composition",
+      "title": "최신 체크포인트 직전 100 iteration의 페널티 구성",
+      "description": "환경별 전체 페널티 절댓값을 100%로 비교. 범례를 끄면 표시 중인 항목 기준으로 비율이 바뀝니다. 기타는 선반 접촉·실패, 장애물 접촉·변위, F/T 변화, 물체 기울기 6항입니다.",
+      "height": 260,
+      "spec": {
+        "type": "horizontalStackedBar100",
+        "y": "환경",
+        "x": ["후퇴", "관절 속도", "행동 변화", "손 행동 한계", "팔 행동 한계", "기타 6항"],
+        "xLabel": "표시 중인 페널티 내 비중",
+        "sortOrder": "original",
+        "showLegend": true
+      },
+      "columns": ["환경", "후퇴", "관절 속도", "행동 변화", "손 행동 한계", "팔 행동 한계", "기타 6항"],
+      "rows": [
+        ["Hard-IK · 24100", 0.08113458070904017, 0.3537935948371887, 0.28515071272850034, 0.17642716571688652, 0.0878251900523901, 0.07380026534642208],
+        ["IK-v1 · 9900", 0.7394907420873642, 0.3191884359717369, 0.31249727964401247, 0.18774199336767197, 0.05617757011204958, 0.10641007862645824],
+        ["IK-v2 · 6750", 0.39277226507663726, 0.32535724639892577, 0.2603024439513683, 0.15304571405053138, 0.04611613191664219, 0.05124539024937633]
+      ]
+    }
+  </script>
+</section>
+<script type="module">
+  import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.2.3/element.js";
+  const root = document.getElementById("ik-penalty-composition");
+  const config = JSON.parse(root.querySelector("[data-viz-chart]").textContent);
+  mountChart(root.querySelector("[data-viz-container]"), config);
+</script>

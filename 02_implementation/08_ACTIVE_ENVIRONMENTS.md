@@ -1,5 +1,9 @@
 # Revision · Holding · Final 환경 안내
 
+v3 최신 초기화는 내부·외부 모두 손 전체를 밀기 반대쪽 Y에3mm 이상 두며, 내부 실패 시 같은command로 외부를 시도한다. 자세·scene 캐시도 방향을 재검사한다. 최초 외부20%와 최종 비율은 구분한다. seed647199179·실제64후보 방향위반0개/CPU77개 통과, 새 랜덤20장면 촬영. [최신규칙·사진·검증](logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md#후속--밀기-반대편-손-시작과-외부-전환새-랜덤-사진20개).
+
+2026-12-01: **Hard-v0_3_4-IK-v3**는 v2 직접 자식이다. 전체접촉력 비용은 유지하고 변위weight−.5·가중후에피소드상한50, 일반v0_3_4기준 외부IK, 전체물체scale.9–1.5를 적용한다. 실제bounds로 스폰Z/선반경계 및 v3전용비활성주차간격을계산한다. 전체ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v3`, 실험명 `inspire_sweep_prof_revision_hard_v0_3_4_ik-v3`. CPU71개·CUDA64환경reset/렌더통과, 초기상태20개두시점사진저장. 물리rollout/학습미검증. [계약·사진·대조·실행](logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md).
+
 2026-11-30 **Hard-v0_3_4-IK-v2 추가**: 전체 ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v2`. IK-v1 상속, 변위 허용 거리만1cm→0. 정규화 기준1cm/weight−1, 에피소드 전체 변위비용 상한100. 나머지 구성 유지. CPU65개 통과, GPU·학습 미검증. [구현·수식·실행](logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v2_implementation.md).
 
 2026-11-30 **Hard-v0_3_4-IK-v1 추가**: 전체 ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v1`, 부모Hard-IK 직접 상속. 목표5–10cm∩선반 안전 영역, 장애물 all-contact load 및 초기 가시OBB 중심 최대변위의 사건 비용(weight−8/허용1cm). 부모의 도달 후 보상·관측·제어·종료·PPO 유지. 손 후보 재검사·재사용과 인증scene복구로 reset 비용을 제어한다. 정적메시 접촉 계측 한계·실제GPU검증·시간은 [구현 로그](logs/2026-11-30_prof_revision_hard_v0_3_4_ik_v1_implementation.md), 설계는 [명세](../01_plan/environments/2026-11-30_PROF_REVISION_HARD_V0_3_4_IK_V1_SPEC.md).
