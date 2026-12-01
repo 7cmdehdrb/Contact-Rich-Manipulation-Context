@@ -1,5 +1,9 @@
 # Prof Revision v0 학습 환경
 
+## Prof Revision Hard v0_3_4 IK v3-1
+
+2026-12-01: v3 직접 상속. 타겟을 기존 8종에서 균등 선택하고, 타겟·장애물 초기 OBB에 리셋별 고정 인식 노이즈(위치 σ3mm/크기 σ3%/회전벡터 성분 σ2°, 각 ±3σ)를 추가한다. 물리 scale 0.9–1.5, 가시 OBB 중심 기반 보상·성공 및 나머지 v3 계약을 유지한다. 전체 ID는 `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v3-1`, 실험명은 `inspire_sweep_prof_revision_hard_v0_3_4_ik-v3-1`. [검토·변경·검증·실행](../logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_1_implementation.md).
+
 ## Prof Revision Hard v0_3_4 IK v4
 
 `ProfRevisionHardV0_3_4IKV4EnvCfg`와 PPO는 원본 Hard-v0_3_4-IK를 직접 상속한다. 사용자 후속 정의에 따라 힘 비용은 v2·v3의 `obstacle_all_contact_load`/`ObstacleProtection`/`ProfRevisionShortSceneCfg`를 그대로 사용한다. 접촉점 normal/friction 크기 합+정적normal잔차에서 실제질량 지지하중·5N을 빼고 원래 지수비용/weight−.04/cap100을 적용한다. 로봇 이외 target·다른물체·정적선반의 접촉도 v2·v3와 동일하게 포함한다. 변위 비용은 원본 현재3D물리원점 변위 제곱합/weight−300/raw cap.04다.

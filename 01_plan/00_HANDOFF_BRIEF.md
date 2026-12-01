@@ -1,5 +1,17 @@
 # 현재 개발 인계
 
+2026-12-01 **Hard-v0_3_4-IK-v3-1 추가**: v3 직접상속, 타겟8종/기존scale0.9–1.5, 초기 타겟·장애물OBB에 리셋별 고정 인식노이즈(위치σ3mm/크기σ3%/회전벡터 성분σ2°, ±3σ). 정책 입력만 noisy buffer를 사용하고 깨끗한 가시OBB 중심 기반 보상·성공은 유지한다. 전체ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v3-1`. CPU86개·실제GPU64환경8종/전체·부분reset/20step 통과. 장기학습·2048성능 미검증. [전체계약·검증·학습명령](../02_implementation/logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_1_implementation.md).
+
+2026-12-01 **장애물 간섭 평가 완료**: model37750/seed42/128×20을 동일 조건으로 재생, 누적 배치 장애물7,647개·raw3,748,444행. 장애물당 최종XY 변위 평균1.522mm. episode별 진행 중 최대XY 변위 평균4.034mm/p95 28.384mm/관측최대273.985mm, 단일 장애물 최대 정상 하중 평균1.618N/p95 8.524N/관측최대517.013N. 접촉episode298개(11.64%). 기존 타겟1,262,054행 전필드bitwise일치, 설정은log_dir만다름, 기존85개입력·SVG불변. 힘은손–장애물 normal matrix load만포함하며마찰·팔·물체간힘제외. 원본환경·학습불변,CSV와배치별데이터저장. [정의·전체/조건부 통계·재현·검증](../02_implementation/logs/2026-12-01_prof_revision_obstacle_impact_evaluation.md).
+
+2026-12-01 **방향별 정확도 차이 진단**: model37750의 현재 그림 중앙값Q1 1.73/Q2 .88/Q3 1.68/Q4 7.34mm. 핵심은 좌우 행동 비대칭으로 Q1 내부도 왼쪽1.21/오른쪽6.65mm. Q4는 약1.58초에 접촉 종료, 약7mm 횡방향 잔차를 남긴 뒤 정지한다. 첫128episode 읽기 전용 재생63,136행이원본과bitwise일치; Q4는약지 링크 중심, Q2는검지·엄지 중심 접촉. 고정 초기 손 방향과 frozen 초기OBB관측이 유력 기전이나 자세 변경 대조 실험은 미수행. 환경·정책·기존그림 불변. [계산·손 재생·해석·검증](../02_implementation/logs/2026-12-01_prof_revision_direction_accuracy_diagnosis.md).
+
+2026-12-01 **위치 차분 접촉 유지 기준 4패널 SVG 재출력**: 사용자 요청에 따라 v0_3_4 model37750 publication의 접촉 막대를 실제 추적점 위치 차분≥1mm/s 기준으로 갱신했다. Q1 98.4/Q2 98.9/Q3 97.6/Q4 92.9%, 전체98.13%. 4분할·Times New Roman·(a)~(d) 유지, 이전 publication 백업. 원본85개 입력 해시·비접촉 통계·표본 불변, 독립 raw 진단과 집계 일치, 렌더 검사 통과. 재현 옵션 `--contact-speed-source position-delta`. [현재 SVG·재현·검증](../02_implementation/logs/2026-12-01_prof_revision_contact_ratio_diagnosis.md#후속-요청-위치-차분-기준-4패널-svg-재출력).
+
+2026-12-01 **접촉률 육안 불일치 원인 확인**: v0_3_4 model37750의기존59.17%/Q4 11.58%는순간COM속력≥1mm/s가거의정지한구간을움직임분모에포함해낮아졌다. 같은raw의실제추적점위치차분≥1mm/s 기준은전체98.13%/Q1 98.43/Q2 98.87/Q3 97.56/Q4 92.85%.128환경첫500step재생63,136행이기존과bitwise일치,대표영상·force matrix대조통과. 원시85개입력·환경·기존출판그림보존,진단비교자료별도저장. 기존접촉률을실제이동중접촉률로인용하지않도록주의. [근거·재현·영상·제한](../02_implementation/logs/2026-12-01_prof_revision_contact_ratio_diagnosis.md).
+
+2026-12-01 **일반 v0_3_4 model37750 사분면 평가·45도 정정 완료**: 지정TEMP 최신checkpoint로128환경×20회=2,560episode/seed42를평가했다. Native성공93.59%,timeout오차중앙값1.78mm,MovingContact59.17%. 사용자정정으로초기타겟중심 **Q1=12/Q2=9/Q3=6/Q4=3시 중심**(경계1:30/4:30/7:30/10:30)으로회전해재집계했다. Times New Roman16pt(작은패널11pt)의PNG/PDF/SVG,상단Tukey제외208개박스및전체버전을저장했다. 원시·추출85개입력해시불변,1,292episode그룹변경,raw전수대조불일치0건/CPU47개/렌더검증통과. 환경·학습로그불변. [현재결과·이전이력·그림·검증](../02_implementation/logs/2026-12-01_prof_revision_v0_3_4_quadrant_evaluation.md).
+
 2026-12-01 **Hard-IK-v4 추가**: 원본 Hard-v0_3_4-IK 직접 상속.사용자 후속에 따라 힘 비용은 v2·v3와 동일한 `ObstacleProtection` 전체 접촉 load/weight−.04를 직접 재사용한다. 변위 비용은 원본의 현재3D변위 제곱합/weight−300/raw cap.04 유지. 물체 배치·scale.9–1.5·목표5–10cm·손 반대편 시작/외부 전환·센서·runtime·캐시복구는 v3 동일. 공통 Warp커널 인자 `static`의 CPU컴파일 충돌은 `static_load`로 이름만 수정했다. 실제설정 대조·CPU119개·CUDA16환경reset/4step/부분reset·팔 단독 접촉 검증 통과. PPO/2048성능/장기행동 미검증. [계약·실행·검증](../02_implementation/logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v4_implementation.md).
 
 2026-12-01 **v3 손 시작 방향 수정·새 시드 사진20개**: 내부/외부 모두 실제 손 전체가 타겟의 밀기 반대쪽 Y에3mm 이상 떨어져 시작한다. 내부 실패 시 동일command/장애물로 외부를 먼저 시도하고 자세/scene캐시도 재검사한다. 최종 외부비율은 최초20%보다 높아질 수 있다. 새seed647199179·CUDA64후보 방향위반0개·최소간격3.458mm·외부전환9개, 무작위20개 재촬영. CPU77개 및 부모보존감사 통과. [현재계약·새사진·검증](../02_implementation/logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md#후속--밀기-반대편-손-시작과-외부-전환새-랜덤-사진20개).

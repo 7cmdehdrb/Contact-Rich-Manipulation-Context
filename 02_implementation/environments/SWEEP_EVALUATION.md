@@ -19,7 +19,9 @@ Workspace 루트 `C:\python\Contact-Rich-Manipulation`, Isaac Lab Python 환경�
 
 GPU 여유에 맞게 `--num_envs`를 조정한다. `--episodes-per-env`는 **timeout 개수나 방향별 개수가 아니라 조기 종료를 포함한 전체 완료 에피소드 수**다. 각 환경의 처음 N개 에피소드만 기록해, 빨리 실패하는 환경이 전역 에피소드 한도를 먼저 소진하는 편향을 피한다. 할당량에 도달한 환경은 다른 환경이 끝날 때까지 계속 시뮬레이션되지만 추가 데이터는 기록하지 않는다. DeadZone·기하 경계·현재 checkpoint의 curriculum을 유지하며 방향 재추출·샘플 수 균등화는 하지 않는다.
 
-`--checkpoint`, `--task`, `--output-dir`를 바꾸면 같은 수집/추출/플롯 코드를 재사용한다. 현재 Contact 어댑터는 Simple/Finger의 타겟2-of-3 이력과 Prof의 순간 접촉을 지원한다. 그 callable을 사용하는 다른 환경에서도 같은 어댑터를 사용한다. 다른 Contact 정의를 가진 task는 명시적 어댑터 추가가 필요하며 임의의 보상 양수 여부로 추정하지 않고 오류를 낸다. checkpoint와 task의 모델 입력·출력 차원은 일치해야 한다.
+`--checkpoint`, `--task`, `--output-dir`를 바꾸면 같은 수집/추출/플롯 코드를 재사용한다. 현재 Contact 어댑터는 Simple/Finger의 타겟2-of-3 이력과 Prof의 순간 접촉, Prof Revision의 물리 substep normal load 기반2-of-3 정책 step 이력을 지원한다. Prof Revision은 root 대신 native 성공 판정과 같은 추적 가시 OBB 중심을 수집하며 EEF 높이 gate를 추가하지 않는다. 다른 Contact 정의를 가진 task는 명시적 어댑터 추가가 필요하며 임의의 보상 양수 여부로 추정하지 않고 오류를 낸다. checkpoint와 task의 모델 입력·출력 차원은 일치해야 한다.
+
+2026-12-01 추가한 `plot_prof_revision_quadrants.py`는 사용자 후속 정정에 따라 초기 타겟 중심에서 **Q1=12시, Q2=9시, Q3=6시, Q4=3시 중심**으로 분류한다. 최초 분류를45도 회전했으며 경계는1:30·4:30·7:30·10:30, 각 경계는 시계 방향으로 이어지는 구역에 포함한다. 기존 `plot_sweep_results.py`의 선반 원점 GT 분류 기본값은 유지한다. Times New Roman16pt(종합 작은 패널11pt) 및 PNG/PDF/SVG를 사용한다. [Prof Revision 실행·통계·검증](../logs/2026-12-01_prof_revision_v0_3_4_quadrant_evaluation.md).
 
 추출·플롯은 Isaac Sim을 import하지 않으며 NumPy·Matplotlib이 있는 일반 Python에서도 실행 가능하다. 수집만 Isaac Lab/Sim·PyTorch·RSL-RL이 필요하다. 수집은 등록된 EnvCfg/runner를 그대로 사용하고 checkpoint iteration을 로드한 뒤 첫 기록 reset을 수행한다. 학습·정책 export·checkpoint 저장은 하지 않는다. `logs/rsl_rl`이나 원본 checkpoint 폴더에 평가 결과를 쓰지 않는다.
 

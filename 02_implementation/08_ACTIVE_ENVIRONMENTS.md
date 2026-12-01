@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-01: **Hard-v0_3_4-IK-v3-1**은 v3 직접 상속이다. 타겟8종 랜덤 선택, 초기 타겟·장애물 OBB에 리셋별 고정 위치σ3mm/크기σ3%/회전벡터 성분σ2° 노이즈를 추가한다. 기존 물리scale0.9–1.5·가시OBB 중심 보상·성공·나머지 설정은 보존한다. CPU86개·GPU64환경8종/리셋/부분리셋/20step 검증 통과. [전체계약·검증·실행](logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_1_implementation.md).
+
 2026-12-01 **Hard-v0_3_4-IK-v4**: 원본 Hard-IK 직접 상속, 힘 비용은 v2·v3와 같은 전체 접촉 load를 직접 재사용하며 변위 비용은 원본−300으로 유지한다. v3의 scene·runtime·scale.9–1.5·목표5–10cm·배치·손 반대편 시작/외부 전환·캐시복구와 동일하다. 전체설정 대조·CPU119개 및 실제CUDA16환경reset/step/부분reset/팔 단독 접촉 통과. [전체 계약·실행·검증](logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v4_implementation.md).
 
 v3 최신 초기화는 내부·외부 모두 손 전체를 밀기 반대쪽 Y에3mm 이상 두며, 내부 실패 시 같은command로 외부를 시도한다. 자세·scene 캐시도 방향을 재검사한다. 최초 외부20%와 최종 비율은 구분한다. seed647199179·실제64후보 방향위반0개/CPU77개 통과, 새 랜덤20장면 촬영. [최신규칙·사진·검증](logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md#후속--밀기-반대편-손-시작과-외부-전환새-랜덤-사진20개).
