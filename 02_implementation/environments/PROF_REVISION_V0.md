@@ -1,5 +1,11 @@
 # Prof Revision v0 학습 환경
 
+## Prof Revision Hard v0_3_4 IK v4
+
+`ProfRevisionHardV0_3_4IKV4EnvCfg`와 PPO는 원본 Hard-v0_3_4-IK를 직접 상속한다. 사용자 후속 정의에 따라 힘 비용은 v2·v3의 `obstacle_all_contact_load`/`ObstacleProtection`/`ProfRevisionShortSceneCfg`를 그대로 사용한다. 접촉점 normal/friction 크기 합+정적normal잔차에서 실제질량 지지하중·5N을 빼고 원래 지수비용/weight−.04/cap100을 적용한다. 로봇 이외 target·다른물체·정적선반의 접촉도 v2·v3와 동일하게 포함한다. 변위 비용은 원본 현재3D물리원점 변위 제곱합/weight−300/raw cap.04다.
+
+v3와 비교한 최종 EnvCfg의 차이는 `rewards.obstacle_displacement` callable·params·weight뿐이다. 물체 배치·크기.9–1.5·목표5–10cm·전체손 반대편3mm 시작·외부 전환·캐시복구와 scene/runtime도 v3 동일하다. 전체ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v4`, 실험명 `inspire_sweep_prof_revision_hard_v0_3_4_ik-v4`. CPU119개·CUDA16환경 reset/4step/부분reset·팔 단독접촉 검사를 통과했다. PPO/2048성능/장기행동 미검증. [전체계약·수식·검증·실행](../logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v4_implementation.md).
+
 ## Prof Revision Hard v0_3_4 IK v3
 
 현재 손 시작 규칙: goalY≤targetY이면 전체 손은 타겟의+Y, 반대면−Y에3mm 이상 떨어져 시작한다. 내부에서 안전한 자세/배치를 찾지 못하면 같은 타겟·목표·장애물로 외부를 먼저 시도한다. 최초 외부20%가 최종 비율을 강제하지 않는다. 새seed647199179의실제64후보에서방향위반0개/CPU77개통과. [현재초기화계약·재촬영20개](../logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md#후속--밀기-반대편-손-시작과-외부-전환새-랜덤-사진20개).

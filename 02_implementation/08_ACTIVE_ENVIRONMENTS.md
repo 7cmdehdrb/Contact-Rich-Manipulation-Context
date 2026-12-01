@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-01 **Hard-v0_3_4-IK-v4**: 원본 Hard-IK 직접 상속, 힘 비용은 v2·v3와 같은 전체 접촉 load를 직접 재사용하며 변위 비용은 원본−300으로 유지한다. v3의 scene·runtime·scale.9–1.5·목표5–10cm·배치·손 반대편 시작/외부 전환·캐시복구와 동일하다. 전체설정 대조·CPU119개 및 실제CUDA16환경reset/step/부분reset/팔 단독 접촉 통과. [전체 계약·실행·검증](logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v4_implementation.md).
+
 v3 최신 초기화는 내부·외부 모두 손 전체를 밀기 반대쪽 Y에3mm 이상 두며, 내부 실패 시 같은command로 외부를 시도한다. 자세·scene 캐시도 방향을 재검사한다. 최초 외부20%와 최종 비율은 구분한다. seed647199179·실제64후보 방향위반0개/CPU77개 통과, 새 랜덤20장면 촬영. [최신규칙·사진·검증](logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md#후속--밀기-반대편-손-시작과-외부-전환새-랜덤-사진20개).
 
 2026-12-01: **Hard-v0_3_4-IK-v3**는 v2 직접 자식이다. 전체접촉력 비용은 유지하고 변위weight−.5·가중후에피소드상한50, 일반v0_3_4기준 외부IK, 전체물체scale.9–1.5를 적용한다. 실제bounds로 스폰Z/선반경계 및 v3전용비활성주차간격을계산한다. 전체ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v3`, 실험명 `inspire_sweep_prof_revision_hard_v0_3_4_ik-v3`. CPU71개·CUDA64환경reset/렌더통과, 초기상태20개두시점사진저장. 물리rollout/학습미검증. [계약·사진·대조·실행](logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_implementation.md).
