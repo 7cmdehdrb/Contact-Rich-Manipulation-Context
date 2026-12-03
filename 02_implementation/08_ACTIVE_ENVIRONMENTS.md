@@ -1,5 +1,11 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-03: **Prof-Final-v0**는 ik-v3-1 기준의 독립 EnvCfg/runtime 계통이다. base yaw 전용 OBB noise·높이 연동 Z·최대0.9mm 밑면 잔차·Fast 최적화를 적용한다. `-woFT-v0`, `-woTactile-v0`, `-woFT-Tactile-v0`는 새 환경을 상속하며 해당 센서 관측만 제거한다. [전체 계약·학습](environments/PROF_FINAL_V0.md) · [전체 대조·검증·판단 메모](logs/2026-12-03_prof_final_v0_implementation.md).
+
+2026-12-03: 연속 정리 시연은 `play_three_cylinder_sequence.py --scenario clutter-clear --task <v3/v3-1/v4 전체ID> --match-training`으로 각 자식 설정을 선택할 수 있다. 목표8.4/9.39cm·학습 exterior 시작·scale0.9–1.5 및 v3-1 단계별 noisy OBB를 적용한다. 기존 task·기본 시연은 보존한다. [재녹화·조건·검증](logs/2026-12-03_clutter_clear_training_matched_recording.md).
+
+2026-12-02 **Hard-IK 원본 복원·Fast 분리**: 기존 원본/v1/v2/v3/v3-1/v4의 EnvCfg·runtime·등록을 최적화 전으로 복원했다. 최적화는 각 부모를 직접 상속하는 `-Fast` 6환경에서만 활성화한다. 목표·관측·행동·보상·종료·PPO 설정값은 부모와 같고 학습 폴더만 `-fast`로 분리한다. 실제6부모 전체 설정 차이0개 및 부모/Fast 전체 계약 대조 통과. [전체ID·상속·검증·실행](logs/2026-12-02_prof_revision_hard_ik_fast_isolation.md).
+
 2026-12-01: **Hard-v0_3_4-IK-v3-1**은 v3 직접 상속이다. 타겟8종 랜덤 선택, 초기 타겟·장애물 OBB에 리셋별 고정 위치σ3mm/크기σ3%/회전벡터 성분σ2° 노이즈를 추가한다. 기존 물리scale0.9–1.5·가시OBB 중심 보상·성공·나머지 설정은 보존한다. CPU86개·GPU64환경8종/리셋/부분리셋/20step 검증 통과. [전체계약·검증·실행](logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_1_implementation.md).
 
 2026-12-01 **Hard-v0_3_4-IK-v4**: 원본 Hard-IK 직접 상속, 힘 비용은 v2·v3와 같은 전체 접촉 load를 직접 재사용하며 변위 비용은 원본−300으로 유지한다. v3의 scene·runtime·scale.9–1.5·목표5–10cm·배치·손 반대편 시작/외부 전환·캐시복구와 동일하다. 전체설정 대조·CPU119개 및 실제CUDA16환경reset/step/부분reset/팔 단독 접촉 통과. [전체 계약·실행·검증](logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v4_implementation.md).

@@ -1,5 +1,9 @@
 # Prof Revision v0 학습 환경
 
+## Hard-IK 원본과 Fast 환경
+
+2026-12-02 **Hard-IK 원본 복원·Fast 분리**: 기존 원본/v1/v2/v3/v3-1/v4의 EnvCfg·runtime·등록을 최적화 전으로 복원했다. 최적화는 각 부모를 직접 상속하는 `-Fast` 6환경에서만 활성화한다. 목표·관측·행동·보상·종료·PPO 설정값은 부모와 같고 학습 폴더만 `-fast`로 분리한다. 실제6부모 전체 설정 차이0개 및 부모/Fast 전체 계약 대조 통과. [전체ID·상속·검증·실행](../logs/2026-12-02_prof_revision_hard_ik_fast_isolation.md).
+
 ## Prof Revision Hard v0_3_4 IK v3-1
 
 2026-12-01: v3 직접 상속. 타겟을 기존 8종에서 균등 선택하고, 타겟·장애물 초기 OBB에 리셋별 고정 인식 노이즈(위치 σ3mm/크기 σ3%/회전벡터 성분 σ2°, 각 ±3σ)를 추가한다. 물리 scale 0.9–1.5, 가시 OBB 중심 기반 보상·성공 및 나머지 v3 계약을 유지한다. 전체 ID는 `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v3-1`, 실험명은 `inspire_sweep_prof_revision_hard_v0_3_4_ik-v3-1`. [검토·변경·검증·실행](../logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_1_implementation.md).

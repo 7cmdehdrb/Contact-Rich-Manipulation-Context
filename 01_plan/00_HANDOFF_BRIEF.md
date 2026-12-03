@@ -1,5 +1,11 @@
 # 현재 개발 인계
 
+2026-12-03 **Prof-Final 독립 계통·센서 ablation**: ik-v3-1의 최종 구성을 독립 EnvCfg/runtime으로 선언했다. base yaw만 noisy·XY/크기 noise 유지·Z/h 연동으로 밑면 오차 최대0.9mm, Fast4종 활성화. 관측만 제거한 woFT/woTactile/woFT-Tactile은 새 환경 직접 상속. F/T 관측 부재 시 같은 물리 보상 reader를 유지한다. CPU89개·4종CUDA64환경검증 통과, RTX4070/2048/36step/PPO8iteration5.62–6.65초(평균6.17초). [환경 계약](../02_implementation/environments/PROF_FINAL_V0.md) · [검증·임의 해석 메모](../02_implementation/logs/2026-12-03_prof_final_v0_implementation.md).
+
+2026-12-03 **두 물체 정리 재녹화**: 실행기에 `--task … --match-training` opt-in 추가. v3/v3-1/v4 native 설정·scale0.9–1.5·학습 범위 exterior 시작·8.4/9.39cm 목표·v3-1 단계별 noisy OBB 적용. 기존 학습 환경과 기본 시연은 보존. 동일 초기 관절/물체에서 v3 성공/성공, v3-1 성공/timeout, v4 timeout/성공. 물리 reset0·전환 상태 보존·영상9개 검증. [조건·경로·실행·한계](../02_implementation/logs/2026-12-03_clutter_clear_training_matched_recording.md).
+
+2026-12-02 **Hard-IK 원본 복원·Fast 분리**: 기존 원본/v1/v2/v3/v3-1/v4의 EnvCfg·runtime·등록을 최적화 전으로 복원했다. 최적화는 각 부모를 직접 상속하는 `-Fast` 6환경에서만 활성화한다. 목표·관측·행동·보상·종료·PPO 설정값은 부모와 같고 학습 폴더만 `-fast`로 분리한다. 실제6부모 전체 설정 차이0개 및 부모/Fast 전체 계약 대조 통과. [전체ID·상속·검증·실행](../02_implementation/logs/2026-12-02_prof_revision_hard_ik_fast_isolation.md).
+
 2026-12-01 **Hard-v0_3_4-IK-v3-1 추가**: v3 직접상속, 타겟8종/기존scale0.9–1.5, 초기 타겟·장애물OBB에 리셋별 고정 인식노이즈(위치σ3mm/크기σ3%/회전벡터 성분σ2°, ±3σ). 정책 입력만 noisy buffer를 사용하고 깨끗한 가시OBB 중심 기반 보상·성공은 유지한다. 전체ID `inspire_sweep_baseline/Inspire-Sweep-Prof-Revision-Hard-v0_3_4-IK-v3-1`. CPU86개·실제GPU64환경8종/전체·부분reset/20step 통과. 장기학습·2048성능 미검증. [전체계약·검증·학습명령](../02_implementation/logs/2026-12-01_prof_revision_hard_v0_3_4_ik_v3_1_implementation.md).
 
 2026-12-01 **장애물 간섭 평가 완료**: model37750/seed42/128×20을 동일 조건으로 재생, 누적 배치 장애물7,647개·raw3,748,444행. 장애물당 최종XY 변위 평균1.522mm. episode별 진행 중 최대XY 변위 평균4.034mm/p95 28.384mm/관측최대273.985mm, 단일 장애물 최대 정상 하중 평균1.618N/p95 8.524N/관측최대517.013N. 접촉episode298개(11.64%). 기존 타겟1,262,054행 전필드bitwise일치, 설정은log_dir만다름, 기존85개입력·SVG불변. 힘은손–장애물 normal matrix load만포함하며마찰·팔·물체간힘제외. 원본환경·학습불변,CSV와배치별데이터저장. [정의·전체/조건부 통계·재현·검증](../02_implementation/logs/2026-12-01_prof_revision_obstacle_impact_evaluation.md).
