@@ -1,5 +1,11 @@
 # 현재 개발 인계
 
+2026-12-04 **v2 손 안전 띠·거리10~30cm 반영**: 손 전체 FK 형상이 안전 Y띠±.435m에 머물고 타겟 중심 S–EEF H의 XY 거리가.10~.30m여야 한다. 외부의 목표 반대쪽 Y 고정 조건을 양쪽10~18cm 후보로 바꾸되 기존 목표 반평면/IK/충돌은 유지한다. 현재 v2만 적용하며 v1/v0/센서 ablation·목표7~15cm·관측/보상/제어/PPO는 보존했다. 실제2,048reset 거리10.035~29.989cm·손 안전 띠/금지 영역 검사 통과, 방향별10장/총40장(내부32·외부8)을 촬영했다. [최신 사진](../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/gallery/index.html) · [상세 계약/검증](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v2.md).
+
+2026-12-04 **현재 v2(7~15cm) Top-Down100장 완료**: 실제 GPU5,632reset 검증·새 금지 영역 위반0, 네 방향 각25장의 오버레이+정책 OBB 사진을 저장했다. 손 내부81/외부19장·목표 실제7.002~14.960cm다. 첫 seed의 사진 quota94장을 두 번째 seed의 Push6장으로 보충했고 원본 검증 상태/출처를 보존했다. [100장 갤러리](../../../outputs/prof_final_goal_spawn_v2_goal_7_15_topdown_100/gallery/index.html) · [촬영/산출물 검증](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v2.md#후속--수정된715cm-환경의-top-down100장).
+
+2026-12-04 **v2 목표 거리만7~15cm로 변경**: v2의 `max_goal_distance`만.20→.15m로 override했다. 최소.07m와 다른 모든 구성은 유지하며 v1·v0·v1 센서 ablation은7~20cm를 보존한다. 아래 v2의 기존 사진·속도·512reset 결과는 변경 전7~20cm 기록이다. [후속 변경·검증](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v2.md#후속--v2만-목표-거리715cm).
+
 2026-12-04 **GoalSpawn-v2 추가**: v1 EnvCfg/runtime/PPO 직접 상속. 손10cm·타겟8cm 선분의 H→S/S→G 이동 면적을 정면까지 확장한 추가 금지 영역을 장애물 스폰에 적용한다. 기존 형상/충돌·손/타겟 초기화·보상·관측·제어·PPO는 보존한다. 기하/회귀40검사·GPU512reset·새 영역 실제 OBB 간격·부분 reset·16step을 통과했고 동일 seed S/G/H·요청/외부 flag512개가 v1과 exact 일치했다. [정확한 계약·사진·실행·속도](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v2.md).
 
 2026-12-04 **GoalSpawn-v1 센서 관측 ablation3종 추가**: v1 EnvCfg/PPO를 직접 상속하고 runtime은 그대로 공유한다. `-GoalSpawn-woFT-v1`/`-GoalSpawn-woTactile-v1`/`-GoalSpawn-woFT-Tactile-v1`은 Actor와 Critic의 직접 관측만102/91/85D로 줄인다. OBB176D·실제50센서·보상·스폰·제어·PPO는 유지한다.4환경 설정 대조·GPU64환경×16step·같은 seed 초기 물리 일치·양쪽 모델 입력/PPO 갱신·CPU15검사를 통과했다. [정확한 task·차원·실행](../02_implementation/environments/PROF_FINAL_GOAL_SPAWN_V0.md#v1-센서-관측-ablation) · [개발 로그](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v0.md#후속-추가-7--goalspawn-v1-센서-관측-ablation3종).

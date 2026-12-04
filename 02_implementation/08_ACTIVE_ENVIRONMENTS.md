@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-04: **v2 손 초기화 제한 추가**. 타겟 중심–손 기준점 XY 거리10~30cm, 실제 손 전체의 안전 Y띠±43.5cm 포함을 요구한다. 외부는 좌우 양쪽10~18cm 후보 중 이 조건과 목표 반평면/IK/충돌을 만족하는 것을 고른다. 목표7~15cm와 다른 Manager/PPO·기존 환경은 유지한다. [최신40장/계약/검증](logs/2026-12-04_prof_final_goal_spawn_v2.md).
+
 2026-12-04: **GoalSpawn-v2**는 v1의 직접 자식이다. 손10cm·타겟8cm 선분 이동 면적의 정면 확장 영역을 추가 장애물 금지 영역으로 적용하고, 다른 초기화·관측·보상·제어·PPO는 유지한다. GPU512reset·CPU40검사 통과, v1과 S/G/H·요청 수·외부 flag 보존 확인. [계약·사진·검증·학습](logs/2026-12-04_prof_final_goal_spawn_v2.md).
 
 2026-12-04: **GoalSpawn-v1 센서 관측 ablation3종**을 추가했다. `-GoalSpawn-woFT-v1`/`-GoalSpawn-woTactile-v1`/`-GoalSpawn-woFT-Tactile-v1`은 v1 EnvCfg/PPO를 직접 상속하고 같은 runtime을 공유한다. Actor/Critic 직접 관측은102/91/85D이며 OBB176D·센서 실체·보상·스폰·제어는 유지한다.4환경 설정·GPU64환경·같은 초기 물리·PPO 모델/CPU15검사를 통과했다. [정확한 task·차원·검증](environments/PROF_FINAL_GOAL_SPAWN_V0.md#v1-센서-관측-ablation).

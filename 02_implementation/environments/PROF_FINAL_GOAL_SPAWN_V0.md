@@ -2,9 +2,15 @@
 
 ## v2 — 선분 이동 영역을 반영한 장애물 배치
 
+후속 요청으로 **현재 v2의 목표 이동 거리는7~15cm**, **타겟 중심 S–손 기준점 H의 XY 거리는10~30cm**다. 손가락·센서를 포함한 손 전체는 선반 안전 영역을±X로 무한 확장한 Y띠±43.5cm 안에 있어야 한다. 외부 시작의 좌우10~18cm 간격은 유지하면서 양쪽을 후보로 허용하여 가장자리 바깥으로 손을 강제하지 않는다. v1·v0·v1 센서 ablation은 보존한다.
+
+[최신40장 갤러리](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/gallery/index.html) · [40장 모음](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/gallery/segment_sweep_sim_contact_sheet.png) · [PNG40장 ZIP](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/topdown_40_overlay_png.zip). 방향별10장·내부32/외부8장이며, 실제2,048reset의 S–H 거리10.035~29.989cm 및 손 전체의 안전 띠 준수를 확인했다. 아래100장은 이 손 제약 추가 전 사진이다.
+
+[최신7~15cm Top-Down100장](../../../../outputs/prof_final_goal_spawn_v2_goal_7_15_topdown_100/gallery/index.html)은 각 방향25장에 이동 영역·정면 확장·정책 OBB를 표시한다. 실제5,632reset 검사에서 새 금지 영역 위반0건, 선별100장의 목표7.002~14.960cm·손 내부81/외부19장을 확인했다. [모음 PNG](../../../../outputs/prof_final_goal_spawn_v2_goal_7_15_topdown_100/gallery/segment_sweep_sim_contact_sheet.png) · [PNG100장 ZIP](../../../../outputs/prof_final_goal_spawn_v2_goal_7_15_topdown_100/topdown_100_overlay_png.zip).
+
 `inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v2`는 **GoalSpawn-v1의 EnvCfg/runtime/PPO를 직접 상속**한다. 손10cm·타겟8cm의 선분을 각각 H→S/S→G 방향에 수직으로 두고 직선 이동한 면적을 선반 정면까지 확장하여 추가 장애물 금지 영역으로 사용한다. 외부 손은 먼저 정면 안쪽으로 clipping한다. 실제 장애물 OBB 전체와1cm 간격을 검사하며 기존 v1의 모든 형상/충돌 검사도 유지한다. 폭은 현재 명시적인 고정 설정이며 실제 메시 자동 추정 폭은 아니다.
 
-변경은 geometry Event 함수와 두 폭 설정뿐이다. 손/타겟 초기화·목표7~20cm·외부20%·장애물0~5개·실제 부분 배치·관측108+176D·보상·제어·센서·PPO를 유지한다. 같은 seed의512개 S/G/H·요청 수·외부 구분이 저장된 v1과 정확히 일치했다. 기하/회귀40검사·실제 GPU512reset·부분 reset·16step·새 금지 영역 실제 OBB 검사를 통과했다.
+현재 변경은 geometry Event 함수·두 폭 설정·최대 목표 거리.15m와 손 거리/안전 띠/외부 양쪽 후보 설정이다. 외부20% 추첨·장애물0~5개·실제 부분 배치·관측108+176D·보상·제어·센서·PPO를 유지한다. 초기7~20cm 구성에서는 같은 seed의512개 S/G/H·요청 수·외부 구분이 저장된 v1과 정확히 일치했다. 현재는 새 손 제약 때문에 수락되는 손/타겟/목표 분포가 달라진다. 초기 검증과 현재 검증은 개발 로그에 구분한다.
 
 [전체 계약·구현·검증·학습 명령](../logs/2026-12-04_prof_final_goal_spawn_v2.md) · [실제 v2 사진](../../../../outputs/prof_final_goal_spawn_v2_validation/overlay/index.html).
 

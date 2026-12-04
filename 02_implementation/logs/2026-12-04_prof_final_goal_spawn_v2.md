@@ -2,6 +2,10 @@
 
 2026-12-04. 사용자는 앞선 선분 이동 영역 시각화 조건으로 `Inspire-Sweep-Prof-Final-GoalSpawn-v2`를 만들고, 다른 동작은 유지하며 환경 구성만 변경하도록 요청했다. 지정 부모는 GoalSpawn-v1이다. 기존 환경 수정이 아닌 새 파생 환경 추가다.
 
+**현재 목표 거리는 후속 요청에 따라 v2만7~15cm**다. 아래 최초 구현·사진·학습 실측은7~20cm 조건의 기록이고 후속 변경은 마지막 절에 구분한다.
+
+현재 손 초기화는 최신 요청에 따라 **손 전체를 안전 Y띠±43.5cm 안에 두고 S–H XY 거리를10~30cm로 제한**한다. 과거 사진/실측과 최신40장 검증은 아래 후속 절에서 구분한다.
+
 ## 등록과 상속
 
 | 항목 | v2 | 직접 부모 |
@@ -79,3 +83,57 @@ python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline
 ```
 
 최종 변경 범위는 새 geometry Event와 두 폭 설정, 별도 실험명/등록뿐이다. 실제 물체 생성·손/목표 초기화·모든 관측/보상/제어/종료·PPO 값은 부모와 같고, 기존 layout에는 자식에만 적용되는 선택 필터 확장 지점2곳만 추가했다. 최종 zero-length 경로의 폭 유지 경계도 CPU 회귀에 포함했다. Python compile·변경 Markdown6개 수식 검사·문서5개 링크 검사(내부589·외부33·오류0)·두 저장소 diff 검사를 통과했다. package README의 기존 과거 누락 링크는 별도이며 이번 추가 링크는 문서 검사 범위에서 검증했다.
+
+## 후속 — v2만 목표 거리7~15cm
+
+사용자가 해당 환경만7~15cm로 변경하도록 요청했다. `ProfFinalGoalSpawnV2EnvCfg.__post_init__`에서 부모 초기화 후 `events.object_spawn.params['max_goal_distance']`를.20→.15m로 override한다. 최소 거리.07m는 유지한다. v1·v0·v1의 센서 ablation3종과 공통 reset 함수 기본값은 변경하지 않는다. v2의 관측·보상·제어·스폰 폭·PPO·나머지 구성도 유지한다.
+
+검사기의 v2 부모 대조에서 최대 목표 거리 경로1개를 허용 차이로 추가하고 v2 최소.07/최대.15 및 부모 최대.20을 명시적으로 검사했다. 실제 설정 import/전체 대조는 passed·exit0이며 Python compile·변경 문서3개 수식/링크 검사도 통과했다. [설정 검증 결과](../../../../outputs/prof_final_goal_spawn_v2_validation/goal_7_15_config/result.json). 이번 수치 변경 후 GPU 재촬영·학습 시간 재측정은 수행하지 않으며 기존 사진·실측은7~20cm 조건의 이력으로 보존한다.
+
+## 후속 — 수정된7~15cm 환경의 Top-Down100장
+
+사용자는 수정된 v2에서 내부 Top-Down 약100장과 규칙/물체 OBB 오버레이를 요청했다. 이번에는7~15cm의 현재 환경을 실제 GPU에서 새로 실행했다. 환경·Manager·학습 코드·기존 사진은 변경하지 않았다. 내부 Top-Down은 카메라 이름이며 외부 손 시작도 환경 원래 확률20%로 추첨했다.
+
+첫 실행은64환경×64reset·seed315에서 사진의 S/G간2.5cm·방향0.5° 중복 제외 조건 때문에94/100장만 확보했다. 이 실행의 물리/기하·seed·부분 reset·16step 검사는 통과했고 마지막 사진 quota assertion만 실패했다. 원본 result의 failed 상태와 이유를 보존한다. seed912·64환경×24reset으로 보충 촬영해 부족한 Push6장을 선택했다. 두 번째 실행은 passed다. 총5,632reset에서 독립 actual cooked-bounds/FK·선분 금지 영역·경계/겹침 검사가 통과했고 새 금지 영역 위반은0건이다.
+
+선별한100장은 Pull/Push/Right/Left 각25장, 실제 손 내부81장·외부19장이다. 100개의 S/G/H 조합은 모두 다르다. 실제 목표 거리는7.001833~14.959748cm이고 장애물 실제 개수는0/1/2/3/4/5개 각각17/18/26/20/9/10장이다. 실제 장애물216개와 정책에 유효하게 관측된 장애물 OBB198개는 구분한다. 시각화 OBB는 정책 입력의 타겟 T 및 장애물 슬롯 Oxx를 복원한 값이며 전체 물체의 정답 상자는 아니다. 가림/인식 노이즈가 포함된다.
+
+100개1280×800PNG에 손/타겟 선분·H→S/S→G 이동 면적·정면 확장 금지 영역·S/G/H·정책 OBB/슬롯 라벨을 표시했다. S/G/H의 저장 카메라 투영값과 재계산값이100장 모두1e−3pixel 이내임을 검사했다. 원본 렌더를 별도 보존하며 선별 복사본의 SHA256이 원본과 일치한다. `scene.json`에는 원래 촬영 경로·seed·장면 ID를 기록하여 Push 보충분의 이름 변경을 추적할 수 있다.
+
+100장 모음과20장씩5개 모음, 방향/손 시작 필터가 있는 갤러리, PNG100장 ZIP을 만들었다. PNG 수/해상도100개·ZIP CRC 및 PNG 수100개·갤러리 로컬 링크207개 검사를 통과했고 개별 사진과20장 모음을 열어 글꼴·OBB·오버레이·배치를 확인했다. 조립 중 사진별 scene.json에 photos 키가 없는 점을 확인하여 디렉터리 PNG 목록으로 링크를 구성하도록 수정하고100장 전체를 다시 검증했다. 환경·학습 속도/수렴에는 추가 변경이나 재측정이 없다.
+
+[100장 갤러리](../../../../outputs/prof_final_goal_spawn_v2_goal_7_15_topdown_100/gallery/index.html) · [100장 모음 PNG](../../../../outputs/prof_final_goal_spawn_v2_goal_7_15_topdown_100/gallery/segment_sweep_sim_contact_sheet.png) · [PNG100장 ZIP](../../../../outputs/prof_final_goal_spawn_v2_goal_7_15_topdown_100/topdown_100_overlay_png.zip) · [선별/실제 개수/검증 요약](../../../../outputs/prof_final_goal_spawn_v2_goal_7_15_topdown_100/selection_summary.json) · [최종 산출물 검사](../../../../outputs/prof_final_goal_spawn_v2_goal_7_15_topdown_100/delivery_validation.json).
+
+촬영은 기존 `check_prof_final_goal_spawn.py`에 `--task …-GoalSpawn-v2 --num_envs 64 --headless --enable_cameras --reset-batches 64 --steps 16 --seed 315 --policy-obbs --photos-per-direction 25 --outside-photos-per-direction 5`를 사용했다. 보충은 reset24/seed912/photos6/outside0이다. `outputs/visualizations/assemble-v2-topdown-100.py`, `annotate-segment-sweep-sim.py --top-down-only --expected-scenes 100`, `finalize-v2-topdown-100.py`가 선별·오버레이·패키징을 담당한다.
+
+## 후속 — 손 안전 띠와 타겟 거리10~30cm·40장 재촬영
+
+사용자는 손이 선반의 좌우 밖으로 너무 멀리 나가거나 타겟과 지나치게 가깝거나 먼 초기화를 방지하고 방향별10장, 총40장을 요청했다. 새 버전을 추가하지 않고 **현재 v2만 직접 수정**했다.
+
+### 정확한 변경
+
+- `goal_spawn_hand_within_shelf_strip=True`: 선반 안전 영역을±X로 무한 확장한 띠에 손 전체를 넣는다. 안전 Y 반폭은 기존 기둥 안쪽.455m에서 기존 여유.02m를 뺀.435m다. EEF 점만 검사하지 않고 현재 IK/FK의 손가락·손/센서 충돌 형상 전체 Y 최솟값/최댓값을 검사한다. 팔 전체를 이 띠에 넣으라는 조건은 아니다. 이 조건 자체는 X를 제한하지 않으며 기존 내부/외부 X 창과 충돌 조건은 유지한다.
+- `goal_spawn_hand_target_distance_m=(.10,.30)`: 실제 타겟 cooked-bounds 중심 S와 실제 FK EEF 기준점 H의 **XY 거리**를 최소10cm·최대30cm로 제한한다. 표면 간 최단 거리나 목표 G까지의 거리가 아니다. 경계 오차를 피하려고 후보 선택에0.1mm 안쪽 여유를 둔다.
+- `goal_spawn_exterior_either_side=True`: 기존 외부의 목표 Y 반대쪽 한쪽 고정 조건을 양쪽 후보로 바꾼다. 타겟으로부터 좌우 간격의 절댓값10~18cm는 유지한다. 가장자리에서 바깥쪽 후보가 안전 띠를 벗어나면 선반 폭 안으로 들어오는 쪽만 남는다. Pull 이외 목표의 반대 반평면, 기존 IK·충돌·손 자세/높이·외부20% 추첨은 유지한다. 내부/외부 구분은 재시도 중 바꾸지 않고 유효 손이 없는 S/G를 다시 추첨한다.
+
+두 공통 pose 함수에 v2 설정이 있을 때만 활성화되는 선택 분기를 추가하고 `hand_shelf_strip_mask` 보조 함수를 추가했다. 이전 환경에는 새 필드가 없으므로 기존 한쪽 외부 규칙과 손 선택 동작이 유지된다. EnvCfg 소스에서 새3개 필드만 제거하면 작업 전 AST와 정확히 같고, pose의 기존 함수 중 이 두 함수 외에는 모두 동일하다. [범위 보존 대조](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/scope_validation.json). v1/v0/센서 ablation·목표7~15cm·물체 스폰·선분 폭·장애물 검사·관측·보상·제어·PPO는 변경하지 않았다. 새 손 조건 때문에 수락되는 손 및 S/G의 조건부 분포는 달라진다.
+
+### 실행과 실제 검증
+
+- CPU 기하/pose25검사와 관측/모델/보상17검사, 총42검사 통과. 손 기준점은 안쪽이나 실제 손 끝이 띠를 벗어나는 사례, X 양/음 방향과 무관한 Y띠 판정, 타겟 왼쪽 끝에서 기존 바깥쪽 외부 후보 제외·안쪽 후보 허용, 거리 미달/초과, v2 필드가 없을 때 원래 외부 한쪽 규칙 보존을 포함한다.
+- GPU64환경×32reset·seed421, 총2,048초기 상태를 실제 FK·cooked-bounds로 독립 검사했다. 거리10.035001~29.988982cm, 손 전체 Y 최솟값−.434760m·최댓값+.433626m였다. 안전 띠/거리 위반0건, 기존 선분 금지 영역·물체 경계·겹침·손 자세/높이 검사도 통과했다. 외부385/2048=18.799%이며 추첨 확률20%는 유지한다.
+- 동일 seed 재현·부분 reset 비대상 보존·16step 유한 관측/보상 검사를 통과했다. 실제 설정 전체 대조에서 v1 대비 기존4개 경로와 새3개 필드만 차이가 있었고 PPO는 실험명만 다르다.
+- 방향별 내부8/외부2, 각10장·총40장을 두 시점 원본으로 촬영했다. 전달용 내부 Top-Down40장에는 정책 OBB·선분 이동/정면 확장과 안전 띠(보라 파선), S–H10/30cm 원(흰 점선), 실제 거리를 표시했다. 선별 사진의 목표 거리는7.002591~14.739868cm다. 원본 렌더·JSON·정책 관측값을 보존했다.
+- PNG40개1280×800, ZIP PNG 수/CRC, 갤러리 로컬 링크84개 검사를 통과했다. 실제 외부 시작 사진과 모음 이미지에서 손이 안전 띠 안에 놓인 것과 범례/정책 OBB를 확인했다.
+
+```powershell
+python src/inspire_sweep_baseline/scripts/check_prof_final_goal_spawn.py --task inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v2 --num_envs 64 --headless --enable_cameras --reset-batches 32 --steps 16 --seed 421 --policy-obbs --photos-per-direction 10 --outside-photos-per-direction 2 --output-dir outputs/prof_final_goal_spawn_v2_hand_bounds_40/raw
+```
+
+[40장 갤러리](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/gallery/index.html) · [모음 이미지](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/gallery/segment_sweep_sim_contact_sheet.png) · [PNG40장 ZIP](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/topdown_40_overlay_png.zip) · [실제 거리/안전 띠 요약](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/selection_summary.json) · [GPU 검사](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/raw/result.json).
+
+### 손 제약 추가 후 학습 속도
+
+RTX4070·2048환경·seed421·기존 PPO rollout36/epoch8/minibatch4로4iteration 학습을 완료했다. collection+learning 전체 평균7.889초·최대8.731초(첫 회), 이후3회 평균7.608초·최대7.823초였다. **4회 모두 마지노선10초 미만이지만 권장7초는 모두 초과했다.** 로깅 wall time3개는 평균7.690초·최대7.912초였다. [실측 JSON](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/iteration_timing.json). 장기 수렴/성공률·더 긴 속도 안정성은 미검증이며 보상/환경 수/PPO를 축소해 시간을 맞추지 않았다.
+
+최종 Python compile, 변경 문서4개 수식/링크(내부534·외부54·오류0)와 두 저장소 diff 검사를 통과했다. 이전100장·최초 v2 사진·학습 로그·사용자 submodule 변경은 보존했다.
