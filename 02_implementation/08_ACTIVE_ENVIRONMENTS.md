@@ -1,5 +1,11 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-04: **GoalSpawn-v1 센서 관측 ablation3종**을 추가했다. `-GoalSpawn-woFT-v1`/`-GoalSpawn-woTactile-v1`/`-GoalSpawn-woFT-Tactile-v1`은 v1 EnvCfg/PPO를 직접 상속하고 같은 runtime을 공유한다. Actor/Critic 직접 관측은102/91/85D이며 OBB176D·센서 실체·보상·스폰·제어는 유지한다.4환경 설정·GPU64환경·같은 초기 물리·PPO 모델/CPU15검사를 통과했다. [정확한 task·차원·검증](environments/PROF_FINAL_GOAL_SPAWN_V0.md#v1-센서-관측-ablation).
+
+2026-12-04: **Prof-Final-GoalSpawn-v1**을 학습용으로 추가했다. 기존 `inspire_sweep_prof_final_v0`의 EnvCfg/runtime/PPO를 직접 상속하고 목표 기반 스폰·목표7~20cm·외부20%를 적용하며 요청 장애물은0~5개다. 실제1024reset은0~5개·평균2.449개·요청 전부 배치92.480%였다. 기존 Final·GoalSpawn-v0는 보존한다. [v1 계약·사진·실제 개수](environments/PROF_FINAL_GOAL_SPAWN_V0.md#학습용-v1--실제-배치-수를-고려한-장애물05개) · [개발 로그](logs/2026-12-04_prof_final_goal_spawn_v0.md#후속-추가-6--final을-직접-상속하는-goalspawn-v1).
+
+2026-12-04: **Prof-Final-GoalSpawn-v0**는 Prof-Final-v0의 직접 자식이다. 목표 방향별 손 허용 영역, S→G/H→S의 선반 정면 평행 투영 금지, 실제 OBB 기반 최대16개 best-effort 장애물을 추가한다. 손끝−X·손바닥왼쪽−Y, 손 최하단 바닥 위1~2cm, 물체 전체 기둥 안쪽2cm 여유, 목표7~20cm를 적용한다. 외부 시작 확률20%이며 X는 현재 손 전체가 외부에 놓이도록 실제 형상으로 계산한다. 부모의 관측·보상·제어·PPO는 유지한다. [환경 계약](environments/PROF_FINAL_GOAL_SPAWN_V0.md) · [구현·검증](logs/2026-12-04_prof_final_goal_spawn_v0.md).
+
 2026-12-03: **Prof-Final-v0**는 ik-v3-1 기준의 독립 EnvCfg/runtime 계통이다. base yaw 전용 OBB noise·높이 연동 Z·최대0.9mm 밑면 잔차·Fast 최적화를 적용한다. `-woFT-v0`, `-woTactile-v0`, `-woFT-Tactile-v0`는 새 환경을 상속하며 해당 센서 관측만 제거한다. [전체 계약·학습](environments/PROF_FINAL_V0.md) · [전체 대조·검증·판단 메모](logs/2026-12-03_prof_final_v0_implementation.md).
 
 2026-12-03: 연속 정리 시연은 `play_three_cylinder_sequence.py --scenario clutter-clear --task <v3/v3-1/v4 전체ID> --match-training`으로 각 자식 설정을 선택할 수 있다. 목표8.4/9.39cm·학습 exterior 시작·scale0.9–1.5 및 v3-1 단계별 noisy OBB를 적용한다. 기존 task·기본 시연은 보존한다. [재녹화·조건·검증](logs/2026-12-03_clutter_clear_training_matched_recording.md).
