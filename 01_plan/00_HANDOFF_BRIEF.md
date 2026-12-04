@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-12-04 **GoalSpawn-v2 추가**: v1 EnvCfg/runtime/PPO 직접 상속. 손10cm·타겟8cm 선분의 H→S/S→G 이동 면적을 정면까지 확장한 추가 금지 영역을 장애물 스폰에 적용한다. 기존 형상/충돌·손/타겟 초기화·보상·관측·제어·PPO는 보존한다. 기하/회귀40검사·GPU512reset·새 영역 실제 OBB 간격·부분 reset·16step을 통과했고 동일 seed S/G/H·요청/외부 flag512개가 v1과 exact 일치했다. [정확한 계약·사진·실행·속도](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v2.md).
+
 2026-12-04 **GoalSpawn-v1 센서 관측 ablation3종 추가**: v1 EnvCfg/PPO를 직접 상속하고 runtime은 그대로 공유한다. `-GoalSpawn-woFT-v1`/`-GoalSpawn-woTactile-v1`/`-GoalSpawn-woFT-Tactile-v1`은 Actor와 Critic의 직접 관측만102/91/85D로 줄인다. OBB176D·실제50센서·보상·스폰·제어·PPO는 유지한다.4환경 설정 대조·GPU64환경×16step·같은 seed 초기 물리 일치·양쪽 모델 입력/PPO 갱신·CPU15검사를 통과했다. [정확한 task·차원·실행](../02_implementation/environments/PROF_FINAL_GOAL_SPAWN_V0.md#v1-센서-관측-ablation) · [개발 로그](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v0.md#후속-추가-7--goalspawn-v1-센서-관측-ablation3종).
 
 2026-12-04 **학습용 GoalSpawn-v1 추가**: 기존 `inspire_sweep_prof_final_v0`의 EnvCfg/runtime/PPO를 직접 상속한다. 목표 기반 스폰·7~20cm·외부20%를 유지하고 요청 장애물0~5개를 사용한다. 실제1024reset 평균2.449개·요청 전부 배치92.480%·실제 상한5개와 기하/관측·seed/부분reset/step·CPU36검사를 통과했다. 기존345파일 중341개 byte동일,4개는 새 코드 뒤 추가만 하여 Final·GoalSpawn-v0를 보존했다.2048환경/PPO12회 평균6.800초·최대7.823초(첫 회), 이후11회 최대6.902초로 모두7초 미만이었다. [v1 계약·사진·학습 명령](../02_implementation/environments/PROF_FINAL_GOAL_SPAWN_V0.md#학습용-v1--실제-배치-수를-고려한-장애물05개) · [개발 로그](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v0.md#후속-추가-6--final을-직접-상속하는-goalspawn-v1). v1 실험명은 `inspire_sweep_prof_final_goal_spawn_v1`이다.

@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-04: **GoalSpawn-v2**는 v1의 직접 자식이다. 손10cm·타겟8cm 선분 이동 면적의 정면 확장 영역을 추가 장애물 금지 영역으로 적용하고, 다른 초기화·관측·보상·제어·PPO는 유지한다. GPU512reset·CPU40검사 통과, v1과 S/G/H·요청 수·외부 flag 보존 확인. [계약·사진·검증·학습](logs/2026-12-04_prof_final_goal_spawn_v2.md).
+
 2026-12-04: **GoalSpawn-v1 센서 관측 ablation3종**을 추가했다. `-GoalSpawn-woFT-v1`/`-GoalSpawn-woTactile-v1`/`-GoalSpawn-woFT-Tactile-v1`은 v1 EnvCfg/PPO를 직접 상속하고 같은 runtime을 공유한다. Actor/Critic 직접 관측은102/91/85D이며 OBB176D·센서 실체·보상·스폰·제어는 유지한다.4환경 설정·GPU64환경·같은 초기 물리·PPO 모델/CPU15검사를 통과했다. [정확한 task·차원·검증](environments/PROF_FINAL_GOAL_SPAWN_V0.md#v1-센서-관측-ablation).
 
 2026-12-04: **Prof-Final-GoalSpawn-v1**을 학습용으로 추가했다. 기존 `inspire_sweep_prof_final_v0`의 EnvCfg/runtime/PPO를 직접 상속하고 목표 기반 스폰·목표7~20cm·외부20%를 적용하며 요청 장애물은0~5개다. 실제1024reset은0~5개·평균2.449개·요청 전부 배치92.480%였다. 기존 Final·GoalSpawn-v0는 보존한다. [v1 계약·사진·실제 개수](environments/PROF_FINAL_GOAL_SPAWN_V0.md#학습용-v1--실제-배치-수를-고려한-장애물05개) · [개발 로그](logs/2026-12-04_prof_final_goal_spawn_v0.md#후속-추가-6--final을-직접-상속하는-goalspawn-v1).

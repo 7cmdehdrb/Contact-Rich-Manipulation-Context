@@ -1,4 +1,18 @@
-# Prof-Final GoalSpawn v0 / v1
+# Prof-Final GoalSpawn v0 / v1 / v2
+
+## v2 — 선분 이동 영역을 반영한 장애물 배치
+
+`inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v2`는 **GoalSpawn-v1의 EnvCfg/runtime/PPO를 직접 상속**한다. 손10cm·타겟8cm의 선분을 각각 H→S/S→G 방향에 수직으로 두고 직선 이동한 면적을 선반 정면까지 확장하여 추가 장애물 금지 영역으로 사용한다. 외부 손은 먼저 정면 안쪽으로 clipping한다. 실제 장애물 OBB 전체와1cm 간격을 검사하며 기존 v1의 모든 형상/충돌 검사도 유지한다. 폭은 현재 명시적인 고정 설정이며 실제 메시 자동 추정 폭은 아니다.
+
+변경은 geometry Event 함수와 두 폭 설정뿐이다. 손/타겟 초기화·목표7~20cm·외부20%·장애물0~5개·실제 부분 배치·관측108+176D·보상·제어·센서·PPO를 유지한다. 같은 seed의512개 S/G/H·요청 수·외부 구분이 저장된 v1과 정확히 일치했다. 기하/회귀40검사·실제 GPU512reset·부분 reset·16step·새 금지 영역 실제 OBB 검사를 통과했다.
+
+[전체 계약·구현·검증·학습 명령](../logs/2026-12-04_prof_final_goal_spawn_v2.md) · [실제 v2 사진](../../../../outputs/prof_final_goal_spawn_v2_validation/overlay/index.html).
+
+2048환경·기존 PPO8회 학습은 평균6.920초·최대8.232초(첫 회), 이후7회 최대6.940초였다. 전체8회10초 미만·첫 회 이후7초 미만이며 로깅 wall time 최대는7.019초다. 장기 수렴·성공률은 미검증이다.
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v2 --num_envs 2048 --headless
+```
 
 2026-12-04. `inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v0`는 [Prof-Final-v0](PROF_FINAL_V0.md)를 직접 상속하는 새 환경이다. EnvCfg는 `ProfFinalGoalSpawnEnvCfg`, runtime은 `ProfFinalGoalSpawnEnv`, runner는 `ProfFinalGoalSpawnPPORunnerCfg`다. 기존 환경의 설정·스폰 동작은 보존한다. [구현·대조·실행 결과](../logs/2026-12-04_prof_final_goal_spawn_v0.md).
 

@@ -94,3 +94,23 @@ PASS: 실제 inline script 구문, ±15° 경계 분류, 목표/핸드 조작에
 - 최초 다중행 CLI 인자 전달은 구문 오류가 발생했다. 검사 코드를 `output/playwright/spawn-start-check.js`에 저장하고 CLI의 `--filename`으로 실행해 통과했다. 작업용 Chrome과 임시 로컬 서버는 종료했다.
 
 최종 대조: S 고정 참조는 초기값·구형 상태 이관에만 남고 실제 기하 계산은 현재 S를 사용한다. 기존 G/H 조작·분류 경계·투영 방식·원형 장애물 크기·seed 동작은 보존했다. 실제 물체 형상·IK·물리 충돌·환경 스폰·GPU 실행은 이번 HTML 변경 검증에 포함하지 않는다.
+
+### 후속 — 선분 폭과 이동 면적 제안 이미지
+
+사용자는 GoalSpawn-v1을 상속할 새 환경을 구상하지만 우선 구현 없이 이미지부터 요청했다. 환경·등록·기존 HTML·학습 로그는 변경하지 않았다. 별도 그림 생성 스크립트 `outputs/visualizations/segment-sweep-proposal.py`와 비교/네 방향 PNG만 추가했다.
+
+선분의 방향을 질의했고, 우선 각 경로에 수직인 폭으로 가정했다. 설명용 손 폭10cm·타겟 폭8cm를 사용한다. H→S에는 손 선분, S→G에는 타겟 선분을 고정 방향으로 직선 이동하여 만든 다각형을 표시하고, 각 다각형을 선반 정면까지 평행 확장한 합집합을 장애물 금지 영역으로 그렸다. 장애물도 길이가 있는 선분으로 검사한다. 이 가정은 실제 자세를 따르는 선분·회전 중 점유 영역·3D 부피의 최종 정의가 아니다.
+
+왼쪽 비교 기준은 이전 HTML의 점 도식이다. 실제 GoalSpawn-v1은 이미 물체 bounds·타겟 폭·손/팔 점유공간 충돌 검사를 포함하므로 현재 환경 전체가 점 충돌만 사용한다고 해석하지 않는다. 빨강은 점 중심 검사에서는 허용되지만 제안한 선분 금지 영역과 겹치는 설명용 후보이며 실제 환경에서 승인된 스폰을 뜻하지 않는다. 초록은 선분 검사도 통과한 후보다.
+
+각 방향에서 예시 빨강/초록 후보3개씩 생성하는 assertion을 통과했고 두 PNG를 열어 글꼴·레이아웃·범례·이동 영역을 확인했다. 환경 실행·GPU·IK 검증은 수행하지 않았다. [점/선분 비교](../../../../outputs/visualizations/segment-sweep-proposal/point-vs-segment.png) · [네 방향 예시](../../../../outputs/visualizations/segment-sweep-proposal/four-directions.png).
+
+### 후속 — 실제 Sim 장면에 선분 이동 영역 표시
+
+사용자는 기존 Sim 촬영과 같은 방식의 이미지를 요청했다. 환경 구현은 여전히 보류하고 기존 GoalSpawn-v1의 실제 reset을 새 seed241로 촬영했다. 기존 촬영 스크립트에 64환경·8reset·1step·방향별2장(내부1/외부1)·정책 OBB 옵션을 사용했다. 처음 제한 실행은 기본 바닥 USD의 네트워크 접근과 캐시 쓰기 제한으로 실패했고, 자산/캐시 접근 가능한 실행으로 재시도하여 exit0·result passed를 확인했다. 환경 소스 hash 보존 검사를 통과했다.
+
+별도 `outputs/visualizations/annotate-segment-sweep-sim.py`가 원본 렌더 위에 설명용 손10cm·타겟8cm 선분과 직선 이동 면적 및 정면 확장 영역을 주석으로 그린다. 외부 손의 정면 확장은 선반 내부에서만 수행하며, 원본 물체·손·목표 위치를 바꾸지 않는다. 정책에 전달되는 관측 OBB도 표시한다. **이 제안 영역을 스폰에 적용하거나, 현재 장면이 제안 충돌 검사를 통과했다고 주장하는 결과가 아니다.** 실제 형상별 선분 폭·회전 이동·3D 부피 정의는 미결정이다.
+
+8장면×두 시점=16개 주석 PNG, 주석 없는 원본, 8장면 모음 PNG, 열람 HTML, 제안 다각형 JSON을 저장했다. 카메라 기록의 S/G/H 투영값과 독립 재계산값이16개 이미지 모두1e−3pixel 이내로 일치하는 assertion을 통과했다. py_compile 및 모음 이미지 육안 검사를 완료했다. 환경·등록·학습 코드·기존 결과물은 변경하지 않았다.
+
+[실제 Sim 모음 이미지](../../../../outputs/prof_final_segment_sweep_preview/segment_sweep_sim_contact_sheet.png) · [두 시점 갤러리](../../../../outputs/prof_final_segment_sweep_preview/index.html) · [원본 촬영 검증](../../../../outputs/prof_final_segment_sweep_preview/sim/result.json) · [제안 영역 좌표](../../../../outputs/prof_final_segment_sweep_preview/segment_sweep_preview.json).

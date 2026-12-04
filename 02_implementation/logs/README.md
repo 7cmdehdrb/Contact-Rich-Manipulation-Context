@@ -1,5 +1,7 @@
 # Holding · Final 개발 로그
 
+- 2026-12-04 **GoalSpawn-v2 선분 이동 영역 배치**: v1 직접 상속, 손10cm·타겟8cm 이동 면적의 정면 확장 영역 추가. 다른 Manager/PPO와512개 S/G/H·요청/외부 조건 보존, GPU·기하/회귀40검사 통과. [구현·사진·실행·실측](2026-12-04_prof_final_goal_spawn_v2.md).
+
 - 2026-12-04 **GoalSpawn-v1 센서 관측 ablation3종**: v1 직접 상속·공통 runtime, Actor/Critic 직접 관측102/91/85D. 센서 실체·스폰·보상·제어 보존,4환경 실제 GPU/모델·초기 물리 일치와 CPU15검사 통과. [구현·차원·검증](2026-12-04_prof_final_goal_spawn_v0.md#후속-추가-7--goalspawn-v1-센서-관측-ablation3종).
 
 - 2026-12-04 **GoalSpawn-v1 직접 상속·장애물0~5개**: 기존 Final의 EnvCfg/runtime/PPO 직접 상속, 실제1024reset 평균2.449개·요청 전부 배치92.480%. 목표7~20cm·외부20%·기존 규칙과 부모/GoalSpawn-v0 보존. [구현·사진·실제 개수·검증](2026-12-04_prof_final_goal_spawn_v0.md#후속-추가-6--final을-직접-상속하는-goalspawn-v1).
