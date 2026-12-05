@@ -1,5 +1,17 @@
 # 현재 개발 인계
 
+2026-12-05 **v3 센서 관측 제외3종 추가**: 기본v3 직접 상속, `woFT` / `woTactile` / `woFT-Tactile` 각각 Actor/Critic 직접 관측102/91/85D. OBB176D·실제 센서·스폰/보상/제어/PPO는 유지하고 실험명만 분리한다. [task·명령·검증](../02_implementation/logs/2026-12-05_prof_final_goal_spawn_v3.md#후속--v3-센서-관측-ablation-3종).
+
+2026-12-05 **GoalSpawn-v3 추가**: v2 직접 상속, 목표7–15cm·v1 타겟 시작·v2 손 배치/거리/외부/금지 영역 유지. 장애물 요청0–10개, Final-v0 손가락 굽힘, 낮은/v0 높이 후보50:50 혼합이며 굽힌 실제 손 형상으로 높이/외부 여유를 계산한다. 실제1,536reset 통과·평균4.415개/실제최대10개·외부19.01%,24장면/48장 오버레이 촬영. v0/v1/v2 설정 보존과 변경 전후 v2 실제 reset/관측 exact 일치를 확인했다. RTX4070/2048환경/PPO12회 평균7.579초·최대8.523초로 모두10초 미만이나 권장7초는 초과했다. [갤러리](../../../outputs/prof_final_goal_spawn_v3_validation/gallery/index.html) · [구현/검증/명령](../02_implementation/logs/2026-12-05_prof_final_goal_spawn_v3.md).
+
+2026-12-05 **전체 센서 Final-v0 Pull 전용60초 녹화 완료**: model12850·seed1711, 중앙 OBB 타겟과+X Pull7/10cm를 reset마다교대했다. 사선/내부Top-Down 각1280×720·50fps·3000frame 원본과 자막 MP4를 보존했다. 완료6장면(성공3/실패3)은 시연이며 앞선 평가성공률을 대체하지 않는다. Top-Down의+X베이스는화면위쪽이다. 프로덕션345파일/모델hash불변·실제디코드·좌표/목표교대·자막 렌더검사를 통과했다. [영상·장면별 시간/오차](../../../outputs/pull_only_recording/full_v0_center_pull_60s/README.md) · [녹화 방법·검증](../02_implementation/logs/2026-12-05_prof_final_pull_only_recording.md).
+
+2026-12-05 **전체 센서 Final-v0도 중앙 Pull 약함**: 지정TEMP12/4의 최신model12850을 같은 중앙 고정24목표/두seed에서768episode 추가 평가했다. 공통7/10cm Pull18/64(28.1%), 나머지7방향368/448(82.1%)다. Pull7cm15/32·10cm3/32, 접촉64/64였다. 기존 두 v0 관측 제외 정책과 초기 물리/장애물 관측4쌍 exact 일치·프로덕션345파일/모델hash 불변을 확인했다. 서로 다른 학습run/iteration이므로 센서 단독 인과 효과는 미검증이다. [보고서·전체 센서 목표별 그림](../02_implementation/experiments/2026-12-05_prof_final_full_sensor_center_pull.md) · [작업 기록](../02_implementation/logs/2026-12-05_prof_final_full_sensor_center_pull.md).
+
+2026-12-05 **중앙 타겟 고정·목표점별 평가 완료**: 타겟 OBB 중심을 shelf XY=(0,0)에 고정하고8방향×7/10/15cm×두seed×네정책으로3,072episode를 실행했다. 공통7/10cm의 v1은 woFT241/485(49.7%), 둘 다 제외268/485(55.3%); Pull은0/64·10/64다. 전체거리 형상 제외는 정책당74개이며 v1은 안전한 행 중 외부 손32회 초기화 예산 소진41개를 추가 제외했다. 초기화 실패 포함 성공률도 분리 공개한다. 15cm의12/6시 목표는 안전 배치0개로N/A다. 프로덕션345파일·checkpoint5개hash불변. [목표점별 표·성공률 지도](../02_implementation/experiments/2026-12-05_prof_final_center_fixed_goal_success.md) · [방법·초기화 제외·검증](../02_implementation/logs/2026-12-05_prof_final_center_fixed_goal_success.md).
+
+2026-12-05 **Prof-Final v0 / GoalSpawn-v1 성공률 분석**: 같은 관측 조건의 TensorBoard checkpoint 직전100회 timeout 성공률은 woFT75.4→42.0%, woFT-Tactile87.5→47.6%다. 최신4정책·두환경·두seed의 실제4,096episode에서 v1은 횡방향 접근 어긋남≥10cm 구간에 실패86.6%/81.0%가 집중됐고 Pull은1/40·3/40성공이었다. 추가 목표10cm 민감도512episode는 원래 짧은 목표도 일부 결과가 달라 순수 인과 대조로 해석하지 않는다. 환경/PPO345파일과 원본checkpoint5개 hash를 보존했다. [분석 보고서·표·실제 OBB/궤적](../02_implementation/experiments/2026-12-05_prof_final_v0_v1_layout_failure_analysis.md) · [작업/검증 로그](../02_implementation/logs/2026-12-05_prof_final_v0_v1_failure_analysis.md). v2성공률·장기재학습·여러학습seed는 미검증이다.
+
 2026-12-05 **v2 리셋 예산 소진 수정**: 약600iteration 중단을 실제 GPU sampler에서 재현했다. v2 bank는 손 전체 안전 띠를 확인한 뒤 유지하며, 기존32회 실패 시 남은 행만64명령×최대4회로 복구한다. 외부20%·거리10~30cm·목표7~15cm·기존 Manager/PPO와 v0/v1은 보존한다. [원인·수정·검증](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v2.md#후속-2026-12-05--학습-중-외부-핸드-탐색-예산-소진-수정).
 
 수정 후 GPU128,000장면·실제1,024reset 검사와 `model_600.pt`의2048환경600~639 총40회 재개 학습을 통과했다. iteration평균7.636초·최대8.874초로 모두10초 미만이나 권장7초는 초과한다. 원본 체크포인트/로그와 기존 Manager/PPO 계약은 보존했다. [실측·전체 설정 대조](../../../outputs/goal_spawn_v2_ik_exhaustion/iteration_timing.json).

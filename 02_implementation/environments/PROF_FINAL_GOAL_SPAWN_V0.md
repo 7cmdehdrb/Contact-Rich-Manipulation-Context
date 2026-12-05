@@ -1,4 +1,10 @@
-# Prof-Final GoalSpawn v0 / v1 / v2
+# Prof-Final GoalSpawn v0 / v1 / v2 / v3
+
+## v3 — 혼합 손 높이와 장애물 최대10개
+
+v3의 센서 관측 제외3종 `-GoalSpawn-woFT-v3` / `-GoalSpawn-woTactile-v3` / `-GoalSpawn-woFT-Tactile-v3`도 등록되어 있다. 각각 Actor/Critic 직접 관측102/91/85D이며 장애물 OBB176D, 센서 실체와 환경 동작은 기본v3를 유지한다. [정확한 계약·명령·검증](../logs/2026-12-05_prof_final_goal_spawn_v3.md#후속--v3-센서-관측-ablation-3종).
+
+`Inspire-Sweep-Prof-Final-GoalSpawn-v3`는 v2의 EnvCfg/runtime/PPO를 각각 직접 상속한다. 목표7–15cm, 타겟 시작은v1, 손 배치·손–타겟10–30cm·외부20%·장애물 선분 금지 영역은v2를 유지한다. 요청 장애물은0–10개이며 공간 부족 시 일부만 배치한다. 손가락은Final-v0의 랜덤 굽힘을 복원한다. 높이는 실제 손 최하단–바닥1–2cm 후보와v0 기준 EEF 높이±2cm 후보를50:50 생성한 뒤IK/충돌로 필터링한다. 관측·보상·종료·제어·PPO는부모와 같다. [정확한 계약·전체 대조·검증·학습 명령](../logs/2026-12-05_prof_final_goal_spawn_v3.md) · [실제24장면/48장 오버레이](../../../../outputs/prof_final_goal_spawn_v3_validation/gallery/index.html).
 
 ## v2 — 선분 이동 영역을 반영한 장애물 배치
 
