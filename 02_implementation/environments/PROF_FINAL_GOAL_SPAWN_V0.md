@@ -2,6 +2,8 @@
 
 ## v2 — 선분 이동 영역을 반영한 장애물 배치
 
+2026-12-05: v2는 일반32회 탐색 소진 시 남은 환경에만64명령×최대4회 복구를 수행한다. 실패한 첫 복구 이후에는 robot-only IK 후보도 보충한다. 저장소는 실제 손 전체 안전 띠 조건을 미리 검사하며 타겟/목표/장애물 장면은 저장하지 않는다. 외부 여부와 요청 장애물 수·모든 배치 조건은 유지한다. [학습 중단 원인과 검증](../logs/2026-12-04_prof_final_goal_spawn_v2.md#후속-2026-12-05--학습-중-외부-핸드-탐색-예산-소진-수정).
+
 후속 요청으로 **현재 v2의 목표 이동 거리는7~15cm**, **타겟 중심 S–손 기준점 H의 XY 거리는10~30cm**다. 손가락·센서를 포함한 손 전체는 선반 안전 영역을±X로 무한 확장한 Y띠±43.5cm 안에 있어야 한다. 외부 시작의 좌우10~18cm 간격은 유지하면서 양쪽을 후보로 허용하여 가장자리 바깥으로 손을 강제하지 않는다. v1·v0·v1 센서 ablation은 보존한다.
 
 [최신40장 갤러리](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/gallery/index.html) · [40장 모음](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/gallery/segment_sweep_sim_contact_sheet.png) · [PNG40장 ZIP](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/topdown_40_overlay_png.zip). 방향별10장·내부32/외부8장이며, 실제2,048reset의 S–H 거리10.035~29.989cm 및 손 전체의 안전 띠 준수를 확인했다. 아래100장은 이 손 제약 추가 전 사진이다.

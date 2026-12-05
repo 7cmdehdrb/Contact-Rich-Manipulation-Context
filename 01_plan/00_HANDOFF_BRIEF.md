@@ -1,5 +1,9 @@
 # 현재 개발 인계
 
+2026-12-05 **v2 리셋 예산 소진 수정**: 약600iteration 중단을 실제 GPU sampler에서 재현했다. v2 bank는 손 전체 안전 띠를 확인한 뒤 유지하며, 기존32회 실패 시 남은 행만64명령×최대4회로 복구한다. 외부20%·거리10~30cm·목표7~15cm·기존 Manager/PPO와 v0/v1은 보존한다. [원인·수정·검증](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v2.md#후속-2026-12-05--학습-중-외부-핸드-탐색-예산-소진-수정).
+
+수정 후 GPU128,000장면·실제1,024reset 검사와 `model_600.pt`의2048환경600~639 총40회 재개 학습을 통과했다. iteration평균7.636초·최대8.874초로 모두10초 미만이나 권장7초는 초과한다. 원본 체크포인트/로그와 기존 Manager/PPO 계약은 보존했다. [실측·전체 설정 대조](../../../outputs/goal_spawn_v2_ik_exhaustion/iteration_timing.json).
+
 2026-12-04 **v2 손 안전 띠·거리10~30cm 반영**: 손 전체 FK 형상이 안전 Y띠±.435m에 머물고 타겟 중심 S–EEF H의 XY 거리가.10~.30m여야 한다. 외부의 목표 반대쪽 Y 고정 조건을 양쪽10~18cm 후보로 바꾸되 기존 목표 반평면/IK/충돌은 유지한다. 현재 v2만 적용하며 v1/v0/센서 ablation·목표7~15cm·관측/보상/제어/PPO는 보존했다. 실제2,048reset 거리10.035~29.989cm·손 안전 띠/금지 영역 검사 통과, 방향별10장/총40장(내부32·외부8)을 촬영했다. [최신 사진](../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/gallery/index.html) · [상세 계약/검증](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v2.md).
 
 2026-12-04 **현재 v2(7~15cm) Top-Down100장 완료**: 실제 GPU5,632reset 검증·새 금지 영역 위반0, 네 방향 각25장의 오버레이+정책 OBB 사진을 저장했다. 손 내부81/외부19장·목표 실제7.002~14.960cm다. 첫 seed의 사진 quota94장을 두 번째 seed의 Push6장으로 보충했고 원본 검증 상태/출처를 보존했다. [100장 갤러리](../../../outputs/prof_final_goal_spawn_v2_goal_7_15_topdown_100/gallery/index.html) · [촬영/산출물 검증](../02_implementation/logs/2026-12-04_prof_final_goal_spawn_v2.md#후속--수정된715cm-환경의-top-down100장).

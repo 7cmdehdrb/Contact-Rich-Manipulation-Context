@@ -137,3 +137,61 @@ python src/inspire_sweep_baseline/scripts/check_prof_final_goal_spawn.py --task 
 RTX4070·2048환경·seed421·기존 PPO rollout36/epoch8/minibatch4로4iteration 학습을 완료했다. collection+learning 전체 평균7.889초·최대8.731초(첫 회), 이후3회 평균7.608초·최대7.823초였다. **4회 모두 마지노선10초 미만이지만 권장7초는 모두 초과했다.** 로깅 wall time3개는 평균7.690초·최대7.912초였다. [실측 JSON](../../../../outputs/prof_final_goal_spawn_v2_hand_bounds_40/iteration_timing.json). 장기 수렴/성공률·더 긴 속도 안정성은 미검증이며 보상/환경 수/PPO를 축소해 시간을 맞추지 않았다.
 
 최종 Python compile, 변경 문서4개 수식/링크(내부534·외부54·오류0)와 두 저장소 diff 검사를 통과했다. 이전100장·최초 v2 사진·학습 로그·사용자 submodule 변경은 보존했다.
+
+## 후속 2026-12-05 — 학습 중 외부 핸드 탐색 예산 소진 수정
+
+사용자가 약600iteration에서 `Goal-conditioned hand IK budget exhausted: count=1, first_env_ids=[129]`로 학습이 중단된 오류를 보고했다. 기존 GoalSpawn-v2 자체를 수정하며 새 task는 만들지 않는다. 작업 기준은 workspace commit `3a7a9ece9c96641291be142c319591b903639a0c`이며 시작 시 코드와 문서 작업트리는 깨끗했고 IsaacLab 사용자 변경은 보존했다. 원본 학습 `logs/rsl_rl/inspire_sweep_prof_final_goal_spawn_v2/2026-12-04_22-25-11`에는628iteration까지 TensorBoard scalar와 `model_600.pt`가 남아 있다.
+
+### 재현과 원인
+
+실제64환경·seed42의 coupled sampler를 반복하는 GPU harness에서690배치가 통과하고 다음 배치의 환경44가 동일 예외로 중단됐다. 실제 로봇/선반/FK/IK/물체 형상을 초기화한 뒤 production sampler를 반복하여 실패 경로를 분리했다. 원본 로그와 실패 당시 후보 저장소·입력·형상을 보존했다. 원래 환경129의 전체 RNG 상태는 저장되지 않아 그 학습 상태를 비트 단위로 재생한 것은 아니다.
+
+실패 행은 외부 시작이었다. 마지막 타겟 root X=-.105269m에 비해 외부 EEF 후보 X=.3202~.3433m이므로10~30cm 거리 조건을 만족할 수 없다. 내부/외부 추첨을 고정한 채 타겟/목표만 다시 뽑는 기존32회 rejection loop는 유효 조합이 있어도 연속 실패하면 학습 전체를 종료한다. 동일한 frozen 후보에 독립8,192개 명령을 넣어2,058개(25.12%)가 eligibility를 통과했다. 따라서 영구적인 IK 고장이나 전 후보 충돌과 구분된다. 거리 조건만 진단 목적으로 제거한 경우5,646개, 안전 띠 조건만 제거한 경우2,195개였다. 실제 환경 조건은 제거하지 않았다. 외부 bank256개 중 안전 띠 유효 후보는131개여서 용량 일부가 영구 부적격 자세로 채워지는 문제도 있었다.
+
+### 변경 전후와 유지 계약
+
+| 항목 | 변경 전 | 변경 후 |
+| --- | --- | --- |
+| v2 핸드 저장소 | IK·shelf clear 확인 후256개 유지 | 실제 손 전체의 안전 Y띠도 확인한 뒤256개 유지 |
+| 일반 탐색 | 최대32회 명령/손 검사 | 기존32회 경로 유지 |
+| v2 탐색 소진 | 즉시 예외 | 남은 행만64개 새 명령을 묶어 최대4회 검사, 각 행의 첫 승인 조합 선택 |
+| 복구 후보 고갈 | 해당 없음 | 첫 복구가 실패한 뒤부터 robot-only bank를4096후보로 보충하고 현재 조건 재검사 |
+| 복구 메모리 | 해당 없음 | 원본 행16개씩 처리하여16×64행으로 eligibility 텐서 상한 유지 |
+| 최종 복구 실패 | count/ID만 출력 | bounded 실패 유지, 외부 ID·총 회수·복구 명령 수 추가 |
+| 진단 키 | 기존 키 | v2에만 `Reset/hand_recovery_rows`, `Reset/hand_recovery_commands` 추가 |
+
+`ProfFinalGoalSpawnV2EnvCfg`에 `goal_spawn_recovery_batches=4`, `goal_spawn_recovery_candidates=64`만 추가했다. 기존32회는 바꾸지 않으며 복구 시 최대256개의 추가 명령을 별도로 검사한다. 각 묶음은 동일 명령 제안 함수의 draw 순서대로 첫 승인 조합을 택한다. 복구 중에도 최초 외부 여부, 요청 장애물 수, 장애물 선택/배치 난수는 보존하고 새 S/G/H에 원래 obstacle packing을 실행한다. 과거 전체 장면 재사용, 개수 축소, 거리·안전 띠·충돌·IK 허용치 완화는 하지 않는다. 추가 draw와 bank 구성이 바뀌므로 수정 전후 같은 seed의 좌표가 같다고 주장하지 않는다.
+
+목표7~15cm, S–H XY10~30cm, 실제 손 전체Y±.435m, 외부20%·좌우 간격10~18cm, 손 자세/높이, 물체 실제 외곽·경계·겹침·선분 금지 영역을 유지한다. 등록·상속·runtime·Scene·Command·Event 구성·Actor/Critic·Action·모든 Reward/Termination/Curriculum·PPO·센서도 유지한다.345production Python 파일 해시 대조에서 EnvCfg와 pose 파일2개만 바뀌었다. EnvCfg의 새v2 필드2개를 제거하면 작업 전 AST와 같고, pose는 bank 생성과 scene sampler 함수2개 및 새 recovery helper만 변경됐다. v0/v1/센서 ablation에는 복구와 안전 띠 필드가 없어 새 분기가 활성화되지 않는다.
+
+### 검사와 실행
+
+실패 회귀는 실제 `sample_goal_spawn_scene`과 `select_goal_hand_start`를 통과하며32회 연속 불가능한 외부 명령을 제공한다. 수정 전에는 동일 예외로1실패/1통과였고 수정 후에는 복구 성공, 기존 무복구 예외, 영구 부적격 명령의 bounded 예외·reservation 정리·비대상 행 보존을 확인했다. 실제 손 외곽이 안전 띠 밖인 후보의 bank 유지 전 제거도 회귀에 포함한다. pose·layout·segment·Warp/CPU·관측32검사 통과.
+
+GPU 검증은 RTX4070에서 실행했다. 수정 전64환경×690배치 통과 후691번째에 같은 오류가 발생했고, 수정 후 동일seed42로64환경×2,000회=128,000장면을 모두 통과했다. 이 중3행은 일반32회를 소진해33번째 복구 배치에서 승인됐다. 모든 sampler 출력의 S–H10~30cm·목표7~15cm·손 안전 띠를 검사했다. 별도 강제 검사에서는64행 모두33개 연속 불가능한 명령을 거친 뒤 첫 복구에서 통과했다. 실패 분석의 손 상자 마스크는 실제 GPU 모델의 앞7개Arm/뒤31개Hand 마스크와 정확히 일치함도 확인했다.
+
+강제 복구를 실제 reset event에도 연결하여64행 모두 외부 시작·일반32회 실패 뒤 복구되도록 했다. 실제 FK/메시 외곽/타겟/장애물/금지 영역 전체 검사를 통과했고 S–H21.226452~29.988815cm였다. reset 관측과 이후physics step 관측/보상도 모두 유한했다. 추가 통합 harness의 첫 실행은 검사 전용 메시 경계 초기화를 누락하여 `_verification_geometry_bounds_t` AttributeError로 중단됐으며, checker의 기존 초기화 함수를 연결한 뒤 재실행exit0·status passed를 확인했다. 이는 보조 검증 코드의 초기화 누락이고 환경 코드 추가 변경은 없었다.
+
+실제 환경 검사는64환경×16reset=1,024장면과16physics step이다. S–H10.142031~29.988664cm, 목표7.001079~14.996986cm, 손 전체Y[-.434419,+.431387]m였고 외부203/1024=19.824%였다. 겹침·금지 영역·선분 금지·경계·자세/높이 검사 위반0건, seed 재현·부분reset 비대상 보존·유한 관측/보상 검사도 통과했다. 실제 v1/v2 구성 전체 대조는 기존7경로에 새복구 필드2개만 추가됐고 PPO는 실험명만 다르다.
+
+```powershell
+python outputs/goal_spawn_v2_ik_exhaustion/stress.py --headless --calls 2000 --output outputs/goal_spawn_v2_ik_exhaustion/after_full.json
+python outputs/goal_spawn_v2_ik_exhaustion/stress.py --headless --calls 8 --force-recovery --output outputs/goal_spawn_v2_ik_exhaustion/forced_recovery.json
+python src/inspire_sweep_baseline/scripts/check_prof_final_goal_spawn.py --task inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v2 --num_envs 64 --headless --skip-photos --reset-batches 16 --steps 16 --seed 42 --output-dir outputs/goal_spawn_v2_ik_exhaustion/physical
+```
+
+[원래 학습 지표](../../../../outputs/goal_spawn_v2_ik_exhaustion/original_training_metrics.json) · [수정 전 GPU 실패](../../../../outputs/goal_spawn_v2_ik_exhaustion/before_full.json) · [실패 상태 분석](../../../../outputs/goal_spawn_v2_ik_exhaustion/failure_analysis.json) · [수정 후128,000장면](../../../../outputs/goal_spawn_v2_ik_exhaustion/after_full.json) · [강제 복구](../../../../outputs/goal_spawn_v2_ik_exhaustion/forced_recovery.json) · [실제 물리 검사](../../../../outputs/goal_spawn_v2_ik_exhaustion/physical/result.json) · [기하 요약](../../../../outputs/goal_spawn_v2_ik_exhaustion/physical_summary.json) · [범위 보존](../../../../outputs/goal_spawn_v2_ik_exhaustion/scope_validation.json).
+
+### 체크포인트 재개 학습
+
+원본 `model_600.pt`에서2048환경·seed42·기존 PPO로600~639 총40iteration 재개 검증을 완료했다. 프로세스exit0, 상태completed·마지막checkpoint `outputs/goal_spawn_v2_ik_exhaustion/resume_600/model_639.pt`다. 원래 로그가 끝난628회를 넘겨도 리셋 예외·수치 오류 없이 진행했다. 원본 체크포인트SHA256은 전후 동일하고 기존 학습 로그를 수정/정리하지 않았다.
+
+collection+learning40회는 평균7.635609초·중앙값7.573485초·최소7.364169초·최대8.873765초였다.40회 모두 마지노선10초 미만이지만 권장7초는 모두 초과했다. 로깅을 포함한 연속39회 wall gap도 평균7.693349초·최대8.780971초였다. 초기 회차를 포함한 결과이며 환경 수·rollout36·epoch8·minibatch4를 줄이지 않았다. 원본 run과 새 run의 직렬화 EnvCfg/PPO 전체 비교에서 EnvCfg는 새복구 옵션2개와 log_dir만, PPO는 검증 길이max_iterations90000→40만 달랐다. 관측/보상/종료/커리큘럼/제어/물성/스폰 조건과 optimizer·학습률 등은 동일했다.
+
+[40회 실측과 전체 설정 대조](../../../../outputs/goal_spawn_v2_ik_exhaustion/iteration_timing.json) · [학습 완료 상태](../../../../outputs/goal_spawn_v2_ik_exhaustion/resume_600/training_status.json). 원래 중단 시점의 전체 시뮬레이터/RNG 상태는 없으므로 해당 순간의 정확한 재생이나 이후 장기 학습 전체의 무오류·수렴·성공률까지 증명한 것은 아니다. 재현된 동일 실패 경로, 반복 샘플러, 실제 물리와 체크포인트 재개 학습의 범위를 구분한다.
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v2 --num_envs 2048 --headless --seed 42 --max_iterations 40 --resilient-attempt-dir outputs/goal_spawn_v2_ik_exhaustion/resume_600 --resilient-checkpoint logs/rsl_rl/inspire_sweep_prof_final_goal_spawn_v2/2026-12-04_22-25-11/model_600.pt --resilient-target-iterations 640
+```
+
+최종 대조에서 production345파일 중2파일의 변경 범위, CPU32검사, Python compile, 원본checkpoint 불변을 재확인했다. 변경 Markdown5개 수식 검사와 두 저장소 diff 검사는 통과했다. 문서 저장소4개 파일의 링크602개(내부537·외부65)는 오류0이다. 패키지README239개 링크 검사에는 기존 `FINAL_GOAL_ACCURACY_V0_2_ENVIRONMENT.md` 누락1개가 있었고, 작업 기준HEAD의 README에도 동일 링크가 있음을 확인했다. 이번에 추가한 링크 오류는0개이며 요청 밖 과거 문서 경로는 수정하지 않았다.
