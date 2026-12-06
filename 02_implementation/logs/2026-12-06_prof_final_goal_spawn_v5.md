@@ -104,3 +104,63 @@ python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline
 python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-woTactile-v5 --num_envs 2048 --headless
 python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-woFT-Tactile-v5 --num_envs 2048 --headless
 ```
+
+## 후속 — 타겟 가림에 따른 초기 reset 중단 수정
+
+사용자의 Linux 학습에서 기본v5와 wo3종 모두 `RslRlVecEnvWrapper`의 첫 reset 중 `Hard layout occluded its target: envs=[170]`이 발생했다. 기존 소규모 reset/사진 검증은 이 희귀 조건을 포함하지 못했다. 원인은 내부 보호영역0.5r·선반 경계1.0r 검사에 통과한 장애물도 정면에서 타겟을 가릴 수 있는데, v5 sampler가 실제 관측 가능 여부를 수락 조건에 포함하지 않았기 때문이다. 이동 공간 확보와 정면 가시성은 서로 다른 조건이다.
+
+실제 `RevisionRandomYawSpawnLayout.pack`과 Warp `observe_goal_spawn_batch`를 연결한 seed42/128장면 CPU 재현에서 완료 장면의 status1을 검출했다. `test_packed_scenes_have_a_visible_target`는 수정 전 `Hard layout occluded its target` assertion으로 실패했고 수정 후 통과했다. 랜덤 yaw를 제거하거나 센서 관측 제외 여부를 바꿀 필요 없이 같은 좌표·동일 관측 계산기로 재현된다.
+
+수정은 다음과 같다.
+
+- v5 `pack`이 최종 snapshot과 같은 회전 bounds 및 정면 observer를 적용한다. 실제 설정의 최소 폭/비율을 사용하고 타겟이 누락된 장면은 기존 재탐색 루프에서 새로 샘플링한다. 요청 장애물 수는 그대로 유지한다. 관측 overflow의 기존16슬롯 선택은 계속 허용한다.
+- 실제 물리 좌표 기록 이후에도 누락되면 `TargetOccludedError(RuntimeError)`에 포함된 실패 env ID만 새로 배치한다. 이 경로는 v5 Events의 `retry_occluded_target=True` opt-in으로만 활성화된다. v0–v4와 Revision의 기본 예외 동작은 유지한다. 다른 RuntimeError를 포괄적으로 무시하지 않는다.
+- 재시도 횟수 소진으로 종료하지 않으며32회마다 진행을 출력한다. `Reset/target_visibility_rejections`와 `Reset/target_snapshot_retries`를 기록한다. 관측 값을 꾸며내거나 가시성 기준을 완화하거나 장애물을 삭제하지 않는다.
+
+최종 구성 변화는 v5 Event의 retry opt-in1개와 이 가시성 검증/재탐색뿐이다. yaw·S/G범위·목표 거리·내부/선반 반경·관측 차원·센서·보상·성공·종료·제어·PPO는 유지한다. 공유 예외는 기존 RuntimeError의 하위형이며 메시지와 실패 조건은 동일하다. 기본v5 및 직접 상속하는 wo3종에 함께 적용된다.
+
+재현·검증 자료는 `outputs/prof_final_goal_spawn_v5_occlusion_fix/`에 보존한다. CPU 재현 및 관련 v4/pose 회귀28검사는 통과했다.
+
+기존 검사 누락을 재현하는 `check_gpu.py --reproduce-old --num_envs 2048`는 seed42의 실제 `RslRlVecEnvWrapper` 첫 reset에서 사용자와 정확히 같은env170 오류를 발생시켰다. 수정본 [기본v5 GPU 결과](../../../../outputs/prof_final_goal_spawn_v5_occlusion_fix/gpu_main/result.json)는 같은2048/seed42에서 초기 가림 후보1개를 재탐색하고 PPO2iteration·72step 학습을 통과했다. 초기 requested/actual 평균은 모두2.99658이며 부분 배치0이다. 이후 최종 snapshot의 특정 행을3회 연속 status1로 강제하여 재배치 복구를 확인했다. 이미 정상인 reset 행과 reset 대상이 아닌 행의 물리 상태/관측 보존을 exact 검사했다.
+
+이 검증은 Windows11/RTX4070에서 수행했으며 사용자 Linux 서버를 직접 실행한 것은 아니다. 원래 오류가 같은env ID에서 재현됨을 확인했다. 장기 학습과 성공률은 평가하지 않았다. PPO2회 소요는32.17/43.82초로 작은 표본이며 처리속도 개선은 이번 수정의 목표가 아니다.
+
+woFT/woTactile/woFT-Tactile도 각각64개 실제 환경에서 PPO2iteration 및 최종 가림3회 강제 복구를 통과했다. 직접 관측 차원102/91/85D와 정상 행 보존을 확인했다. [통합 검증 결과](../../../../outputs/prof_final_goal_spawn_v5_occlusion_fix/summary.json). 전체 설정 대조에서는 이전v5 대비 retry opt-in만 추가됐고 wo와 기본v5의 차이는 기존 지정 관측 term 제거뿐이었다. 기존 패키지 소스 중 수정4파일 외에는 byte 동일함을 확인했다. 학습 체크포인트/로그는 검증용 outputs 아래에만 생성했다.
+
+공식 `src/inspire_sweep_baseline/scripts/train.py` 진입점도 기본v5/64환경/1iteration 실행 완료(exit0, `Training time: 12.09 seconds`). 로그 경로만 outputs로 override하여 기존 `logs/rsl_rl`은 수정하지 않았다. [CLI 실행 로그](../../../../outputs/prof_final_goal_spawn_v5_occlusion_fix/train_cli.log).
+
+[배포용 수정 소스4개 ZIP](../../../../outputs/prof_final_goal_spawn_v5_occlusion_fix/goalspawn_v5_occlusion_fix.zip)은 저장소 상대 경로를 포함한다. [해시 manifest](../../../../outputs/prof_final_goal_spawn_v5_occlusion_fix/patch_manifest.json)로 내용 일치를 확인했다. Linux 측 저장소에도 네 파일을 반영한 뒤 기존 task/학습 명령을 그대로 사용한다. 코드만 고친 것이므로 실행 중인 Python 프로세스는 새로 시작해야 한다.
+
+## 후속 — 배치 실패 예외 경로 최종 감사
+
+사용자가 앞선 가림 수정 이후에도 배치 실패로 학습을 중단하는 경로가 남아 있는지 최종 확인을 요청했다. 대상은 기본 GoalSpawn-v5 및 woFT/woTactile/woFT-Tactile이며 Revision 정책 실패 회고는 계속 중단한다.
+
+추가로 `sample_wide_goals`의 `Feasible angle produced a ray shorter than the minimum`을 재현했다. 무작위·경계100만 건 검사는 통과했지만 끝값에 가까운 난수를 별도로 검사하면 발생한다. 실제 `torch.rand` 범위 안의 시작점 추첨 `[0.9999999403953552, 0.0]`, 각도 추첨0, 거리 추첨0.5에서 시작점 `[0.09205659478902817, -0.40605753660202026]`과 상한 `[0.09205660969018936, 0.40605753660202026]`을 사용하면 각도 경계의 float32 오차로 최소5cm보다 짧은 ray를 얻는다. [재현 입력](../../../../outputs/prof_final_goal_spawn_v5_final_audit/goal_failure_native_draw.json).
+
+변경 전에는 해당 행 하나 때문에 전체 reset이 RuntimeError로 중단됐다. 변경 후 공유 helper에 선택 인자 `return_valid=False`를 추가하고 v5만 이를 활성화한다. 가능한 각도/최소 ray/유한값/목표 경계를 만족하지 않는 행을 mask로 돌려주며 v5는 해당 행의 yaw·S/G만 재추첨한다. 정상 행은 보존하고32회마다 진행을 출력한다. 기존 호출자의 반환값과 예외 동작은 유지한다. v5의 잘못된 거리·비유한 설정은 ValueError로 계속 보고한다.
+
+v5 실제 호출 경로를 추적한 결과는 다음과 같다.
+
+| 경로 | 처리 및 검증 |
+| --- | --- |
+| 목표점 경계 수치 오차 | 이번 수정으로 실패 행 재추첨. 실제 오류 입력 및40회 연속 거절 회귀 검사 |
+| 핸드 후보 부족·IK 실패 | `select_hand_start`의 incomplete 결과를 외부 반복 탐색으로 복구. 후보40회 및 실제 IK solve16회 invalid 강제 주입 |
+| 장애물 배치 후보 부족 | bounded pack의 incomplete 행만 새 핸드/명령으로 재탐색. 요청 장애물 수 유지,40회 강제 실패 복구 |
+| 정면 타겟 가림 | pack의 실제 observer 검사 및 최종 snapshot의 typed 예외 재배치. 최종 관측40회 강제 누락 복구 |
+| 예전 손/장애물 예산 소진 예외 | v5의 coupled custom sampler가 우회. 이전 sampler·초기 pose·CircleResetLayout 진입에 trap을 설치한 실제 reset/step에서 호출0회 |
+| scene queue 고갈·legacy reset recovery | v5가 상속한 `prefetch_reset_scenes=False`, `reset_recovery_enabled=False`로 사용하지 않음 |
+| OBB capacity·잘못된 자산/shape/설정 검사 | 유지. 정상v5의 최대7개 활성 물체는 물리17슬롯 용량을 넘지 않음. 관측 overflow는 기존16슬롯 선택 처리 |
+
+CPU 회귀는 v5/v4/pose/RevisionShort/RevisionHardIK5개 파일의74검사를 통과했다. 새로운2검사는 수정 전 실패했고 수정 후 통과했다. 과거 helper가 동일한 입력에서 기존 RuntimeError를 유지하는 것도 검사한다. [회귀 로그](../../../../outputs/prof_final_goal_spawn_v5_final_audit/regression.log).
+
+[실제 GPU 최종 감사 결과](../../../../outputs/prof_final_goal_spawn_v5_final_audit/gpu_main/result.json):512환경×8seed=4,096reset에 마지막512reset을 더해 명시적4,608건을 통과했다. 위5종 실패 강제 주입은 모두 복구됐으며 다른 행의 물리 상태와 perceived target은 exact 보존됐다. 요청/실제 장애물 수 일치, 유한 관측, 타겟 관측 존재를 검사했다. 이후520step에서512episode가 종료되어 자동 reset 경로도 통과했다. 이전 sampler 예외 경로의 trap은 한 번도 호출되지 않았다.
+
+수정 후 공식 `train.py`로 woFT/woTactile/woFT-Tactile 각각64환경·PPO1iteration을 실행해 모두 완료(exit0, checkpoint 저장)했다. [CLI 검증 결과](../../../../outputs/prof_final_goal_spawn_v5_final_audit/train_results.json). 각 Training time은11.55/11.15/12.63초이며 성능 비교 목적은 아니다. `agent.experiment_name`을 outputs의 절대경로로 override하여 `logs/rsl_rl`은 수정하지 않았다. 기본v5의 공식 CLI/PPO 검증은 앞선 가림 수정 단계에서 수행했고 이번 단계에서는 위 reset/step 스트레스 검사를 수행했다.
+
+[소스 대조](../../../../outputs/prof_final_goal_spawn_v5_final_audit/source_audit.json): 앞선 가림 수정 직후의 패키지346개 Python 중344개 byte 동일. 이번 감사에서 수정한 소스는 `prof_revision_layout.py`의 선택적 validity 반환과 `prof_final_revision_spawn.py`의 명령 재추첨2개뿐이다. 별도로 테스트2개를 추가했다. 환경/PPO 구성·센서·보상·관측·목표5–15cm·보호 반경·최초 외부20%·외부 fallback을 보존한다.
+
+[최신 누적 수정5파일 ZIP](../../../../outputs/prof_final_goal_spawn_v5_final_audit/goalspawn_v5_reset_final_fix.zip)에는 앞선 가림 수정과 이번 수치 오차 수정이 모두 포함된다. 저장소 상대 경로이며 [SHA256 manifest](../../../../outputs/prof_final_goal_spawn_v5_final_audit/patch_manifest.json)와 ZIP 내용을 대조했다. Linux 저장소에 반영하고 Python 학습 프로세스를 새로 실행한다. 기존 task/명령을 유지한다.
+
+이 감사는 Windows11/RTX4070 실제 환경에서 수행했다. Linux 서버 실행·장기 학습·모든 조합의 유한시간 탐색 완료는 미검증이다. 정상 설정에서 발견된 배치 후보 실패는 재탐색으로 처리하지만, 불가능한 사용자 설정까지 무한 탐색하지 않는다는 보장은 하지 않는다. 구성/자산 오류나 GPU 오류를 포괄적으로 숨기는 try/except는 추가하지 않았다.
+
+문서 수식 검사는 변경5파일 통과, 문서 저장소4파일 링크 검사 오류0, 양쪽 저장소 `git diff --check` 통과. 패키지 README까지 포함한 링크 검사에서는 작업 전 HEAD에도 존재하는 `FINAL_GOAL_ACCURACY_V0_2_ENVIRONMENT.md` 누락 링크1건이 남아 있으며 이번 범위 밖의 기존 자료라 유지했다. 새 링크 오류는 없다.

@@ -2,6 +2,10 @@
 
 ## v5 — Revision 기반 스폰과 랜덤 타겟 yaw
 
+목표점 각도 경계의 float32 오차도 해당 행의 yaw·S/G 재추첨으로 복구한다. 핸드/IK/장애물/최종 가림까지 실패 강제 주입 및 실제4,608reset·자동512episode reset을 통과했다. 기존 설정/자산 오류 검사는 유지한다. [최종 예외 경로 감사·누적 수정본](../logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--배치-실패-예외-경로-최종-감사).
+
+타겟 정면 가시성은 실제 observer로 검사한 뒤 배치를 수락한다. 가려진 후보와 실제 좌표 기록 후 관측 누락은 해당 행만 재샘플링하여 `Hard layout occluded its target`으로 학습을 종료하지 않는다. 가시성 임계값과 기하 보호규칙은 유지한다. [오류 재현·복구 검증](../logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--타겟-가림에-따른-초기-reset-중단-수정).
+
 관측 ablation `-GoalSpawn-woFT-v5` / `-GoalSpawn-woTactile-v5` / `-GoalSpawn-woFT-Tactile-v5`도 기본v5를 직접 상속한다. Actor/Critic 직접 입력만102/91/85D로 줄이며 실제 센서·OBB176D·배치·보상·제어는 유지한다. [전체 ID·학습 명령·검증](../logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--v5-센서-관측-ablation-3종).
 
 `Inspire-Sweep-Prof-Final-GoalSpawn-v5`는 v4의 EnvCfg/runtime/PPO 직접 자식이며 관측·보상·제어는 유지한다. 스폰은 승인된 Revision HTML 조건으로 교체했다. 타겟 yaw−180~180도 후보, 회전 footprint를 반영한 공통S/G 영역, 목표5–15cm, 장애물0–6개, 내부 보호0.5r·선반 경계1.0r를 적용한다. 손은 Revision의 목표 반대Y·전체 손3mm 간격·IK/FK/선반 검사를 사용한다. 최초외부20% 뒤 내부실패→외부fallback으로 최종외부비율은20% 고정이 아니다. v4 정렬·거리·혼합높이 sampler는 사용하지 않는다.

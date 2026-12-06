@@ -1,5 +1,9 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-06: **GoalSpawn-v5/wo 최종 배치 예외 감사**. 목표점 경계 수치 오차도 실패 행 재추첨으로 복구한다. CPU74·실제4,608reset·5종 실패 주입·자동512episode reset 통과. 잘못된 설정/자산 검사는 유지한다. [실행 경로·검증·누적 수정본](logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--배치-실패-예외-경로-최종-감사).
+
+2026-12-06: **GoalSpawn-v5 가림 실패 수정**. 기본v5/wo3종은 정면 관측에서 타겟이 누락된 후보를 재탐색한다. 최종 좌표 기록 뒤 누락도 해당 행만 재배치한다. 가시성 기준·장애물 보호영역·보상·관측 차원은 유지한다. [사용자 오류 재현·수정·검증](logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--타겟-가림에-따른-초기-reset-중단-수정).
+
 2026-12-06: **GoalSpawn-v5 센서 관측 제외3종**. `-GoalSpawn-woFT-v5` / `-GoalSpawn-woTactile-v5` / `-GoalSpawn-woFT-Tactile-v5`는 기본v5를 직접 상속한다. Actor/Critic 직접 입력102/91/85D, OBB176D·센서·스폰·보상·제어 유지. [등록·실행·검증](logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--v5-센서-관측-ablation-3종).
 
 2026-12-06: **GoalSpawn-v5**는 v4 계약을 상속하고 승인된 Revision 기반 스폰을 적용한다. 타겟 yaw 랜덤·S=G 허용영역·목표5–15cm·장애물0–6개·내부0.5r/선반1.0r, Revision 반대Y 손/외부fallback. CPU27검사·실제128reset·16step·부분reset·동일seed·40회 실패주입 복구 통과. [환경 계약·검증](logs/2026-12-06_prof_final_goal_spawn_v5.md) · [내부 Top-Down 관측OBB/S/G 50장](../../../outputs/prof_final_goal_spawn_v5_validation/gallery/index.html).
