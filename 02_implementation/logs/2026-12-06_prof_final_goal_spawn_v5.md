@@ -164,3 +164,29 @@ CPU 회귀는 v5/v4/pose/RevisionShort/RevisionHardIK5개 파일의74검사를 �
 이 감사는 Windows11/RTX4070 실제 환경에서 수행했다. Linux 서버 실행·장기 학습·모든 조합의 유한시간 탐색 완료는 미검증이다. 정상 설정에서 발견된 배치 후보 실패는 재탐색으로 처리하지만, 불가능한 사용자 설정까지 무한 탐색하지 않는다는 보장은 하지 않는다. 구성/자산 오류나 GPU 오류를 포괄적으로 숨기는 try/except는 추가하지 않았다.
 
 문서 수식 검사는 변경5파일 통과, 문서 저장소4파일 링크 검사 오류0, 양쪽 저장소 `git diff --check` 통과. 패키지 README까지 포함한 링크 검사에서는 작업 전 HEAD에도 존재하는 `FINAL_GOAL_ACCURACY_V0_2_ENVIRONMENT.md` 누락 링크1건이 남아 있으며 이번 범위 밖의 기존 자료라 유지했다. 새 링크 오류는 없다.
+
+## 후속 — v5 초기화 병목 및 학습 반복 시간 개선
+
+사용자 목표는 실제 `train.py`의 GoalSpawn-v5를 2,048환경에서 반복당 10초 미만으로 낮추는 것이다. Windows 11/RTX 4070에서 변경 전 공식 학습3회는 33.10/37.51/29.01초(평균33.21초)였다. 대부분은 PPO 갱신이 아닌 rollout 수집 중 reset에 들었다. 별도 reset 계측에서 512환경·24step·64환경씩12회 reset은 33.735초였으며 `select_hand_start`가 27.62초, 그 안의 손 관절 샘플링이 9.83초(자체 간섭 판정7.80초)였다. 한 장면당 평균135–171개 손 후보와 6–7회 장면 재탐색이 발생했다. 반면 reset 없는 512환경·48step은 5.17초였다.
+
+한 환경의 직전 자세를 재사용하는 캐시는 같은 계측에서 35.215초로 오히려 느려 폐기했다. 여러 환경에서 검증한 손 자세를 공유하는 방식을 비교하니 512자세를 일부만 조회할 때28.25초, 전체 조회할 때20.523초였다. 최종적으로 공유 자세로 가능한 장면을 먼저 고르고, 부족하면 시작점·목표점을 다시 뽑으며, 새 IK 탐색은 8회마다 수행하도록 했다. 이 방법의 동일 계측은 5.542초였다. 매 재탐색에서 항상 새 IK를 호출하지 않아 수집 병목을 제거했다.
+
+공유 은행은 실내/실외별 최대512개의 **로봇 자세·손 형상·FK 충돌 상자**만 보관한다. 타겟·목표·장애물·완성된 장면은 저장하지 않는다. 적용할 때 현재 행의 랜덤 타겟 yaw·물체 크기·손/팔 충돌·밀기 경로·선반 통과·반대Y 간격·실외 시작 조건을 다시 검사한다. 장애물 종류에 따라 높이가 달라지므로 팔/장애물 간섭 높이 마스크는 목적지 환경의 물체 높이로 재계산한다. 로봇/선반 프레임, 기본 관절, 초기 자세와 관절 한계가 공유할 수 없으면 기존 새 IK 선택기로 돌아간다. 명시적 seed 재설정에서는 은행을 비워 동일 seed의 정확한 재현을 보존한다.
+
+변경 전에는 배치 실패 시 4회마다 시작점·목표점을 다시 뽑았다. 변경 후에는 2회마다 재추첨하고 8회마다 새 IK를 시도한다. 장애물 요청 개수, 생성 규칙과 가림 검사, 목표5–15cm, yaw, 초기 외부20%와 외부 fallback, 관측·보상·제어는 그대로다. `Reset/hand_pose_reuse_fraction`은 최종 채택된 장면 중 공유 자세 비율이고 `Reset/hand_pose_reuse_attempts_per_scene`은 시도 횟수다. 기존 `Reset/pose_candidates`는 새 IK 후보에만 해당한다.
+
+최종 소스 기준 CPU 관련 회귀76개가 통과했다. 128환경 실제 GPU reset에서 요청 장애물 모두 배치, 보호영역/선반 위반0, yaw−173.24~179.19도, 최종 외부52/128, 목표5–15cm, 16step·부분 reset·동일 seed 정확성·실패40회 주입 복구를 확인했다. 공식 `train.py`/2,048환경/12회 반복의 각 시간은 7.97/7.15/7.08/7.47/7.48/7.66/7.90/7.43/8.09/7.95/7.95/8.31초, 평균7.70초, 최대8.31초다. 모든 반복이 필수 10초 미만이다. 권장 7초 미만에는 이 하드웨어에서 도달하지 못했다. 반복 시간을 기록한 뒤 공유 불가 프레임에 대한 안전 fallback만 추가했으므로 일반 동일 프레임 경로의 계측 결과는 유지된다.
+
+원본 성능 로그는 `outputs/prof_final_goal_spawn_v5_perf_baseline.log`, 최종 학습 로그는 `outputs/prof_final_goal_spawn_v5_perf_final_2048.log`, [기계 판독 요약](../../../../outputs/prof_final_goal_spawn_v5_perf/benchmark_summary.json)은 원본에서 추출했다. 회귀 결과는 `outputs/prof_final_goal_spawn_v5_perf_final_regression.log`, 실제 장면 결과는 `outputs/prof_final_goal_spawn_v5_perf/validation_128/report.json`이다. 벤치마크 산출물은 모두 `outputs`에 저장했고 `logs/rsl_rl`은 변경하지 않았다. Linux 서버·장기 학습·수렴률은 검증하지 않았다.
+
+woFT/woTactile/woFT-Tactile은 기본v5와 같은 runtime sampler를 상속한다. 최초 추가 학습은 검증 실행의 네트워크 제한으로 원격 `default_environment.usd`를 읽지 못했고, 시험용 로컬 평면을 지정해도 사설 Omniverse 선반 USD에서 `FileNotFoundError`로 종료됐다. 이때는 스폰 코드에 진입하지 못했으며 로컬 평면 결과를 성능 근거로 사용하지 않았다. 서버 접근이 가능한 실행 권한으로 같은 공식 `train.py` 명령을 다시 돌려 원래 바닥·선반 자산과 현재 최종 소스를 사용한 wo3종 2,048환경×3회 학습을 모두 정상 종료했다.
+
+| 환경 | 3회 반복 시간 (초) | 평균 (초) | 최대 (초) |
+| --- | --- | ---: | ---: |
+| `woFT-v5` | 8.43 / 7.20 / 7.12 | 7.58 | 8.43 |
+| `woTactile-v5` | 8.25 / 7.04 / 7.53 | 7.61 | 8.25 |
+| `woFT-Tactile-v5` | 7.62 / 6.90 / 7.18 | 7.23 | 7.62 |
+
+세 환경 모두 매 반복10초 미만이고 정상 checkpoint를 저장했다. 로그는 각각 `outputs/prof_final_goal_spawn_v5_perf_final_woFT_network.log`, `outputs/prof_final_goal_spawn_v5_perf_final_woTactile_network.log`, `outputs/prof_final_goal_spawn_v5_perf_final_woFT-Tactile_network.log`이다. [기계 판독 요약](../../../../outputs/prof_final_goal_spawn_v5_perf/benchmark_summary.json)에 네 환경의 원본 시간·평균·최댓값을 함께 기록했다. wo는 각3회만 측정했으므로 장기 학습의 최악 시간은 별도 미검증이다.
+
+[최신 누적6파일 ZIP](../../../../outputs/prof_final_goal_spawn_v5_perf/goalspawn_v5_reset_speed_final.zip)은 앞선 배치 예외 수정5파일과 이번 공유 자세/seed 초기화 수정을 함께 담는다. [SHA256 manifest](../../../../outputs/prof_final_goal_spawn_v5_perf/patch_manifest.json)와 ZIP 내부 파일을 byte 대조했다. Linux에서 저장소 상대 경로에 적용한 뒤 학습 프로세스를 새로 시작해야 반영된다.

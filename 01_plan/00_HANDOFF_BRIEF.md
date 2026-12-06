@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-12-06 **GoalSpawn-v5/wo reset 속도 개선**: 공식 `train.py` 2,048환경 베이스 평균33.21→7.70초/iter, 최종12회 모두10초 미만(최대8.31초). woFT/woTactile/woFT-Tactile도 각각3회 평균7.58/7.61/7.23초, 전부10초 미만. 손 IK/자가충돌 후보 탐색 병목을 로봇 자세 공유 은행·현재 장면별 재검사·S/G 재추첨으로 줄였다. CPU76검사와 GPU128장면·실패40회 주입 통과. Linux/장기 수렴은 미검증. [개발 로그](../02_implementation/logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--v5-초기화-병목-및-학습-반복-시간-개선).
+
 2026-12-06 **GoalSpawn-v5/wo 배치 예외 최종 감사**: 목표점 경계 float32 오차에 따른 추가 RuntimeError를 재현하고 실패 행 재추첨으로 수정했다. CPU74검사·실제4,608reset·목표/핸드/장애물/가림40회 및 IK16회 실패 주입·520step/512episode 자동 reset 통과. 과거 유한 예산 예외는 v5에서 호출되지 않음을 trap으로 확인. [범위·검증·최신 누적5파일 ZIP](../02_implementation/logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--배치-실패-예외-경로-최종-감사).
 
 2026-12-06 **GoalSpawn-v5 타겟 가림 reset 중단 수정**: 기본/wo 공통 sampler에 실제 정면 가시성 검사를 추가하고 최종 snapshot 누락은 실패 행만 재배치한다. 기존 동작을 되살린 GPU2048/seed42에서 사용자와 같은env170 실패를 재현했다. [원인·수정·최종 검증](../02_implementation/logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--타겟-가림에-따른-초기-reset-중단-수정). Revision14900 실패 회고는 사용자 요청으로 중단한 상태이며 기존512episode 자료까지만 확인했다.
