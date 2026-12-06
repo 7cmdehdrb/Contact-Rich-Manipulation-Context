@@ -104,3 +104,11 @@ python src/inspire_sweep_baseline/scripts/check_prof_final.py --goal-spawn-v3 --
 실제 GPU에서 기본v3와 세 변형을 각각64환경·16step으로 실행해4개 모두 통과했다. 전체 EnvCfg/runner 차이 검사, 실제 관측 차원 및 Actor/Critic forward, 부분 reset 보존, 관측 OBB의 episode 내 고정, 유한값 검사와 물체 지지 검사를 통과했다. 센서 목록과 수50개는 네 환경에서 같았다. 동일 seed137의 물체 상태·로봇 관절·목표·active mask·외부 flag도 기본v3와 세 변형에서 bitwise 일치했다. 네 차원의 모델에 실제 PPO update/양쪽 장애물 encoder gradient 및 JIT export 검사를 수행했다. [전체 결과](../../../../outputs/prof_final_goal_spawn_v3_ablations/checks/result.json) · [초기 물리 정확 일치](../../../../outputs/prof_final_goal_spawn_v3_ablations/exact_initial_physics.json).
 
 이 후속 작업의 변경 전 소스와 AST 대조 결과 기존 클래스/함수 정의23개는 동일하며 runtime/sampler는 byte 단위로 변하지 않았다. 프로덕션3파일에 자식 클래스/등록만 추가했고 기존 검사 스크립트와 문서만 보완했다. [소스 보존](../../../../outputs/prof_final_goal_spawn_v3_ablations/source_preservation.json). 센서 제외 버전의2,048환경 iteration 시간·장기 수렴·성공률은 이번 작업에서 측정하지 않았다. 앞의 기본v3 타이밍을 세 변형의 실측으로 해석하면 안 된다.
+
+## 후속 — 설명 없는 16:9 모음 이미지
+
+학습 중인 GPU를 사용하지 말고 기존 촬영 이미지만 재배열하라는 사용자 요청으로 Pillow CPU 처리만 수행했다. `gallery/annotated`의48PNG에서 실제 환경+오버레이 영역인 `(43,56,1238,728)`만 crop하여 제목/상하 설명/흰 여백을 제거했다. S/G/H·정책 OBB·거리 원·금지 영역 등 이미지 내부 오버레이는 유지한다. 원본48개 SHA256이 모두 동일한 것을 검증했다. 환경 코드·HTML·기존 모음 이미지는 변경하지 않았다.
+
+새 모음은3840×2160,4×4패널,간격/외곽8px의16:9이다. 낮은/높은 손과 네 방향을 고른 대표16패널1장 및 전체48패널을16개씩 담은3장을 PNG/JPEG로 저장했다. 개별 crop48개도 함께 보존한다. [대표 모음](../../../../outputs/prof_final_goal_spawn_v3_validation/gallery/collage_clean_16x9.png) · [전체1](../../../../outputs/prof_final_goal_spawn_v3_validation/gallery/image_only/collage_01_16x9.png) · [전체2](../../../../outputs/prof_final_goal_spawn_v3_validation/gallery/image_only/collage_02_16x9.png) · [전체3](../../../../outputs/prof_final_goal_spawn_v3_validation/gallery/image_only/collage_03_16x9.png) · [crop/배열/원본 보존 기록](../../../../outputs/prof_final_goal_spawn_v3_validation/gallery/image_only/manifest.json).
+
+재현: `python outputs/prof_final_goal_spawn_v3_validation/compose_clean_collages.py`. 저장 PNG 크기와 decode를 검사하고 대표 모음을 육안으로 확인했다. 새 시뮬레이션/촬영/학습 프로세스는 실행하지 않았다.

@@ -1,4 +1,18 @@
-# Prof-Final GoalSpawn v0 / v1 / v2 / v3
+# Prof-Final GoalSpawn v0 / v1 / v2 / v3 / v4 / v5
+
+## v5 — Revision 기반 스폰과 랜덤 타겟 yaw
+
+관측 ablation `-GoalSpawn-woFT-v5` / `-GoalSpawn-woTactile-v5` / `-GoalSpawn-woFT-Tactile-v5`도 기본v5를 직접 상속한다. Actor/Critic 직접 입력만102/91/85D로 줄이며 실제 센서·OBB176D·배치·보상·제어는 유지한다. [전체 ID·학습 명령·검증](../logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--v5-센서-관측-ablation-3종).
+
+`Inspire-Sweep-Prof-Final-GoalSpawn-v5`는 v4의 EnvCfg/runtime/PPO 직접 자식이며 관측·보상·제어는 유지한다. 스폰은 승인된 Revision HTML 조건으로 교체했다. 타겟 yaw−180~180도 후보, 회전 footprint를 반영한 공통S/G 영역, 목표5–15cm, 장애물0–6개, 내부 보호0.5r·선반 경계1.0r를 적용한다. 손은 Revision의 목표 반대Y·전체 손3mm 간격·IK/FK/선반 검사를 사용한다. 최초외부20% 뒤 내부실패→외부fallback으로 최종외부비율은20% 고정이 아니다. v4 정렬·거리·혼합높이 sampler는 사용하지 않는다.
+
+[전체 차이·실행·검증](../logs/2026-12-06_prof_final_goal_spawn_v5.md) · [실제 내부 Top-Down 50장](../../../../outputs/prof_final_goal_spawn_v5_validation/gallery/index.html). CPU27검사와 GPU128reset·16step·부분reset·동일seed exact·40회 실패주입 복구를 확인했다. 성공률·장기 학습은 미검증이다.
+
+## v4 — 정렬 접근·초기 추가 여백·목표5–15cm
+
+v4는 `goal_spawn_retry_until_found=True`로 장면 탐색 및 빈 손 후보 풀 생성 예산이 끝나도 새 후보를 계속 검사한다. 완료한 행은 보존하며 외부20%·기하/IK/충돌 조건을 유지한다. 긴 탐색에는 진행 로그와 추가 복구 지표를 남긴다. [중단 경로 재현·수정·검증](../logs/2026-12-06_prof_final_goal_spawn_v4.md#후속--탐색-예산-소진에-따른-학습-중단-경로-제거).
+
+`Inspire-Sweep-Prof-Final-GoalSpawn-v4`는 v3의 EnvCfg/runtime/PPO 직접 자식이다. 목표5–15cm, 실제 타겟 초기 중심 추가 여백6cm(베이스 방향 +X만4cm), 비-Pull의 목표 반대 방향 접근각≤45도·횡거리≤10cm를 적용한다. Pull과 기존 손 거리10–30cm/손 전체 안전 띠/외부20%/장애물0–10개/혼합 높이/관측·보상·제어·PPO는 유지한다. 후속 베이스 방향2cm 완화 후 실제1,024reset에서 외부212회(20.703%), 손 전체 Y±43.5cm 위반0개를 확인했다. HTML과 기존100장 사진은 사방6cm였던 완화 전 자료다. 성공률 개선은 미검증이다. [계약·검증·학습 명령](../logs/2026-12-06_prof_final_goal_spawn_v4.md) · [완화 전 실제100장 갤러리](../../../../outputs/prof_final_goal_spawn_v4_validation/gallery/index.html).
 
 ## v3 — 혼합 손 높이와 장애물 최대10개
 

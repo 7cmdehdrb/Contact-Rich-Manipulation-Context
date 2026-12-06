@@ -1,5 +1,31 @@
 # 현재 개발 인계
 
+2026-12-06 **GoalSpawn-v5 센서 관측 제외3종**: `woFT` / `woTactile` / `woFT-Tactile`를 기본v5 직접 상속으로 추가했다. Actor/Critic 직접 입력102/91/85D, OBB176D와 물리 센서·스폰·보상·제어는 유지하며 experiment_name은 각각 분리한다. [등록·명령·검증](../02_implementation/logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--v5-센서-관측-ablation-3종).
+
+2026-12-06 **GoalSpawn-v5 실제 구현·사진50장**: v4 EnvCfg/runtime/PPO 직접 상속, 스폰만 승인된 Revision 기반으로 교체. 타겟yaw 랜덤·S/G동일영역·목표5–15cm·장애물0–6·내부0.5r/선반1.0r·반대Y 손. CPU27·GPU128reset·16step·부분reset·동일seed exact·40회실패복구 통과. 내부Top-Down1600×1000/50장에 실제 Actor OBB와 S/G 오버레이,8종·내부32/외부18. 장기학습 없음. [계약·범위·검증](../02_implementation/logs/2026-12-06_prof_final_goal_spawn_v5.md) · [갤러리](../../../outputs/prof_final_goal_spawn_v5_validation/gallery/index.html).
+
+2026-12-06 **Revision HTML 타겟 yaw 랜덤화**: −180~180도 후보에서 기존S/G/H의 경계·손 반대편 간격을 만족하는 yaw를 수락, OBB·공통S/G 허용영역·원점offset 갱신.128개 고유각도, 실제범위−178.98~179.93도. 장애물 내부0.5r/선반1.0r 유지·400개 모두 배치·선반돌출0. 실제환경 yaw는−90도 그대로이며 물리/IK 재실행 없음. [HTML](../../../outputs/visualizations/revision-ik-v3-1-spawn-view.html) · [범위·검증](../02_implementation/logs/2026-12-06_revision_spawn_visualization.md#후속-수정--타겟-yaw-랜덤화).
+
+2026-12-06 **Revision HTML 선반 밖 금지영역 — 최종 정정**: 공통9.15cm 중심 사각형 제거. 선반 전체 후보에서 내부 이동 보호영역은0.5r, 선반 바깥은물체별1.0r로 검사.128장면 요청400개 전부 배치·작은 원 내부 침범0·큰 원 선반 돌출0·큰 원 내부 보호영역 중첩85개. S/G/H·물체 크기/회전·물체 간 간격·환경 코드 보존. [현재 HTML](../../../outputs/visualizations/revision-ik-v3-1-spawn-view.html) · [검증과 범위](../02_implementation/logs/2026-12-06_revision_spawn_visualization.md#최종-정정--선반-경계만-10r).
+
+2026-12-06 **Revision HTML 장애물 규칙 완화**: 장애물 중심 범위를 현재 표본 최대r9.1538cm만큼 선반에서 줄인 공통 사각형으로 지정, 보호영역 판정은 동심원0.5r로 변경. S/G/H 보존하고 장애물만 기하 재배치.128장면399개 중 큰 원 중첩107개·작은 원 침범0개. 표본74는 요청6/표시5로 명시. 환경 구현·원시reset자료 보존, 실제 물리 검증 없음. [HTML](../../../outputs/visualizations/revision-ik-v3-1-spawn-view.html) · [변경·검증](../02_implementation/logs/2026-12-06_revision_spawn_visualization.md#후속-수정--장애물-중심-사각형과-보호-판정-반경-절반).
+
+2026-12-06 **Revision 시각화 수정안**: [기존 HTML](../../../outputs/visualizations/revision-ik-v3-1-spawn-view.html)을 S=G 허용영역·목표5–15cm로 갱신. 시각화 실행에서만 S추가여백6→0cm·최대목표10→15cm 임시 적용해 실제128reset 재생성, 원본 HTML 별도 보존.8종·목표5.0012–14.9712cm·외부61/128, 소스582개와 GoalSpawnHTML 보존 검증. 환경 구현 변경·학습 없음. [변경·검증](../02_implementation/logs/2026-12-06_revision_spawn_visualization.md#후속-수정--s와-g-동일-범위-목표-515cm).
+
+2026-12-06 **Revision IK-v3-1 생성 시각화**: 실제reset128개·8종의 S/G/H·손 외피·장애물을4단계로 표시하는 [HTML](../../../outputs/visualizations/revision-ik-v3-1-spawn-view.html)을 추가했다. 목표5–10cm, S추가여백6cm, 목표Y반대편 손·전체손3mm간격을 실제자료로 검증. 최초외부20%지만 내부실패→외부fallback으로 이번최종54/128(42.2%). 소스582개·기존GoalSpawnHTML 보존. [규칙·원시자료·검증](../02_implementation/logs/2026-12-06_revision_spawn_visualization.md).
+
+2026-12-06 **v3 정책 고정 v3/v4 비교**: model9450으로 각환경1,024episode 새 평가. v3 457/1024(44.63%)→v4 646/1024(63.09%), +18.46%p. 비Pull46.95→69.88%. v4 model9550 기존결과60.25%보다 고정9450이2.83%p 높으며 초기 물리·관측은 두seed 모두exact. 개선은 추가학습 없이 환경변경만으로 발생했다. 정렬/여백/목표거리 효과는 아직 분리하지 않았고 물리적 불가능성은 미검증. 소스582개·모델 보존. [방법·방향별 결과·한계](../02_implementation/logs/2026-12-06_goal_spawn_v3_fixed_policy_v3_v4.md).
+
+2026-12-06 **v4 Pull20개 실제 녹화**: model9550의 원래 평가 배치를 재실행해 목표 쪽 손 실패8개(8종,내부4/외부4)·반대쪽 실패6개·성공6개를 사선/상단으로 촬영했다. 전체200.8초·1920×648/25fps, 실제 종료 결과/손끝축 기울기/바닥간격 자막 포함. 초기 물리·관측 exact, 선택20개 종료 판정 일치, 코드/모델 보존. 물체 들어 운반한 사례는 없고 성공 목표는5.16–6.56cm라 큰 크기/간섭 페널티 가설의 인과 검증은 아니다. [영상·범위·검증](../02_implementation/logs/2026-12-06_goal_spawn_v4_pull_recording.md).
+
+2026-12-06 **v4 재개 학습 실패 분석**: 지정run/model9550의 두seed·1,024episode 결정론 평가617성공(60.25%), 실패407개. Pull6/111, 특히 손이 목표 방향 쪽이면0/79(두seed 모두0). 실패201개는 최종3–5cm,92개는 진입 후 이탈. 비-Pull 외부54.32%/내부69.64%, 크래커 상자51.18%/기타69.47%. 비-Pull의 목표 가장자리 여유5cm 전후는66.96/66.92%로 유사. 코드·모델·학습 로그 보존, 재구성 실패12개. [정의·공통점·근거·제한](../02_implementation/logs/2026-12-06_goal_spawn_v4_resumed_failure_analysis.md).
+
+2026-12-06 **v4 배치 탐색 예산 중단 방지**: v4만 `goal_spawn_retry_until_found=True`. 장면32+4회 및 빈 손 후보 풀8batch 소진 후에도 새 후보로 계속 복구한다. 외부20%·모든 스폰/안전 규칙·기존 버전 보존. CPU32검사, GPU1,024reset 및 실패40회/빈 풀9batch 강제 주입 후520step·64episode 자동reset 통과. [재현·수정·검증](../02_implementation/logs/2026-12-06_prof_final_goal_spawn_v4.md#후속--탐색-예산-소진에-따른-학습-중단-경로-제거).
+
+2026-12-06 **v4 베이스 방향 완화 후 검증**: 초기 중심 +X 상한만2cm 확장(추가 여백6→4cm), 다른 세 경계와 목표 영역 유지. 실제1,024reset 중 외부212회(20.703%), 손 전체 Y±43.5cm 위반0개. 기존100장/HTML은 완화 전 자료다. [근거·변경·실측](../02_implementation/logs/2026-12-06_prof_final_goal_spawn_v4.md).
+
+2026-12-06 **GoalSpawn-v4 추가·실제100장 촬영**: v3 직접 상속, 목표5–15cm·초기 타겟 추가 여백6cm·비-Pull 손 위치 접근각≤45도/횡≤10cm. Pull/관측/보상/제어/PPO 유지, experiment만v4. CPU28검사·실제2,048reset·seed/부분reset·v3 물리/관측 exact 보존 확인. 방향별25장/내부80·외부20,8종 포함. HTML은 그대로이며 학습/성공률 개선은 미검증. [계약·검증·명령](../02_implementation/logs/2026-12-06_prof_final_goal_spawn_v4.md) · [100장 갤러리](../../../outputs/prof_final_goal_spawn_v4_validation/gallery/index.html).
+
 2026-12-05 **v3 센서 관측 제외3종 추가**: 기본v3 직접 상속, `woFT` / `woTactile` / `woFT-Tactile` 각각 Actor/Critic 직접 관측102/91/85D. OBB176D·실제 센서·스폰/보상/제어/PPO는 유지하고 실험명만 분리한다. [task·명령·검증](../02_implementation/logs/2026-12-05_prof_final_goal_spawn_v3.md#후속--v3-센서-관측-ablation-3종).
 
 2026-12-05 **GoalSpawn-v3 추가**: v2 직접 상속, 목표7–15cm·v1 타겟 시작·v2 손 배치/거리/외부/금지 영역 유지. 장애물 요청0–10개, Final-v0 손가락 굽힘, 낮은/v0 높이 후보50:50 혼합이며 굽힌 실제 손 형상으로 높이/외부 여유를 계산한다. 실제1,536reset 통과·평균4.415개/실제최대10개·외부19.01%,24장면/48장 오버레이 촬영. v0/v1/v2 설정 보존과 변경 전후 v2 실제 reset/관측 exact 일치를 확인했다. RTX4070/2048환경/PPO12회 평균7.579초·최대8.523초로 모두10초 미만이나 권장7초는 초과했다. [갤러리](../../../outputs/prof_final_goal_spawn_v3_validation/gallery/index.html) · [구현/검증/명령](../02_implementation/logs/2026-12-05_prof_final_goal_spawn_v3.md).

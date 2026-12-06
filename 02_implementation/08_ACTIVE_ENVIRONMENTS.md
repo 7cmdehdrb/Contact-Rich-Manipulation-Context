@@ -1,5 +1,13 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-06: **GoalSpawn-v5 센서 관측 제외3종**. `-GoalSpawn-woFT-v5` / `-GoalSpawn-woTactile-v5` / `-GoalSpawn-woFT-Tactile-v5`는 기본v5를 직접 상속한다. Actor/Critic 직접 입력102/91/85D, OBB176D·센서·스폰·보상·제어 유지. [등록·실행·검증](logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--v5-센서-관측-ablation-3종).
+
+2026-12-06: **GoalSpawn-v5**는 v4 계약을 상속하고 승인된 Revision 기반 스폰을 적용한다. 타겟 yaw 랜덤·S=G 허용영역·목표5–15cm·장애물0–6개·내부0.5r/선반1.0r, Revision 반대Y 손/외부fallback. CPU27검사·실제128reset·16step·부분reset·동일seed·40회 실패주입 복구 통과. [환경 계약·검증](logs/2026-12-06_prof_final_goal_spawn_v5.md) · [내부 Top-Down 관측OBB/S/G 50장](../../../outputs/prof_final_goal_spawn_v5_validation/gallery/index.html).
+
+2026-12-06: **GoalSpawn-v4 탐색 중단 방지**. v4만 유한 장면/빈 손 후보 풀 예산을 넘으면 실패 행을 계속 새로 탐색한다. 스폰 규칙과 부모 동작은 보존한다. CPU32검사·GPU1,024reset·실패 강제 주입 및520step/64episode 자동reset 통과. [원인·범위·검증](logs/2026-12-06_prof_final_goal_spawn_v4.md#후속--탐색-예산-소진에-따른-학습-중단-경로-제거).
+
+2026-12-06: **GoalSpawn-v4**는 v3 직접 자식이다. 목표5–15cm·초기 타겟 추가 여백6cm(베이스 +X만4cm)·비-Pull 손 접근각≤45도/횡거리≤10cm를 적용하고 Pull 및 나머지 계약은 유지한다. 베이스 방향 완화 후 실제1,024reset 중 외부212회(20.703%), 손 전체 Y±43.5cm 위반0개를 확인했다. 기존100장 오버레이는 완화 전 자료다. [계약·사진·실행](logs/2026-12-06_prof_final_goal_spawn_v4.md).
+
 2026-12-05: **GoalSpawn-v3 센서 관측 제외3종**. `-GoalSpawn-woFT-v3` / `-GoalSpawn-woTactile-v3` / `-GoalSpawn-woFT-Tactile-v3`는 기본v3를 직접 상속하고 Actor/Critic 직접 입력만102/91/85D로 줄인다. OBB176D·실제 센서·보상·제어·스폰은 유지한다. [등록·차원·실행·검증](logs/2026-12-05_prof_final_goal_spawn_v3.md#후속--v3-센서-관측-ablation-3종).
 
 2026-12-05: **GoalSpawn-v3**는 v2를 직접 상속한다. 목표7–15cm와 v2 손 배치/10–30cm/외부20%/선분 금지 영역을 유지하며, 장애물 요청0–10개·Final-v0 손가락 굽힘·낮은/v0 높이 후보50:50을 적용한다. 실제1,536reset에서 장애물0–10개·평균4.415개, 낮은/높은 시작 모두 확인했고24장면/48장 오버레이를 촬영했다. [계약·사진·검증·학습 명령](logs/2026-12-05_prof_final_goal_spawn_v3.md).
