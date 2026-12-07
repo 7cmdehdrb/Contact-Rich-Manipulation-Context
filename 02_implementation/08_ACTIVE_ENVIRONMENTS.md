@@ -1,5 +1,13 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-07 후속: **GoalSpawn-v6 G 경계 완화 적용**. G의 기존 Y 여유4cm를 제거하고 목표 외접원 전체가 선반 안에 들어가는 조건만 적용했다. S Y ±35cm·목표5–15cm·기타 계약 유지. 같은2,048환경 공식 학습12회 평균7.7125초/최대8.32초로 모두10초 미만(직전 평균7.7417초). [변경·검증](logs/2026-12-07_goal_spawn_v6_goal_boundary.md) · [실제 초기 사진+오버레이30장](../../../outputs/prof_final_goal_spawn_v6_goal_boundary/gallery/index.html).
+
+2026-12-07: **GoalSpawn-v6 구현·학습 검증**. v5 직접 상속, X 외접원만 경계 유지·S 중심 Y±35cm 고정/G 기존 범위·방향 완화3→1cm·cosine8제곱. v6만 GPU aggregate pair 버퍼4M으로 조정했고 동일seed12회 최종 모델은 원래 버퍼와 exact 동일했다. 공식 학습2,048환경12회 평균7.742초/최대8.19초, 매 반복10초 미만. 권장7초 미만은 미달. [실제 환경 계약](environments/PROF_FINAL_GOAL_SPAWN_V6_ENVIRONMENT.md) · [구현·검증](logs/2026-12-07_goal_spawn_v6_implementation.md).
+
+2026-12-07: 격자 시연 기본을 v5 학습 root 영역 안의2×5,X ±12cm/Y ±35cm로 조정했다. 실제 물체 크기/yaw와 native workspace 여유를 검사하며 이동5–15cm를 요구한다. 앞2단계 성공·3단계 timeout 결과와 한계는 [격자 학습 영역 검증](logs/2026-12-07_grid_training_workspace.md)에 기록했다.
+
+2026-12-07: **?? ?? ??5?? ?????**? `scripts/play_grid_sequence.py --config <JSON> [--record --headless]`? ????. ?? ?? ?? ?? ???? GoalSpawn-v5?? ??/??/??? ???? ?? ?? ??? ????. [????????](logs/2026-12-07_grid_sequence_player.md).
+
 2026-12-06: **GoalSpawn-v5/wo reset 속도 개선**. 손 자세를 로봇 동일 프레임에서 공유하되 타겟·장애물·yaw·높이별 충돌은 장면마다 재검사한다. 공유 불가면 기존 IK로 돌아간다. 공식 학습2,048환경 베이스12회 평균7.70초/iter, wo3종 각3회 평균7.58/7.61/7.23초로 모두10초 미만. CPU76·GPU128장면/실패40회 복구 검증. [원인·변경·검증](logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--v5-초기화-병목-및-학습-반복-시간-개선).
 
 2026-12-06: **GoalSpawn-v5/wo 최종 배치 예외 감사**. 목표점 경계 수치 오차도 실패 행 재추첨으로 복구한다. CPU74·실제4,608reset·5종 실패 주입·자동512episode reset 통과. 잘못된 설정/자산 검사는 유지한다. [실행 경로·검증·누적 수정본](logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--배치-실패-예외-경로-최종-감사).

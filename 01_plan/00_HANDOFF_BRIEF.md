@@ -1,5 +1,27 @@
 # 현재 개발 인계
 
+2026-12-07 **v6 6항목 동작 점검 완료**: 물성/크기·손 자세/조인트·EEF OSC/손6D 위치제어·가시 OBB/노이즈·장애물 mask·접촉/각도/근거리 보상을 실제64환경/16step과CPU87개로 확인했다. 환경 Python590개 hash 유지. 물성/크기는 startup 후 고정, 인증 손 자세 풀 재사용, 시각은 초기 snapshot/현재EEF 변환, 가시성은 초기 정면 XY 근사라는 적용 범위를 구분한다. [세부 계약·실측·한계](../02_implementation/logs/2026-12-07_goal_spawn_v6_contract_audit.md).
+
+2026-12-07 **v6 목표 경계 완화 실제 반영 완료**: G의 추가 Y 여유4cm 제거, 목표 외접원만 선반 내부. 시작 S Y±35cm·거리5–15cm·기타 보존. CPU72·GPU128환경/520step/128자동episode·전체계약/부모 보존 통과. 공식2,048환경12회 평균7.7125초/최대8.32초로 전 반복10초 미만, 직전 평균7.7417초와 유사. 현재 v6 초기 top-down 원본30장+HTML 규칙 오버레이30장 저장,8종/내부20·외부10. [사진](../../../outputs/prof_final_goal_spawn_v6_goal_boundary/gallery/index.html) · [갱신 HTML](../../../outputs/visualizations/goal-spawn-v6-rules.html) · [근거·명령·한계](../02_implementation/logs/2026-12-07_goal_spawn_v6_goal_boundary.md).
+
+2026-12-07 **GoalSpawn-v6 스폰 규칙 HTML 추가**: 이전 Revision의4단계 UI를 참고해 실제 v6 reset128개/8종을 S → G → 손 → 장애물 순서로 표시한다. S Y ±35cm 고정/G 기존 Y 유지, 외접원과 손 전체3mm, 장애물 내부0.5r·경계r을 구분했다. 요청371개 전부 배치·G가 시작 Y를 넘는10개·브라우저128표본/4단계 확인. 환경 Python590개와 이전 HTML hash 보존. [HTML](../../../outputs/visualizations/goal-spawn-v6-rules.html) · [근거·검증](../02_implementation/logs/2026-12-07_goal_spawn_v6_spawn_rules_html.md).
+
+2026-12-07 **GoalSpawn-v6 실제 구현·검증 완료**: v5 직접 상속, X 외접원·S Y±35cm 고정/G 기존 범위·방향 완화3→1cm·각도8제곱. 공식2,048환경/36step/8epoch·4minibatch/12회 평균7.742초·최대8.19초로 필수10초 미만, 권장7초 미만은 미달. v6 전용 GPU aggregate pair 버퍼만4M으로 줄였고 원래 버퍼와 최종 Actor/Critic tensor exact 동일. 기존 코드 AST·v5/wo 환경 보존, 실제128환경 reset/520step·자동128episode/seed·부분reset 및 최종기본값16step 재검증. Actor/Critic·양쪽 encoder 갱신·유한 loss 확인. [환경 계약](../02_implementation/environments/PROF_FINAL_GOAL_SPAWN_V6_ENVIRONMENT.md) · [근거·명령·한계](../02_implementation/logs/2026-12-07_goal_spawn_v6_implementation.md) · [실제 reset 미리보기](../../../outputs/prof_final_goal_spawn_v6_validation/native-reset-preview.html).
+
+2026-12-07 **GoalSpawn-v6 구현 전 계획 이력**: v5 부모 보존, X 별도 여유 제거/외접원 선반 내부, **시작 S 중심 Y만 ±35cm 고정(손 진입 공간), 목표 G는 기존 Y 범위 유지**, 방향 완화6→3cm를3→1cm로 변경(사용자 후속 정정), 각도 clipped cosine 8제곱을 제안했다. 아래 자료는 당시 계획이며 현재 구현은 위 계약/로그를 따른다. [개발 명세](2026-12-07_GOAL_SPAWN_V6_SPEC.md) · [계획 HTML](../../../outputs/visualizations/spawn-v6-plan/index.html) · [그래프](../../../outputs/visualizations/spawn-v6-plan/sweeping-angle-coefficients.png) · [계획 기록](../02_implementation/logs/2026-12-07_goal_spawn_v6_plan.md).
+
+2026-12-07 **GoalSpawn-v5 단일 실행 실패 분석**: 지정 model10100, 네이티브 무작위 초기화·2 seed·1,024episode에서 649성공(63.4%). 초기 손이 목표 반대편이면72.6%, 목표 방향 쪽이면34.4%; Pull ±15도23.8%. 실패375개 중 이동 후 미도달245, 목표 진입 후 이탈90, 물리 실패30, 거의 이동하지 못함/접촉 인식 없음10. TensorBoard 약4cm는 시간 평균 거리이며 최종 거리와 다르다. 기반588파일·모델hash 보존, 환경/보상 수정 없음. [정의·통계·그림·검증](../02_implementation/logs/2026-12-07_goal_spawn_v5_failure_analysis.md).
+
+2026-12-07 **격자 외곽을 전체 허용 영역과 일치**: 기본5×2를 원통0.9의 native root 영역 X ±12.4cm/Y ±42.4cm 전체에 균등 분할한다. 전체 좌우84.8cm×앞뒤24.8cm, 셀16.96cm×12.4cm. 물체 셀과우/좌/우 순서는 유지하되 한 칸이15cm를 넘으므로 각14.5cm 이동한다. CPU17검사·실제10step 초기화/영상/경계 일치 검사 통과. 전체3단계 정책 성능은 재평가하지 않았다. [변경·초기 배치·검증](../02_implementation/logs/2026-12-07_grid_full_workspace.md).
+
+2026-12-07 **요청 그림형5×2 배치 반영**: 기본5물체,격자 X ±12cm/Y ±22.5cm.1번 앞줄c3→c4 우9cm,2번 앞줄c2→왼쪽 끝 셀 내부14.5cm,3번 뒷줄c1→c2 우9cm. 시작/목표와 이동거리 모두 학습 범위 통과. CPU17검사·GPU3단계 녹화 완료(reset0회):1번 성공2.48cm,2/3번 timeout5.10/9.96cm. [배치·좌표·영상·한계](../02_implementation/logs/2026-12-07_grid_requested_diagram.md).
+
+2026-12-07 **격자를 v5 학습 workspace에 맞춤**: 기본2행×5열,X ±12cm/Y ±35cm, 이동7–9cm로 변경했다. 실제 cooked 형상/yaw와 edge2cm+학습 inset2cm를 반영해 격자 전체 및 단계 목표를 검사한다. 원통0.9 허용 root X ±12.4cm/Y ±42.4cm. CPU16검사와 GPU3단계 완료: 앞2개 성공(최종0.70/1.62cm),3번은8.35cm 남아10초 timeout. 기존 손 시작은 유지했다. [변경·검증·영상](../02_implementation/logs/2026-12-07_grid_training_workspace.md).
+
+2026-12-07 **격자 시연 정지 전환 거리 제한**: 정지 전환은 목표 거리 **5cm 미만 AND 선/각속도 제한을 연속3초** 유지할 때만 허용한다. 거리/속도 이탈 시 타이머를 초기화한다. 목표3cm 진입+1초와10초 timeout은 유지한다. 기본 JSON에 `stationary_radius_m: 0.05` 추가, CPU14검사 통과. [수정·재녹화 결과](../02_implementation/logs/2026-12-07_grid_sequence_near_rest.md).
+
+2026-12-07 **?? ?? ????? ???**: `scripts/play_grid_sequence.py`? JSON??1?17??/??5??, ????XY???+??, ?? ?? ?????? ??? ????. native GoalSpawn-v5 ????? model10100 ??. ??13?????5??50step/4?? reset0? ??. ?? ?? ??? ?2?? ?? ?3? ?? ???? ?? ????? ?? ??. [???/??/???](../02_implementation/logs/2026-12-07_grid_sequence_player.md).
+
 2026-12-06 **GoalSpawn-v5/wo reset 속도 개선**: 공식 `train.py` 2,048환경 베이스 평균33.21→7.70초/iter, 최종12회 모두10초 미만(최대8.31초). woFT/woTactile/woFT-Tactile도 각각3회 평균7.58/7.61/7.23초, 전부10초 미만. 손 IK/자가충돌 후보 탐색 병목을 로봇 자세 공유 은행·현재 장면별 재검사·S/G 재추첨으로 줄였다. CPU76검사와 GPU128장면·실패40회 주입 통과. Linux/장기 수렴은 미검증. [개발 로그](../02_implementation/logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--v5-초기화-병목-및-학습-반복-시간-개선).
 
 2026-12-06 **GoalSpawn-v5/wo 배치 예외 최종 감사**: 목표점 경계 float32 오차에 따른 추가 RuntimeError를 재현하고 실패 행 재추첨으로 수정했다. CPU74검사·실제4,608reset·목표/핸드/장애물/가림40회 및 IK16회 실패 주입·520step/512episode 자동 reset 통과. 과거 유한 예산 예외는 v5에서 호출되지 않음을 trap으로 확인. [범위·검증·최신 누적5파일 ZIP](../02_implementation/logs/2026-12-06_prof_final_goal_spawn_v5.md#후속--배치-실패-예외-경로-최종-감사).
