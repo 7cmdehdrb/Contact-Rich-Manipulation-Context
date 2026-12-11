@@ -1,0 +1,110 @@
+# Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7)
+
+[활성 환경](../08_ACTIVE_ENVIRONMENTS.md) · [개발·검증 기록](../logs/2026-12-11_goal_spawn_v7_implementation.md) · [기준 V6 계약](PROF_FINAL_GOAL_SPAWN_V6_ENVIRONMENT.md)
+
+사용자가 지정한 [4방향 초기 배치 HTML](../../../../outputs/visualizations/goal-spawn-v6-scene-init-standalone.html),12개 패드 방향 보상,장애물 비용3배(직전 V7의2배) 및 V6-test-v2의 LeakyReLU 인코더를 조합한 환경이다. V7의 공개 ID를 After-Final-v0로 변경했으며 V6와 이전 환경은 유지한다.
+
+## 등록과 독립 구성
+
+| 역할 | 등록·클래스 |
+| --- | --- |
+| Gym ID | `Inspire-Sweep-After-Final-v0` |
+| Experiment name | `inspire_sweep_after_final_v0` |
+| EnvCfg | `envs/prof_final_goal_spawn_envs.py::ProfFinalGoalSpawnV7EnvCfg` |
+| 직접 CFG 부모 | Isaac Lab `ManagerBasedRLEnvCfg`; 기존 프로젝트 EnvCfg 상속 없음 |
+| Events | `mdp/events/prof_final_goal_spawn.py::ProfFinalGoalSpawnV7EventsCfg`; 직접 선언 |
+| Rewards | `mdp/rewards/prof_final_goal_spawn.py::ProfFinalGoalSpawnV7RewardsCfg`; 직접 선언 |
+| PPO | `agent/prof_final_ppo_cfg.py::ProfFinalGoalSpawnV7PPORunnerCfg`; 직접 `RslRlOnPolicyRunnerCfg` 상속 |
+| Runtime | 기존 `runtime/prof_final.py::ProfFinalGoalSpawnV6Env` 재사용 |
+
+CFG 상속과 실행 함수 재사용을 구분한다. Scene·Action·Command·Observation·Termination 구성요소와 runtime·native reset·IK/FK·observer·보상 함수는 재사용한다. 기존 EnvCfg의 post-init을 호출하여 설정을 복사하지 않는다. resolved V6-test-v2와 전체 설정을 대조하며 최종 차이는 배치 geometry 함수·4방향 시작 옵션·formation mode·세 reward weight·슬롯 관측 callable·변조 확률2개·부피 우선 observer의10개 경로다. Gym ID/experiment name을 After-Final-v0로 변경했으며 기존 파일·내부 V7 클래스명은 유지한다. PPO 차이는 experiment name뿐이다.
+
+## 배치
+
+선반 local X±20cm,Y±50cm를 유지하며 +X가 베이스 쪽이다. 시작 S는 타겟 cooked XY OBB 외접원 반지름 R에 대해 X 절댓값+R≤20cm,Y 중심 절댓값≤35cm다. 목표 G는 X 절댓값+R≤20cm,Y 절댓값+R≤50cm와 S–G 거리5–15cm만 적용하며,목표 외접원 경계에 별도 여유를 더하지 않는다.
+
+`atan2(G_y-S_y,G_x-S_x)`의4방향에 따른 손 시작 조건은 다음과 같다.
+
+| 방향 | 각도 구간 | 시작 조건 |
+| --- | --- | --- |
+| +X | −15°≤θ≤15° | 기존 ΔY 부호 반대쪽 전체 손 Y 간격≥3mm; ΔY=0이면 +Y쪽 |
+| −X | θ≥165° 또는 θ≤−165° | EEF의 Hₓ<Sₓ; Y 부호 제한 없음; 내부 후보만 사용 |
+| +Y | 15°<θ<165° | 전체 손이 타겟 −Y쪽,간격≥3mm |
+| −Y | −165°<θ<−15° | 전체 손이 타겟 +Y쪽,간격≥3mm |
+
+HTML의 방향별 예시16개를25%씩 샘플링하는 분포로 해석하지 않는다. 목표는 기존 V6의 전방위 feasible angle/ray 샘플러를 유지한다. −X에서 EEF X 조건을 손 전체 X 간격 조건으로 강화하지 않는다. 다른 물리 안전 조건은 유지한다.
+
+손 내부 후보 EEF X는 약−19.9~19.9cm,Y±44.9cm다. −X에서는 X 상한을 S 중심보다 작게 제한하고 전체 Y 범위를 사용한다. 기타 방향의 외부 후보는 기존 X28.1~29.9cm,타겟 root 기준 반대쪽 Y offset10–18cm를 유지한다. fresh 후보의4방향 판정은 실제 rotated target center를 사용하고,공유 자세에도 동일한 Hₓ/Sₓ 및 전체 손 Y 간격을 재검사한다. 로봇 자세·손 굽힘·기울기·IK condition·손 자체 간섭·타겟/선반/팔 충돌·이동 통로 검사는 생략하지 않는다.
+
+장애물 요청 수는0–6 균등이며17개 물리 pool 중 타겟1개와 최대 장애물6개를 활성화한다. 원래와 같은4096개 랜덤 후보에서 전체 장애물 원이 선반 안에 들어가고,반지름0.5r 원이 S/G/H 보호영역 밖에 있도록 배치한다. 물체 간 분리와 정면 부분 가시성도 유지한다. 성공한 행의 물체 수를 줄여 실패를 감추지 않는다.
+
+V7은 `mdp/common/prof_final_goal_spawn_layout.py`의 Warp fused circle pack을 사용한다. N×4096의 보호영역 거리 행렬들을 반복 할당하는 대신,행별 단일 GPU kernel에서 target capsule·손 외피3개 triangle sweep·팔 상자·이전 물체·선반 경계를 검사한다. Torch 기준과 CPU/CUDA 수락 결과를 대조한다. 장애물 최종 yaw·root offset·실제 observer는 기존 함수를 사용한다.
+
+## 손가락 방향 보상
+
+손끝5개를 제외한 tactile pad12개(손바닥1+엄지3+나머지 손가락 각2)의 표면 중심과 각 pad의 local +Z를 사용한다. 기준점은 `_obb_target_pos_w`,즉 **초기 보이는 부분 OBB의 노이즈 없는 GT world 중심**이다. 2026-12-11 후속 점검에서 기존 noisy 중심 참조를 수정했다. `_snapshot`의 frontal observer가 계산한 visible fragment를 사용하며,전체 물체 root 중심으로 대체하지 않는다. Actor는 기존 `_perceived_target_pos_w`의 noisy snapshot을 계속 입력받는다. 보상 기준은 reset 때 갱신하고 episode 중에는 고정하며,정책 입력을 추가하지 않는다.
+
+```math
+R_{\mathrm{finger}}=w_f\frac{1}{12}\sum_{i=1}^{12}
+\left(\frac{\mathbf{n}_i\cdot(\mathbf{c}_{\mathrm{vis,GT}}-\mathbf{p}_i)}
+{\|\mathbf{n}_i\|\,\|\mathbf{c}_{\mathrm{vis,GT}}-\mathbf{p}_i\|}\right)^2,
+\qquad w_f=0.85.
+```
+
+0°/180°를 모두1,90°를0으로 취급한다. 퇴화한 방향은0으로 처리한다. θ² 지수식이 아니며 이번 요청대로 cos²를 사용한다. 거리나 실제 접촉 게이트를 이 항에 곱하지 않는다. 접촉·힘 방향으로 제한하는 주 진행 보상은 V6 그대로다.
+
+이전 보상은 손끝5개의 proximity×cos² **합**에 weight0.1715였다. 이론적 rate 상한은0.8575/s다. 이번에는12개 **평균**에0.85를 곱하여 패드 수에 따른12배 증가를 차단하고,rate 상한을0.85/s로 유지한다. 정책 dt0.02초에서 최대0.017/step이다.
+
+`logs/TEMP`의 실제 마지막1000iteration 평균 formation episode rate는 V5 0.305308,V6 0.326784,V6-test-v2 0.337547/s다. 저장된 V6-test-v2 model7500으로 새 배치를520step 실행한 mean cos²는0.367003이므로0.85 적용 예상 rate는0.311952/s다. weight 선택용 단기 보정이며 V7 학습 수렴·성능의 증거로 사용하지 않는다.
+
+## 나머지 보상·관측·학습
+
+| 보상 term | V6 weight | After-Final-v0 weight |
+| --- | ---: | ---: |
+| sweep_progress | 100 | 100 |
+| sweep_retreat | −100 | −100 |
+| reaching | 9.8 | 9.8 |
+| contact_formation | 0.1715(5개 합) | 0.85(12개 평균) |
+| obstacle_contact | −0.04 | −0.12 |
+| obstacle_displacement | −0.5 | −1.5 |
+| shelf_collision | −0.5 | −0.5 |
+| shelf_failure | −3 | −3 |
+| wrench_change | −0.1 | −0.1 |
+| object_tilt | −30 | −30 |
+| arm_action_limit / hand_action_limit | 각−3 | 각−3 |
+| action_rate / joint_velocity | 각−0.03 | 각−0.03 |
+
+장애물 force free5N,변위 free0·scale1cm·raw cap100 및 함수·dt 적용 방식은 유지하고 두 weight를 직전 V7에서 추가2배로 강화하여 V6 대비3배로 설정한다. 기존 TEMP 궤적을 유지한다고 가정하면 전체 페널티 중 약8.4–12.6%로 추정하며,수렴 후 실측 비중을 보장하는 값은 아니다. 목표 거리·힘 방향8제곱 및3→1cm 완화·성공 $d\le0.03$m·episode10초·기존 실패 종료를 유지한다. 활성 curriculum은0개다.
+
+Actor/Critic 관측 그룹은 `policy`108D+`obstacles`176D다. 각자의 장애물 encoder는 valid 마스킹 후176→128→64→32→16,세 hidden **LeakyReLU(negative_slope=.01)**를 사용한다.16D embedding과 직접108D를 합한124D head는256→128→64,ELU다. flatten encoder가 아니다. 행동은 팔6+손6의12D,OSC·손 mimic·관절 한계·센서·물성·타겟8종·생성 시0.9–1.5배는 V6와 같다.
+
+관측 가능한 장애물 조각이16개를 넘으면 **clean visible-fragment OBB의 부피(sizeX×sizeY×sizeZ)가 작은 것부터 제외**하고 큰16개를 남긴다. 투영 폭·물리 객체 전체 부피·노이즈가 섞인 size를 사용하지 않는다. 목표 OBB 선택은 기존대로 유지한다. overflow status2는 truncation 통계로 기록하고 reset을 계속하며,실제 물체를 제거하거나 재배치하지 않는다. sampler와 최종 snapshot 모두 `observe_goal_spawn_volume_batch`를 사용한다. 이 선별 후 기존 perception noise·BASE Y 정렬·1% 누락/교환을 적용한다.
+
+장애물 슬롯은 reset 시 **noisy visible-part OBB 중심의 robot base Y 오름차순**(작은 Y부터,사용자 지정 왼쪽 우선)으로 정렬한다. 각 감지 슬롯을 독립적으로1% 확률로 누락하고 뒤쪽 항목을 당긴다. 이후 유효한 인접 슬롯 쌍마다1% 확률로 두 OBB 전체의 순서를 교환한다. 과거 Revision의 인접 교환 방식과 동일하게 뒤쪽 pair는 앞쪽 교환 결과를 본다. 따라서 교환이 발생한 pair는 Y 정렬의 의도된 예외다. MASK는 항상 유효 prefix+0 suffix이며 빈 슬롯11값 전체가0이다. OBB 중심·size·quaternion의 기존 연속 noise는 유지한다.
+
+정렬·누락·교환은 초기 관측 생성 때 한 번만 수행하고 episode 중에는 고정한다. 1개 물리 객체가 여러 visible fragment로 나뉘면 각 fragment 슬롯을 독립 처리한다. BASE는 정렬 기준이며 encoder로 들어가는 BBOX 좌표는 기존 EEF 기준을 유지한다. Actor/Critic이 같은 변조 관측을 받는다. 별도 slot index/mask로 처리하므로 clean OBB·source 연결·물리 객체·장애물 비용과 손가락 GT 보상 기준은 보존한다. 기존 `observation_swap_probability=.1`은 OBB 경로에서 사용되지 않던 legacy 인자다. V7의 실제 활성 확률은 `obstacle_slot_swap_probability=.01`, `obstacle_slot_dropout_probability=.01`이며 다른 환경에는 새 경로가 활성화되지 않는다.
+
+기본2048환경,물리dt.01초·decimation2·정책dt.02초,PPO36step·8epoch·4minibatch,gamma.98·lambda.95 등 V6-test-v2의 학습량을 유지한다. 속도 목표를 맞추려고 환경 수나 PPO 갱신 횟수를 줄이지 않는다.
+
+## 배치 실패 처리와 실행
+
+목표 ray의 수치 실패는 valid mask로 해당 행만 재추첨한다. 손 IK/FK 후보 부족은 incomplete로 반환하고,packing 부족은 complete=false로 처리하여 남은 행의 손/명령을 다시 찾는다. 최종 관측의 `TargetOccludedError`는 `retry_occluded_target=True`로 해당 행만 다시 배치한다. 기존 finite budget의 `RuntimeError` sampler는 호출하지 않는다. 잘못된 설정·shape·자산·실제 GPU 오류까지 숨기는 포괄적 예외 처리는 없다. 모든 난수/형상 조합의 유한시간 완료나 장기 무중단을 증명한 것은 아니다.
+
+workspace root에서 실행한다.
+
+```bash
+/home/min/miniconda3/envs/env_isaaclab/bin/python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-v0 --num_envs 2048 --headless
+/home/min/miniconda3/envs/env_isaaclab/bin/python src/inspire_sweep_baseline/scripts/check_prof_final_goal_spawn_v7.py --headless --num_envs 64 --steps 520 --stress-reset
+```
+
+실제 CPU/GPU 검사·공식 학습 iteration 시간·checkpoint 및 장기 미검증 범위는 [개발·검증 기록](../logs/2026-12-11_goal_spawn_v7_implementation.md)을 따른다. benchmark 산출물은 [검증 폴더](../../../../outputs/prof_final_goal_spawn_v7_validation/)에 저장한다. workspace의 기존 `logs/TEMP`와 `logs/rsl_rl`은 수정하지 않는다.
+
+초기 구현 단계의109개 CPU/CUDA 회귀와 native64의 실제 IK/packing/가림 실패 주입 복구,동일 seed/부분reset 보존을 통과했다. 공식2048환경·16iteration의 평균7.345초/최대7.87초로16회 모두10초 미만이다. **권장 평균7초 미만에는 미달**했다. 실제 마지막 formation episode rate는0.310325/s였다. checkpoint의 actor/critic 및 양쪽 encoder 갱신·유한 loss를 확인했다. 장기 학습 성능은 미검증이다.
+
+2026-12-11 첫 후속 코드 감사 당시에는 슬롯이 source/fragment 출력 순서였고 BASE 좌우 정렬이 없었다. 이후 사용자 요청으로 위의 BASE Y 오름차순·누락/인접 교환 각1%·빈 슬롯 압축을 V7에 직접 적용했다. 손가락 보상은 앞선 감사에서 수정한 clean visible-part GT 기준을 유지한다. CPU/CUDA41개와 실제64환경32step에서 보상 노이즈 독립성을 확인했다. 앞선16iteration 속도·지급량은 이 GT 수정 전 noisy 중심 버전의 결과이며 수정 후 공식 학습을 다시 실행한 수치는 아니다. [후속 감사·페널티 비중](../logs/2026-12-11_goal_spawn_v7_implementation.md#후속--제어관측gt-보상-감사와-장애물-비용-비중).
+
+
+앞선 슬롯 변경 직후,이번 부피/weight/ID 변경 전 공식2048환경4iteration도 exit0으로 완료했다. **평균7.54초·최대8.10초**,4회 모두10초 미만이며 권장 평균7초 미만에는 미달했다. 회귀163개·native64환경520step/자동64episode reset·slot prefix/빈 행0·seed/부분reset·실패 주입 복구를 확인했다. [슬롯 변경·검증·학습 시간](../logs/2026-12-11_goal_spawn_v7_implementation.md#후속--장애물-슬롯-base-y-정렬과1-변조).
+
+
+최종 After-Final-v0 변경 후 RTX3090·2048환경8iteration은 **평균7.52125초·최대8.50초**,모두10초 미만이며 권장 평균7초 미만에는 미달했다. 회귀167개(CPU/CUDA 실제 조각 초과 포함),native64/64step·overflow status2 reset 지속·기존 실패 주입 복구 및 최종 checkpoint의 양쪽 encoder 갱신/전체 finite를 확인했다. 기존 장기 로그 환산 장애물 비중8.35–12.59%와 달리 이번 초기8회 실측은1.41171%다. 초기 hand_action_limit 비용이 커서 수렴 후 비중을 이 수치로 예측하지 않는다. [최종 ID·부피·weight·학습 검증](../logs/2026-12-11_goal_spawn_v7_implementation.md#후속--after-final-v0-id와-부피-우선-슬롯-및-비용-추가2배).

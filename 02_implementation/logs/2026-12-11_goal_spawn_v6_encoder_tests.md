@@ -137,3 +137,56 @@ PYTHONUNBUFFERED=1 /home/min/miniconda3/envs/env_isaaclab/bin/python src/inspire
 2,048환경 확장·장기 학습·학습 후 native 회피 성능 평가는 수행하지 않았다. `logs/rsl_rl`과 `logs/TEMP`는 수정·정리하지 않았다.
 
 실측 iteration 시간은 test-v1 [5.4, 4.11, 3.48]초, test-v2 [5.72, 4.04, 3.92]초다. 소규모3회 smoke이므로2,048환경 처리량이나 안정적 속도 차이로 해석하지 않는다.
+
+## 후속 — TEMP test-v2 실제 학습 run의 장애물 배치 민감도
+
+2026-12-11 사용자 요청은 `logs/TEMP/2026-12-11/inspire_sweep_prof_final_goal_spawn_v6-test-v2`의 학습 모델에서 장애물 배치가 달라질 때 인코더 출력도 달라지는지 확인하는 것이다. 위의 3iteration smoke와 구분해, 지정 run `2026-12-11_11-45-41`의 실제 저장 체크포인트를 검사했다. 작업 기준 workspace HEAD는 `468e239802d1087facf3be9430dc2b07f3eb2a0c`, 문서 HEAD는 `8d7dcbab6d5ea83f01ec4d92e932511ffa4de8af`다. 시작 시 루트 `docs/SSH.md`, 미추적 `scripts/optimize_pad_alignment_cma.py`와 문서 저장소의 다른 미추적 로그 4개가 있었으며 보존했다.
+
+### 대상과 통제
+
+- task는 `inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v6-test-v2`다. 저장된 `params/agent.yaml`과 실제 `ProfFinalModel`을 사용해 Actor/Critic 전체 state_dict를 strict load했다. 양쪽 모두 장애물 인코더의 hidden 활성화 3개가 `LeakyReLU(negative_slope=0.01)`인지 확인했다. 정책 head는 기존 ELU다.
+- 새 simulator 실행 없이 앞 절에서 실제 test-v2 reset으로 저장한 `native_observations_v2.pt` 64장면을 재생했다. 장애물 0–6개 장면 수는 각각 12/10/8/5/9/11/9다. 비어 있지 않은 장면은 52개, 유효 슬롯은 186개다. 이번 학습 run에서 새로 수집한 관측이라고 해석하지 않는다.
+- 위치 변경은 유효 슬롯 각각의 OBB 중심만 해당 OBB의 local X/Y축으로 ±10mm씩 옮긴 744개 쌍이다. 쿼터니언으로 변환해 현재 EEF 좌표의 중심에 적용했다. 각 축은 perceived OBB의 수평면 방향이다. 직접 입력 policy108, valid, 크기, 방향, 다른 슬롯과 행 순서를 고정했고, 단 하나의 중심만 이동거리 10mm로 바뀌는지 검사했다.
+- 추가로 유효 슬롯 하나씩 관측에서 제외한 186쌍, 다른 native 장면의 장애물 전체 입력으로 교체한 52쌍을 비교했다. 전체 교체는 종류·크기·개수도 달라질 수 있으므로 순수 위치 변경 근거는 744쌍으로 한정한다. 슬롯 제외 역시 실물 삭제 실험이 아니다.
+- 같은 입력 반복과 invalid 슬롯의 좌표·크기·방향만 123으로 바꾼 음성 통제에서 embedding은 exact 동일했다. 비교 양쪽의 batch 크기를 맞춰 GEMM의 batch 크기 차이가 반응으로 집계되지 않게 했다.
+
+### 최신 model7650 결과
+
+검사 시점 최신 파일은 `model_7650.pt`다. 수치는 CPU float32이며, Δ는 각 비교 쌍의 출력 성분별 절댓값 차이 중 최댓값이다. 아래 중앙값은 PyTorch `median`의 하위 중앙값이다.
+
+| 검사 | Actor | Critic |
+| --- | ---: | ---: |
+| 위치 변경 embedding 반응 | **744/744** | **744/744** |
+| 위치 변경 embedding Δ 최솟값 | 0.00010709 | 0.00018083 |
+| 위치 변경 embedding Δ 중앙값 | 0.00099121 | 0.00104713 |
+| 위치 변경 embedding Δ 최댓값 | 0.08640265 | 0.00388157 |
+| 슬롯 하나 제외 embedding 반응 | 186/186 | 186/186 |
+| 슬롯 하나 제외 embedding Δ 최댓값 | 2.24347234 | 0.58694905 |
+| native 장애물 입력 교체 embedding 반응 | 52/52 | 52/52 |
+| 위치 변경 후 최종 head 반응, float32 | 744/744 | 743/744 |
+| 위치 변경 후 최종 head Δ 최댓값 | 0.25456953 | 0.00319862 |
+| 위치에 대한 embedding Jacobian 비영 슬롯 | 186/186 | 186/186 |
+
+744개 위치 변경 모두 양쪽 embedding Δ가 1e-6보다 컸으며, 각 쌍에서 16개 embedding 성분 모두 바뀌었다. Jacobian은 각 embedding 출력 성분을 실제 입력으로 미분한 16×3 행렬의 norm으로 검사했다. Actor 최소 norm 0.06140767, Critic 0.08825322다. 실제 모듈 출력은 masking·Linear·LeakyReLU를 독립 functional 계산한 값과 허용오차 내에서 일치했다.
+
+RTX3090 CUDA float32에서도 양쪽 embedding과 Actor head가 744/744 반응했다. Critic 최종 head는 CUDA float32에서 742/744, CPU float64에서 744/744 반응했고, float64 최소 Δ는 1.7255e-7이었다. 따라서 일부 작은 가치 변화가 float32에서 동일 값으로 반올림되는 현상과 인코더 상수 출력을 구분한다. Critic embedding은 CPU/CUDA/float64 모두 744/744 반응했다. Actor head 값은 결정적 12D 정책 출력으로, 물리 단위 이동량이나 충돌회피 성능 지표가 아니다.
+
+### 학습 중 저장 시점과 보존
+
+`model_0`, `1000`, `2000`, `3000`, `4000`, `5000`, `6000`, `7000`, `7450`, `7500`, `7550`, `7600`, `7650`의 13개 체크포인트를 모두 검사했다. **모든 저장 시점에서 Actor/Critic 양쪽 모두 위치 변경 744/744, 슬롯 제외 186/186, native 입력 교체 52/52의 embedding 반응이 있었다.** 총 25,532개 encoder 비교다. 검사 표본에서는 기존 ReLU model37100과 같은 상수 embedding 소실을 발견하지 못했다.
+
+학습 가중치·환경·PPO·등록·runtime은 수정하지 않았다. 변경 전후는 진단 산출물 추가와 본 로그 후속 기록뿐이다. 각 체크포인트 전후 SHA256, 모델 소스·저장 agent YAML·fixture SHA256과 원본 관측 tensor 보존 검사를 통과했다. `logs/TEMP`와 `logs/rsl_rl`에는 쓰기나 정리를 하지 않았다. 원래 사용자 작업과 문서 submodule HEAD도 보존했다.
+
+### 재현·산출물·한계
+
+```bash
+/home/min/miniconda3/envs/env_isaaclab/bin/python outputs/goal_spawn_v6_test_v2_encoder_audit_20261211/audit.py
+```
+
+[재현 코드](../../../../outputs/goal_spawn_v6_test_v2_encoder_audit_20261211/audit.py) · [전체 수치·설정·SHA256](../../../../outputs/goal_spawn_v6_test_v2_encoder_audit_20261211/report.json) · [25,532개 비교 CSV](../../../../outputs/goal_spawn_v6_test_v2_encoder_audit_20261211/pairs.csv) · [최신 입력·출력·Jacobian tensor](../../../../outputs/goal_spawn_v6_test_v2_encoder_audit_20261211/latest_counterfactuals.pt) · [실행 로그](../../../../outputs/goal_spawn_v6_test_v2_encoder_audit_20261211/run.log).
+
+진단 실행기의 첫 시도에서 저장 TensorDict의 CUDA device metadata가 `map_location='cpu'` 뒤에도 남아 tensor 대입 시 device 충돌이 발생했다. 명시적 `.cpu()`로 컨테이너까지 맞췄다. 다음 시도의 보존 검사에서는 TensorDict 순회가 key가 아닌 행을 반환해 `.keys()`로 수정했다. 최종 실행은 exit0·report `status=completed`이며 모든 보존/독립계산 검사를 통과했다. 학습 소스의 오류나 수정이 아니다.
+
+CSV를 독립적으로 다시 읽어 25,532행과 모든 checkpoint/side/case의 표본·반응 수를 JSON과 대조했다. Markdown 수식, 본 문서 링크 검사(외부 workspace 링크 포함, 오류 0개), 루트와 문서 저장소 `git diff --check`가 통과했다. Markdown 실제 렌더링은 확인하지 않았다.
+
+이번 결과는 관측된 초기 배치의 위치 변화가 학습된 인코더와 Actor 출력에 전달됨을 보인다. 1cm 이동 후 실물 충돌·경계·가시성을 다시 검사하거나 native 배치기로 재생성하지 않았으므로 물리적으로 유효한 새 장면 평가라고 해석하지 않는다. 새 simulator rollout, 충돌회피·성공률, 모든 배치·학습 후반의 민감도는 검증하지 않았다. 장애물 snapshot은 reset에서 저장되고 현재 EEF frame으로 표현되므로, **조작 중 실물 장애물 이동을 실시간 시각으로 갱신하는 구조는 아니다.** EEF 자세 변화에 따른 좌표 변화와 실물 장애물 위치 갱신을 구분한다.
