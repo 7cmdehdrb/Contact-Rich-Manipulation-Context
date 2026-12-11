@@ -49,3 +49,20 @@ python src/inspire_sweep_baseline/scripts/check_prof_final_goal_spawn_v6.py --nu
 검증은 Windows11/RTX4070/Isaac Sim5.1에서 수행한다. 원래 원격 바닥·선반 자산 접근이 필요하다. 기하 계획 HTML과 실제 GPU reset/rollout은 다른 근거다. 실제 native128환경의8종·3seed 경계, 동일 seed 정확성, 부분reset 보존,520step/128episode 자동reset 및 유한 관측·보상은 통과했다. 학습 iteration 시간과 PPO 가중치 검증의 최종 결과는 [구현 기록](../logs/2026-12-07_goal_spawn_v6_implementation.md)을 따른다. 장기 성공률 개선을 이 짧은 검증으로 주장하지 않는다.
 
 목표 경계 완화 후 같은2,048환경/36step/8epoch/4minibatch 공식 학습12회는 **평균7.7125초/최대8.32초**로 모두10초 미만이었다. 직전 평균7.7417초보다0.38% 짧아 큰 차이는 관측되지 않았다. Actor/Critic·양쪽 encoder 가중치가 실제 갱신됐고 loss는 유한했다. 단기 반복 시간 검증이며 장기 성공률 비교는 아니다.
+
+
+## 장애물 인코더 실험: test-v1 / test-v2
+
+2026-12-11 추가. 전체 ID는 기존 `inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v6` 뒤에 `-test-v1` 또는 `-test-v2`를 붙인다. 각 EnvCfg/PPO는 v6를 직접 상속하며 runtime·모든 Manager·스폰·물성·보상·제어는 그대로다.
+
+| 자식 | Actor/Critic 장애물 경로 | head 입력 |
+| --- | --- | ---: |
+| `-test-v1` | valid 마스킹 후 Flatten176, 압축 MLP 없음 | 108+176=284D |
+| `-test-v2` | 부모와 같은176→128→64→32→16, 세 hidden ReLU를 LeakyReLU(.01)로 교체 | 108+16=124D |
+
+원래 model37100의 마지막 hidden ReLU가 전부0이 되어 출력이 bias 상수로 남는 현상을 실제 native 관측에서 재현했다. 동일 가중치의 활성화 개입으로 입력 차이와 gradient가 복원됐고, 죽은 ReLU 뒤 readout 폭만 늘리는 개입은 복원하지 못했다. [원인·전체 계약 대조·GPU/PPO 검증·미검증 범위](../logs/2026-12-11_goal_spawn_v6_encoder_tests.md)를 따른다. 두 실험은 새 학습용이며 기존 checkpoint의 회피 성능 개선이나 장기 피처 보존을 검증한 것은 아니다.
+
+```bash
+/home/min/miniconda3/envs/env_isaaclab/bin/python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v6-test-v1 --num_envs 2048 --headless
+/home/min/miniconda3/envs/env_isaaclab/bin/python src/inspire_sweep_baseline/scripts/train.py --task inspire_sweep_baseline/Inspire-Sweep-Prof-Final-GoalSpawn-v6-test-v2 --num_envs 2048 --headless
+```

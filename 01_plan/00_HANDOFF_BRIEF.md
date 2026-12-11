@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-12-11 **GoalSpawn-v6 인코더 실험 환경 추가**: v6 직접 자식 `-test-v1`은 장애물 MLP 없이 Flatten176+직접108=284D, `-test-v2`는 차원 유지·세 hidden ReLU→LeakyReLU(.01)다. 부모 설정·runtime·물리/보상 보존. model37100의 실제 native52장면에서 양쪽 encoder 소실을 재현하고 동일 가중치 활성화 개입으로52/52반응·gradient를 복원했다. CPU/CUDA80검사·native64환경·v2자동64episode reset·두 환경공식train.py각3iteration·학습후52/52피처/head반응·가중치/JIT검증통과. [계약·원인·최종 검증·한계](../02_implementation/logs/2026-12-11_goal_spawn_v6_encoder_tests.md).
+
 2026-12-10 **Position 정책 밀기 중 간섭 다른 사례 녹화**: 기존 batch4/env25·slot13의 저장 Full/Position행0 제외 쌍을 추가 탐색 없이 선택. 중심150.808mm·보수적 형상 간격34.819mm, 대상65.315mm 이동 뒤0.50s 캔–손1.119N 접촉. 1s 캔 이동 Full0.0133/제외90.104mm. native실패2.24s 전1.98s까지 초점 비교·0.5배속과 TopDown/HighAngle 원본,9영상925frame/CSV/ZIP 검증. **이전 추가 Full replay에서 충돌→반복 대비 미확보인 단일 선별 사례**이며 인과/안정 회피 성능 근거 아님. 소스591·모델 보존. [배치·영상·구간·한계](../02_implementation/logs/2026-12-10_position_push_interference_recording.md).
 
 2026-12-10 **Position 정책 Full/옆 물체 제외 단일 비교 녹화**: Relative-v3 model8700,선별batch4/env47·slot4의Position행0만0(유효2→1),실물유지. 기록Full 옆물체0.00143mm/0N 대 제외68.77593mm/2.87556N·1.54s 접촉,3초창·native물리실패없음. 목표도달성공자료아님. **추가쌍재실행에서대비일관재현안됨→안정적회피/관측제외인과효과증거로사용금지.** 저장pose TopDown/HighAngle원본4+합본2+비교/0.5배속,8영상900frame·CSV/ZIP·geometry동일·소스591/모델SHA보존검증. [영상·결과·재현한계](../02_implementation/logs/2026-12-10_position_policy_observation_avoidance_recording.md).

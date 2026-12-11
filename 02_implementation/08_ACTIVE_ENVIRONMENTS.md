@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-11 **GoalSpawn-v6 인코더 실험 환경 추가**: v6 직접 자식 `-test-v1`은 장애물 MLP 없이 Flatten176+직접108=284D, `-test-v2`는 차원 유지·세 hidden ReLU→LeakyReLU(.01)다. 부모 설정·runtime·물리/보상 보존. model37100의 실제 native52장면에서 양쪽 encoder 소실을 재현하고 동일 가중치 활성화 개입으로52/52반응·gradient를 복원했다. CPU/CUDA80검사·native64환경·v2자동64episode reset·두 환경공식train.py각3iteration·학습후52/52피처/head반응·가중치/JIT검증통과. [계약·원인·최종 검증·한계](logs/2026-12-11_goal_spawn_v6_encoder_tests.md).
+
 2026-12-07 후속: **GoalSpawn-v6 G 경계 완화 적용**. G의 기존 Y 여유4cm를 제거하고 목표 외접원 전체가 선반 안에 들어가는 조건만 적용했다. S Y ±35cm·목표5–15cm·기타 계약 유지. 같은2,048환경 공식 학습12회 평균7.7125초/최대8.32초로 모두10초 미만(직전 평균7.7417초). [변경·검증](logs/2026-12-07_goal_spawn_v6_goal_boundary.md) · [실제 초기 사진+오버레이30장](../../../outputs/prof_final_goal_spawn_v6_goal_boundary/gallery/index.html).
 
 2026-12-07: **GoalSpawn-v6 구현·학습 검증**. v5 직접 상속, X 외접원만 경계 유지·S 중심 Y±35cm 고정/G 기존 범위·방향 완화3→1cm·cosine8제곱. v6만 GPU aggregate pair 버퍼4M으로 조정했고 동일seed12회 최종 모델은 원래 버퍼와 exact 동일했다. 공식 학습2,048환경12회 평균7.742초/최대8.19초, 매 반복10초 미만. 권장7초 미만은 미달. [실제 환경 계약](environments/PROF_FINAL_GOAL_SPAWN_V6_ENVIRONMENT.md) · [구현·검증](logs/2026-12-07_goal_spawn_v6_implementation.md).
