@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-12 **Inspire-Sweep-After-Final-v1-Test-v1**은 v1의 장애물 접촉과 변위 페널티 가중치를 각각 2배로 높였다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-12_after_final_v1_test_v1.md)
+
 2026-12-12 **Inspire-Sweep-After-Final-v1-Test-v0**은 v1의 Goal과 초기 Target·Obstacles OBB를 로봇 BASE로 표현한다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-12_after_final_v1_test_v0.md)
 
 2026-12-12 **Inspire-Sweep-After-Final-v1**은 After-Final-v0에서 파생했다. 실험명은 `inspire_sweep_after_final_v1`이다. 장애물 최대 10개, 부분 배치 허용, 전진 보상에 지문 법선 Formation 반영, 후퇴 가중치 −200을 적용한다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-12_after_final_v1.md)

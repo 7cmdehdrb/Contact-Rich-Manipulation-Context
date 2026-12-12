@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-12-12 **After-Final-v1-Test-v1**은 v1을 직접 상속한다. 장애물 접촉 −0.24, 변위 −3.0으로 두 가중치를 2배로 높이고 EEF 관측을 유지했다. [검증 기록](../02_implementation/logs/2026-12-12_after_final_v1_test_v1.md)
+
 2026-12-12 **After-Final-v1-Test-v0**에서 Goal, Target, Obstacles만 로봇 BASE 기준으로 변경했다. Finger Poses, 손목 F/T와 이전 팔 상대 명령은 EEF 기준을 유지한다. [구현 및 검증](../02_implementation/logs/2026-12-12_after_final_v1_test_v0.md)
 
 2026-12-12 **After-Final-v1**을 v0 자식으로 등록했다. 장애물은 0~10개를 요청하며 배치에 성공한 수만 사용한다. 지문 법선 Formation은 전진할 때만 최대 2배로 작용한다. 후퇴 가중치는 −200이다. [변경 및 검증](../02_implementation/logs/2026-12-12_after_final_v1.md)

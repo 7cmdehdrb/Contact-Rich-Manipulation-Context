@@ -1,5 +1,9 @@
 # Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7) 및 v1
 
+## v1-Test-v1 장애물 페널티 실험
+
+`Inspire-Sweep-After-Final-v1-Test-v1`은 v1의 직접 자식이다. 실험명은 `inspire_sweep_after_final_v1-test-v1`이다. 장애물 접촉 가중치를 −0.12에서 −0.24로, 변위 가중치를 −1.5에서 −3.0으로 변경했다. Goal, Target, Obstacles는 부모의 EEF 기준을 유지한다. [검증 기록](../logs/2026-12-12_after_final_v1_test_v1.md)
+
 ## v1-Test-v0 관측 실험
 
 `Inspire-Sweep-After-Final-v1-Test-v0`은 v1을 상속한다. 실험명은 `inspire_sweep_after_final_v1-test-v0`이다. Goal XYZ, 초기 인식 Target과 Obstacles의 중심·회전은 로봇 root 기준이다. 각 OBB의 크기는 자체 축 기준이며 회전은 xyzw 순서다. EEF 자체의 자세는 원래 BASE 기준이다. Finger Poses와 손목 F/T는 EEF 기준이고 이전 팔 행동은 EEF 상대 명령이다. 손가락 구동값과 촉각 접촉 상태는 좌표 변환하지 않는다. [검증 기록](../logs/2026-12-12_after_final_v1_test_v0.md)
