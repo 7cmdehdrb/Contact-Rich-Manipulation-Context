@@ -1,4 +1,18 @@
-# Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7)
+# Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7) 및 v1
+
+## v1-Test-v0 관측 실험
+
+`Inspire-Sweep-After-Final-v1-Test-v0`은 v1을 상속한다. 실험명은 `inspire_sweep_after_final_v1-test-v0`이다. Goal XYZ, 초기 인식 Target과 Obstacles의 중심·회전은 로봇 root 기준이다. 각 OBB의 크기는 자체 축 기준이며 회전은 xyzw 순서다. EEF 자체의 자세는 원래 BASE 기준이다. Finger Poses와 손목 F/T는 EEF 기준이고 이전 팔 행동은 EEF 상대 명령이다. 손가락 구동값과 촉각 접촉 상태는 좌표 변환하지 않는다. [검증 기록](../logs/2026-12-12_after_final_v1_test_v0.md)
+
+## v1 변경점
+
+`Inspire-Sweep-After-Final-v1`의 `AfterFinalV1EnvCfg`, `AfterFinalV1RewardsCfg`, `AfterFinalV1PPORunnerCfg`는 각각 아래 v0 구성을 상속한다. 실험명은 `inspire_sweep_after_final_v1`이다.
+
+- 장애물을 0~10개 균등 요청한다. 4,096개 후보에서 다음 장애물을 놓지 못하면 이미 놓은 것만 유지한다. 목표물이 가려진 행은 요청 예산을 절반으로 줄여 재시도한다. 물체 간격과 손·경로 보호 기준, 실제 배치 후 가시성 검사는 유지한다.
+- v6-test-v2의 다섯 손끝 거리와 현재 visible OBB 중심 방향을 유지하고 법선은 엄지 sensor_3, 나머지 sensor_2의 local +Z를 쓴다. 손가락별 거리 가중치 0.05/(0.05+d)와 cos²의 곱을 평균해 F를 얻는다. d의 단위는 m다.
+- 독립 Formation을 제거했다. 스텝당 전진은 `100 × (1 + F) × precision_positive`, 후퇴는 `−200 × precision_retreat`다. `ProfRevision/formation_raw`에서 F를 확인할 수 있다. [실험과 검증](../logs/2026-12-12_after_final_v1.md)
+
+## v0 기준 구성
 
 [활성 환경](../08_ACTIVE_ENVIRONMENTS.md) · [개발·검증 기록](../logs/2026-12-11_goal_spawn_v7_implementation.md) · [기준 V6 계약](PROF_FINAL_GOAL_SPAWN_V6_ENVIRONMENT.md)
 

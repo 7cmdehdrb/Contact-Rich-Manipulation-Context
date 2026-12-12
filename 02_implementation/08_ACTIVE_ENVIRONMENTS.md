@@ -1,5 +1,9 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-12 **Inspire-Sweep-After-Final-v1-Test-v0**은 v1의 Goal과 초기 Target·Obstacles OBB를 로봇 BASE로 표현한다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-12_after_final_v1_test_v0.md)
+
+2026-12-12 **Inspire-Sweep-After-Final-v1**은 After-Final-v0에서 파생했다. 실험명은 `inspire_sweep_after_final_v1`이다. 장애물 최대 10개, 부분 배치 허용, 전진 보상에 지문 법선 Formation 반영, 후퇴 가중치 −200을 적용한다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-12_after_final_v1.md)
+
 2026-12-11 **After-Final-v0 (기존 GoalSpawn-v7) 독립 CFG**: 별도 `envs/prof_final_goal_spawn_envs.py`에서 기존 프로젝트 EnvCfg 상속 없이 구성한다.4방향 HTML의 −X에서 Hₓ<Sₓ/Y자유,12개 non-tip pad→초기 visible-part OBB GT 중심 cos² 평균·weight0.85,장애물 force/displacement weight−0.12/−1.5, V6-test-v2의 LeakyReLU(.01) 인코더를 적용한다. 나머지 V6 계약·runtime을 재사용한다. [전체 환경 계약](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [공식 학습 속도·실패 경로 검증](logs/2026-12-11_goal_spawn_v7_implementation.md). 후속 장애물 슬롯은 BASE Y 오름차순·누락/인접 교환 각1%·유효 prefix/0 suffix다. 최종 학습 ID는 `Inspire-Sweep-After-Final-v0`,experiment는 `inspire_sweep_after_final_v0`이며 슬롯 초과는 작은 visible OBB 부피부터 제외한다. 최종GPU2048환경8회 평균7.52초/최대8.50초(권장7초 미달),회귀167개·native 검증 통과.
 
 2026-12-11 **GoalSpawn-v6 인코더 실험 환경 추가**: v6 직접 자식 `-test-v1`은 장애물 MLP 없이 Flatten176+직접108=284D, `-test-v2`는 차원 유지·세 hidden ReLU→LeakyReLU(.01)다. 부모 설정·runtime·물리/보상 보존. model37100의 실제 native52장면에서 양쪽 encoder 소실을 재현하고 동일 가중치 활성화 개입으로52/52반응·gradient를 복원했다. CPU/CUDA80검사·native64환경·v2자동64episode reset·두 환경공식train.py각3iteration·학습후52/52피처/head반응·가중치/JIT검증통과. [계약·원인·최종 검증·한계](logs/2026-12-11_goal_spawn_v6_encoder_tests.md).

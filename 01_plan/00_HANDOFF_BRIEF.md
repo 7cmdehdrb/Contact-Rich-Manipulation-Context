@@ -1,5 +1,9 @@
 # 현재 개발 인계
 
+2026-12-12 **After-Final-v1-Test-v0**에서 Goal, Target, Obstacles만 로봇 BASE 기준으로 변경했다. Finger Poses, 손목 F/T와 이전 팔 상대 명령은 EEF 기준을 유지한다. [구현 및 검증](../02_implementation/logs/2026-12-12_after_final_v1_test_v0.md)
+
+2026-12-12 **After-Final-v1**을 v0 자식으로 등록했다. 장애물은 0~10개를 요청하며 배치에 성공한 수만 사용한다. 지문 법선 Formation은 전진할 때만 최대 2배로 작용한다. 후퇴 가중치는 −200이다. [변경 및 검증](../02_implementation/logs/2026-12-12_after_final_v1.md)
+
 2026-12-11 **After-Final-v0 (기존 GoalSpawn-v7) 독립 CFG 추가**: `envs/prof_final_goal_spawn_envs.py`,직접 ManagerBasedRLEnvCfg 구성. 사용자 지정4방향 배치·−X Hₓ<Sₓ/Y자유,12개 non-tip pad의 초기 visible-part OBB GT 중심 cos² 평균(weight0.85),장애물 force/displacement weight−0.12/−1.5(최초 V6 대비3배), V6-test-v2 LeakyReLU(.01) 인코더. 후속으로 장애물 슬롯을 BASE Y 오름차순·누락/인접 교환 각1%·유효 prefix/0 suffix로 변경했다. 기존 runtime·MDP 함수 재사용,공통 동작은 새 옵션에만 활성화. [계약](../02_implementation/environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [실제2,048환경 학습 속도·native/CPU/실패 주입 검증](../02_implementation/logs/2026-12-11_goal_spawn_v7_implementation.md). 최종 학습 ID는 `Inspire-Sweep-After-Final-v0`,experiment는 `inspire_sweep_after_final_v0`이며 슬롯 초과는 작은 visible OBB 부피부터 제외한다. 최종GPU2048환경8회 평균7.52초/최대8.50초(권장7초 미달),회귀167개·native 검증 통과.
 
 2026-12-11 **GoalSpawn-v6 인코더 실험 환경 추가**: v6 직접 자식 `-test-v1`은 장애물 MLP 없이 Flatten176+직접108=284D, `-test-v2`는 차원 유지·세 hidden ReLU→LeakyReLU(.01)다. 부모 설정·runtime·물리/보상 보존. model37100의 실제 native52장면에서 양쪽 encoder 소실을 재현하고 동일 가중치 활성화 개입으로52/52반응·gradient를 복원했다. CPU/CUDA80검사·native64환경·v2자동64episode reset·두 환경공식train.py각3iteration·학습후52/52피처/head반응·가중치/JIT검증통과. [계약·원인·최종 검증·한계](../02_implementation/logs/2026-12-11_goal_spawn_v6_encoder_tests.md).
