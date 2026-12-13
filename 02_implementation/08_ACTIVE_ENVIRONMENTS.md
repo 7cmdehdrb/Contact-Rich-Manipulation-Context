@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-13 **Inspire-Sweep-After-Final-v1-Test-v2**는 v1의 보상을 유지하고 선반 +X 방향 ±15°로만 당긴다. 장애물 요청 상한은 5,000 iter부터 3,000 iter마다 2개씩 늘어 17,000 iter에 10개가 된다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-13_after_final_v1_test_v2.md)
+
 2026-12-12 **Inspire-Sweep-After-Final-v1-Test-v1**은 v1의 장애물 접촉과 변위 페널티 가중치를 각각 2배로 높였다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-12_after_final_v1_test_v1.md)
 
 2026-12-12 **Inspire-Sweep-After-Final-v1-Test-v0**은 v1의 Goal과 초기 Target·Obstacles OBB를 로봇 BASE로 표현한다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-12_after_final_v1_test_v0.md)

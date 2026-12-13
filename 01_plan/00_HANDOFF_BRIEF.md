@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-12-13 **Inspire-Sweep-After-Final-v1-Test-v2**는 v1의 보상을 유지하고 선반 +X 방향 ±15°로만 당긴다. 장애물 요청 상한은 5,000 iter부터 3,000 iter마다 2개씩 늘어 17,000 iter에 10개가 된다. [검증 기록](../02_implementation/logs/2026-12-13_after_final_v1_test_v2.md)
+
 2026-12-12 **After-Final-v1-Test-v1**은 v1을 직접 상속한다. 장애물 접촉 −0.24, 변위 −3.0으로 두 가중치를 2배로 높이고 EEF 관측을 유지했다. [검증 기록](../02_implementation/logs/2026-12-12_after_final_v1_test_v1.md)
 
 2026-12-12 **After-Final-v1-Test-v0**에서 Goal, Target, Obstacles만 로봇 BASE 기준으로 변경했다. Finger Poses, 손목 F/T와 이전 팔 상대 명령은 EEF 기준을 유지한다. [구현 및 검증](../02_implementation/logs/2026-12-12_after_final_v1_test_v0.md)

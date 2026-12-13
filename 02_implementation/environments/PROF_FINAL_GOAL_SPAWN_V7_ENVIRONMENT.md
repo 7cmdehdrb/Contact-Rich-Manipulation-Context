@@ -1,5 +1,9 @@
 # Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7) 및 v1
 
+## v1-Test-v2 당기기 실험
+
+**Inspire-Sweep-After-Final-v1-Test-v2**는 v1의 보상을 유지하고 선반 +X 방향 ±15°로만 당긴다. 장애물 요청 상한은 5,000 iter부터 3,000 iter마다 2개씩 늘어 17,000 iter에 10개가 된다. 실험명은 `inspire_sweep_after_final_v1-test-v2`다. 초기에는 장애물이 없다. 이후 리셋마다 0부터 현재 상한까지 균등하게 요청하며 일부만 배치될 수 있다. 목표 거리 5~15cm가 불가능한 시작점은 다시 뽑는다. [검증 기록](../logs/2026-12-13_after_final_v1_test_v2.md)
+
 ## v1-Test-v1 장애물 페널티 실험
 
 `Inspire-Sweep-After-Final-v1-Test-v1`은 v1의 직접 자식이다. 실험명은 `inspire_sweep_after_final_v1-test-v1`이다. 장애물 접촉 가중치를 −0.12에서 −0.24로, 변위 가중치를 −1.5에서 −3.0으로 변경했다. Goal, Target, Obstacles는 부모의 EEF 기준을 유지한다. [검증 기록](../logs/2026-12-12_after_final_v1_test_v1.md)
