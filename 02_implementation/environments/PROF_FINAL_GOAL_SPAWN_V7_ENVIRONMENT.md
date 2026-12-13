@@ -1,4 +1,12 @@
-# Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7) 및 v1
+# Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7), v1 및 v2
+
+## After-Final-v1-Pull
+
+**After-Final-v1-Pull-v0·v1·v2**는 Test-v2의 당기기와 장애물 일정을 유지한다. Reaching 반경과 PPO gamma는 각각 25cm·0.98, 10cm·0.995, 25cm·0.995다. EEF와 타겟 추적점의 3D 접근 반경만 실험 변수이며 목표 성공 반경은 XY 3cm다. [전체 ID와 검증](../logs/2026-12-13_after_final_v1_pull.md)
+
+## After-Final-v2
+
+**Inspire-Sweep-After-Final-v2**는 v1에서 금지 구역 침범 판정용 장애물 반경만 0~10,000 iteration에 걸쳐 1.5r에서 0.5r로 선형 감소시킨다. 이후 0.5r를 유지하며 새로 리셋되는 장면에만 적용한다. 기간은 forbidden_radius_iterations로 지정한다. 실험명은 inspire_sweep_after_final_v2다. 이동 경로, 손과 로봇의 금지 구역 형상, 실제 크기, 선반 경계, 물체 간 거리, 0~10개 요청과 부분 배치는 그대로 유지한다. [검증 기록](../logs/2026-12-13_after_final_v2.md)
 
 ## v1-Test-v2 당기기 실험
 

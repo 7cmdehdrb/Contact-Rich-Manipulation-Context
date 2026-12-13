@@ -1,5 +1,13 @@
 # 현재 개발 인계
 
+2026-12-13 **After-Final-v1-Pull-v0·v1·v2**는 Test-v2의 당기기와 장애물 일정을 유지한다. Reaching 반경과 PPO gamma는 각각 25cm·0.98, 10cm·0.995, 25cm·0.995다. [검증 기록](../02_implementation/logs/2026-12-13_after_final_v1_pull.md)
+
+2026-12-13 **Inspire-Sweep-After-Final-v2**는 v1에서 금지 구역 침범 판정용 장애물 반경만 0~10,000 iteration에 걸쳐 1.5r에서 0.5r로 선형 감소시킨다. 2,048환경 8회 평균 7.05초, 최대 7.81초. [검증 기록](../02_implementation/logs/2026-12-13_after_final_v2.md)
+
+2026-12-13 **After-Final-v1 분포 평가**에서 자연 초기화 51,200건과 model17900 종료 3,072건을 수집했다. 10°×10mm 전 구간에 표본이 있고 평균 명령 거리는 92.83mm다. [분포·검증·자료](../02_implementation/logs/2026-12-13_after_final_v1_distribution.md)
+
+2026-12-13 **After-Final-v1 model17900 기존6배치 연속 호출 평가·녹화 완료**: 사용자 지정 체크포인트(SHA dcab3708…), V6 선별 원본1/3/5/7/9/11의 초기 물리/손/OSC 상태를 고정 재사용,2/3/4회 각2개·18계획 중14실행/8성공/4미실행·전체 연속 성공0/6. 차수별6/6,2/6,0/4,0/2·4회차 실제0개. 호출마다 새 v1 OBB/BASE-Y 슬롯·누락/교환,물리reset0. 초기 float차이≤2.98e-7·전환 controller보존·소스603/참조/모델SHA 보존. TopDown/HighAngle 원본12+합본6,5205frame·통계/grid/배치/HTML/CSV/26.8MiB ZIP 검증. 기존 V6 결과 선별 배치의 단일 사례 평가이며 새 정책 native 분포/인과 비교 아님. [결과·범위·영상·검증](../02_implementation/logs/2026-12-13_after_final_v1_sequential_evaluation.md).
+
 2026-12-13 **Inspire-Sweep-After-Final-v1-Test-v2**는 v1의 보상을 유지하고 선반 +X 방향 ±15°로만 당긴다. 장애물 요청 상한은 5,000 iter부터 3,000 iter마다 2개씩 늘어 17,000 iter에 10개가 된다. [검증 기록](../02_implementation/logs/2026-12-13_after_final_v1_test_v2.md)
 
 2026-12-12 **After-Final-v1-Test-v1**은 v1을 직접 상속한다. 장애물 접촉 −0.24, 변위 −3.0으로 두 가중치를 2배로 높이고 EEF 관측을 유지했다. [검증 기록](../02_implementation/logs/2026-12-12_after_final_v1_test_v1.md)

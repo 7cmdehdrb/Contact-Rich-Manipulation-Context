@@ -1,5 +1,9 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-13 **After-Final-v1-Pull-v0·v1·v2**는 Test-v2의 당기기와 장애물 일정을 유지한다. Reaching 반경과 PPO gamma는 각각 25cm·0.98, 10cm·0.995, 25cm·0.995다. [검증 기록](logs/2026-12-13_after_final_v1_pull.md)
+
+2026-12-13 **Inspire-Sweep-After-Final-v2**는 v1에서 금지 구역 침범 판정용 장애물 반경만 0~10,000 iteration에 걸쳐 1.5r에서 0.5r로 선형 감소시킨다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-13_after_final_v2.md)
+
 2026-12-13 **Inspire-Sweep-After-Final-v1-Test-v2**는 v1의 보상을 유지하고 선반 +X 방향 ±15°로만 당긴다. 장애물 요청 상한은 5,000 iter부터 3,000 iter마다 2개씩 늘어 17,000 iter에 10개가 된다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-13_after_final_v1_test_v2.md)
 
 2026-12-12 **Inspire-Sweep-After-Final-v1-Test-v1**은 v1의 장애물 접촉과 변위 페널티 가중치를 각각 2배로 높였다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md) · [검증 기록](logs/2026-12-12_after_final_v1_test_v1.md)
