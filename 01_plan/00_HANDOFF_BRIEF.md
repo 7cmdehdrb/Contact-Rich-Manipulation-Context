@@ -1,6 +1,6 @@
 # 현재 개발 인계
 
-2026-12-14 **Inspire-Sweep-After-Final-v1-Pull-v3·v4·v5**는 오른쪽 120° 부채꼴과 왼쪽 선택 배치를 공유한다. 장애물 판정 반경은 2r에서 0.5r로 줄어든다. v3는 v1 보상, v4는 조정된 가중치와 변위 1.5cm 이후 선형 비용, v5는 v1 보상에 장애물 접촉·변위 계수 10%→100% 일정을 적용한다. 세 환경의 접근 반경은 10cm다. [구현과 검증](../02_implementation/logs/2026-12-14_pull_v345.md)
+2026-12-14 **Inspire-Sweep-After-Final-v1-Pull-v3·v4·v5**는 오른쪽 120° 부채꼴과 왼쪽 선택 배치를 공유한다. 장애물 판정 반경은 2r에서 0.5r로 줄어든다. 세 버전은 [손 명령 변화 0.5배와 선반 종료 40mm·−75](../02_implementation/logs/2026-12-14_pull_shelf_update.md)를 공유한다. 나머지 항목은 v3에서 v1 보상, v4에서 조정된 가중치와 변위 1.5cm 이후 선형 비용, v5에서 v3 보상에 장애물 접촉·변위 계수 10%→100% 일정을 적용한다. 세 환경의 접근 반경은 10cm다. [구현과 검증](../02_implementation/logs/2026-12-14_pull_v345.md)
 
 2026-12-13 **After-Final-v1-Pull-v0·v1·v2**는 Test-v2의 당기기와 장애물 일정을 유지한다. Reaching 반경과 PPO gamma는 각각 25cm·0.98, 10cm·0.995, 25cm·0.995다. [검증 기록](../02_implementation/logs/2026-12-13_after_final_v1_pull.md)
 
