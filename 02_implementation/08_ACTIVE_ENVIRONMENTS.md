@@ -1,8 +1,6 @@
 # Revision · Holding · Final 환경 안내
 
-2026-12-14 **Inspire-Sweep-After-Final-v1-Pull-v4**는 Pull-v3에서 EEF와 타겟 추적점 사이의 3D 접근 반경만 15cm로 변경한다. 접근 계수 4.9, 목표 XY 반경 3cm, gamma 0.995와 장애물 반경 일정은 유지한다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#after-final-v1-pull-v4) · [검증 기록](logs/2026-12-14_pull_v4.md)
-
-2026-12-14 **Inspire-Sweep-After-Final-v1-Pull-v3**는 Pull-v1의 접근 반경 10cm와 gamma 0.995를 유지한다. 장애물 0~10개를 요청하며 금지 영역 판정 배수는 5,000회 1.5, 10,000회 0.7, 15,000회 0.5를 기준으로 2,500회마다 조정한다. 조작과 동작 비용의 비중을 조정하고 합성 변위 1.5cm에서 페널티를 선형으로 전환한다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#after-final-v1-pull-v3) · [검증 기록](logs/2026-12-14_pull_v3.md)
+2026-12-14 **Inspire-Sweep-After-Final-v1-Pull-v3·v4·v5**는 오른쪽 120° 부채꼴과 왼쪽 선택 배치를 공유한다. 장애물 판정 반경은 2r에서 0.5r로 줄어든다. v3는 v1 보상, v4는 조정된 가중치와 변위 1.5cm 이후 선형 비용, v5는 v1 보상에 장애물 접촉·변위 계수 10%→100% 일정을 적용한다. 세 환경의 접근 반경은 10cm다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#after-final-v1-pull-v3) · [검증 기록](logs/2026-12-14_pull_v345.md)
 
 2026-12-13 **After-Final-v1-Pull-v0·v1·v2**는 Test-v2의 당기기와 장애물 일정을 유지한다. Reaching 반경과 PPO gamma는 각각 25cm·0.98, 10cm·0.995, 25cm·0.995다. [검증 기록](logs/2026-12-13_after_final_v1_pull.md)
 

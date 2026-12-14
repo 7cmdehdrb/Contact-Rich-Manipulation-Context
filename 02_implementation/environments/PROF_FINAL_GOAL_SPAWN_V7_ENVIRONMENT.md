@@ -1,31 +1,38 @@
 # Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7), v1 및 v2
 
-## After-Final-v1-Pull-v4
-
-`Inspire-Sweep-After-Final-v1-Pull-v4`는 [Pull-v3](#after-final-v1-pull-v3)의 환경과 PPO 설정을 직접 상속한다. 실험명은 `inspire_sweep_after_final_v1-pull-v4`다. `reach_near_radius`만 0.10m에서 0.15m로 변경했다. EEF와 타겟 추적점 사이 3D 거리 중 15cm를 초과하는 부분의 감소량에 기존 계수 4.9를 곱한다. 양 시점 모두 15cm 이내라면 접근 보상은 0이다. 성공은 이전과 동일하게 목표 XY 거리 3cm 이하를 사용한다. [설정 대조와 검증](../logs/2026-12-14_pull_v4.md)
-
-```powershell
-python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-v1-Pull-v4 --num_envs 2048 --headless
-```
-
 ## After-Final-v1-Pull-v3
 
-`Inspire-Sweep-After-Final-v1-Pull-v3`는 Pull-v1의 환경과 PPO 설정을 직접 상속한다. 실험명은 `inspire_sweep_after_final_v1-pull-v3`다. 접근 반경 10cm, 목표 XY 반경 3cm, +X 방향 ±15° 당기기, gamma 0.995를 유지한다.
+`Inspire-Sweep-After-Final-v1-Pull-v3`는 Pull-v1의 환경과 PPO를 직접 상속한다. 변경 범위는 장애물 배치다. v1에서 보인 우회 접근이 장애물 환경에서도 나타나는지 확인하는 기준이다. v4와 v5도 v3의 배치를 사용한다. 세 환경 모두 +X ±15° 목표, EEF와 타겟의 3D 접근 반경 10cm, 목표 XY 성공 반경 3cm와 gamma 0.995를 유지한다.
 
-리셋 시 처음부터 장애물 0~10개를 균등하게 요청한다. 일부만 배치될 수 있다. 금지 구역과의 거리 판정에 쓰는 장애물 반경은 `forbidden_radius_schedule`에 따라 아래처럼 조정한다. 각 단계는 해당 시점부터 새로 리셋되는 장면에 적용한다. 실제 크기와 물체 간격은 유지한다.
+### 세 버전의 공통 배치
 
-| 학습 iteration | 금지 영역 판정 반경 |
-| --- | --- |
-| 0~7,499 | 1.5r |
-| 7,500~9,999 | 1.1r |
-| 10,000~12,499 | 0.7r |
-| 12,500~14,999 | 0.6r |
-| 15,000 이후 | 0.5r |
+처음부터 장애물 0~10개를 요청한다. 리셋에서는 기존 금지 영역과 정면 오른쪽 부채꼴의 합집합을 사용한다. 부채꼴 꼭짓점은 타겟의 회전된 경계 상자 중심, 중심 방향은 선반 +Y이고 총각은 120°다. 반경은 타겟 외접원 반경에 12cm를 더한 값이다. 일반 장애물과 왼쪽 지정 장애물 모두 판정 원이 부채꼴 안에 들어오면 배치할 수 없다. 원호와 양쪽 선분에 접하기만 하는 경우는 허용한다.
 
-진행 +150, 역행 −300, 접근 +4.9, 명령 변화 −0.01, 관절 속도 −0.015, 팔·손 한도 초과 각 −1.5, 선반 실패 −10을 적용한다. 장애물 변위 계수는 −1.5다. 장애물별 최대 변위의 제곱합에 제곱근을 취한 거리에서 1.5cm까지 제곱식, 이후 그 접선을 사용한다. 10cm에서 포화되며 에피소드당 최대 차감은 41.625다. [수식·대조·검증](../logs/2026-12-14_pull_v3.md)
+장애물 외접원 반경 r에 아래 배수를 곱해 금지 영역과의 간격을 검사한다. 5,000회부터 2,500회마다 3/14씩 총 7회 줄인다. 실제 형상, 선반 경계와 물체 사이 여유는 유지한다. 1r 미만 단계에는 실제 형상의 일부가 금지 영역에 들어갈 수 있다.
+
+| 시작 iteration | 0 | 5,000 | 7,500 | 10,000 | 12,500 | 15,000 | 17,500 | 20,000 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 반경 배수 | 2 | 1.7857 | 1.5714 | 1.3571 | 1.1429 | 0.9286 | 0.7143 | 0.5 |
+| v5 장애물 계수 비율 | 10% | 22.86% | 35.71% | 48.57% | 61.43% | 74.29% | 87.14% | 100% |
+
+리셋에서 손과 타겟을 결정한 후 정면 왼쪽인 선반 −Y에 장애물을 시도한다. 두 배치 원의 Y 방향 여유는 30~80mm이고 중심 X 차이는 40mm 이하다. 기존 장애물을 재사용하거나 한 자리만 교체한다. 기존 장애물이 없으면 1개까지 추가할 수 있고 상한은 10개다. 유효한 후보가 없으면 빈 장면도 그대로 둔다.
+
+예상 손 경로를 비우는 후보가 우선이다. 그 경로에 한해 지정 장애물 한 개에 예외를 허용한다. 초기 손과 팔, 타겟 이동 선분, 물체 간 여유 및 선반 경계 조건은 항상 적용한다. 타겟과 지정 물체를 정면에서 볼 수 있는지 관측 잡음 적용 전에 확인한다. `Reset/left_placed_fraction`은 전체 리셋 중 배치 비율이고 `Reset/left_path_exception_fraction`은 전체 리셋 중 경로 예외를 쓴 비율이다.
+
+## After-Final-v1-Pull-v4
+
+`Inspire-Sweep-After-Final-v1-Pull-v4`는 [Pull-v3](#after-final-v1-pull-v3)과 같은 배치에서 미는 행동이 늘어나는지 비교한다. 진행 +150, 역행 −300, 접근 +4.9, 명령 변화 −0.01, 관절 속도 −0.015, 팔·손 한도 초과 각 −1.5, 선반 실패 −10을 적용한다. 장애물 합성 변위 비용은 1.5cm까지 제곱식, 이후 접선으로 이어지는 선형식이며 10cm에서 포화한다. 접근 반경 15cm 실험은 이전 버전의 기록이다.
+
+## After-Final-v1-Pull-v5
+
+`Inspire-Sweep-After-Final-v1-Pull-v5`는 [Pull-v3](#after-final-v1-pull-v3)에서 장애물 페널티만 점진적으로 높인다. v1의 접촉 계수 −0.12와 변위 계수 −1.5에 표의 비율을 곱한다. 초기 계수는 −0.012와 −0.15다. 계수는 현재 학습 iteration에 맞춰 진행 중인 에피소드에도 적용한다. 변위 비용은 v1의 제곱식을 유지한다. 센서 기준과 종료 조건은 동일하다.
+
+실험명은 각각 `inspire_sweep_after_final_v1-pull-v3`, `inspire_sweep_after_final_v1-pull-v4`, `inspire_sweep_after_final_v1-pull-v5`다. 기존 동명 실행과 구분할 때는 저장된 설정과 실행 시점을 확인한다. [변경 전후와 검증](../logs/2026-12-14_pull_v345.md)
 
 ```powershell
 python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-v1-Pull-v3 --num_envs 2048 --headless
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-v1-Pull-v4 --num_envs 2048 --headless
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-v1-Pull-v5 --num_envs 2048 --headless
 ```
 
 ## After-Final-v1-Pull
