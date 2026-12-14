@@ -1,5 +1,33 @@
 # Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7), v1 및 v2
 
+## After-Final-v1-Pull-v4
+
+`Inspire-Sweep-After-Final-v1-Pull-v4`는 [Pull-v3](#after-final-v1-pull-v3)의 환경과 PPO 설정을 직접 상속한다. 실험명은 `inspire_sweep_after_final_v1-pull-v4`다. `reach_near_radius`만 0.10m에서 0.15m로 변경했다. EEF와 타겟 추적점 사이 3D 거리 중 15cm를 초과하는 부분의 감소량에 기존 계수 4.9를 곱한다. 양 시점 모두 15cm 이내라면 접근 보상은 0이다. 성공은 이전과 동일하게 목표 XY 거리 3cm 이하를 사용한다. [설정 대조와 검증](../logs/2026-12-14_pull_v4.md)
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-v1-Pull-v4 --num_envs 2048 --headless
+```
+
+## After-Final-v1-Pull-v3
+
+`Inspire-Sweep-After-Final-v1-Pull-v3`는 Pull-v1의 환경과 PPO 설정을 직접 상속한다. 실험명은 `inspire_sweep_after_final_v1-pull-v3`다. 접근 반경 10cm, 목표 XY 반경 3cm, +X 방향 ±15° 당기기, gamma 0.995를 유지한다.
+
+리셋 시 처음부터 장애물 0~10개를 균등하게 요청한다. 일부만 배치될 수 있다. 금지 구역과의 거리 판정에 쓰는 장애물 반경은 `forbidden_radius_schedule`에 따라 아래처럼 조정한다. 각 단계는 해당 시점부터 새로 리셋되는 장면에 적용한다. 실제 크기와 물체 간격은 유지한다.
+
+| 학습 iteration | 금지 영역 판정 반경 |
+| --- | --- |
+| 0~7,499 | 1.5r |
+| 7,500~9,999 | 1.1r |
+| 10,000~12,499 | 0.7r |
+| 12,500~14,999 | 0.6r |
+| 15,000 이후 | 0.5r |
+
+진행 +150, 역행 −300, 접근 +4.9, 명령 변화 −0.01, 관절 속도 −0.015, 팔·손 한도 초과 각 −1.5, 선반 실패 −10을 적용한다. 장애물 변위 계수는 −1.5다. 장애물별 최대 변위의 제곱합에 제곱근을 취한 거리에서 1.5cm까지 제곱식, 이후 그 접선을 사용한다. 10cm에서 포화되며 에피소드당 최대 차감은 41.625다. [수식·대조·검증](../logs/2026-12-14_pull_v3.md)
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-v1-Pull-v3 --num_envs 2048 --headless
+```
+
 ## After-Final-v1-Pull
 
 **After-Final-v1-Pull-v0·v1·v2**는 Test-v2의 당기기와 장애물 일정을 유지한다. Reaching 반경과 PPO gamma는 각각 25cm·0.98, 10cm·0.995, 25cm·0.995다. EEF와 타겟 추적점의 3D 접근 반경만 실험 변수이며 목표 성공 반경은 XY 3cm다. [전체 ID와 검증](../logs/2026-12-13_after_final_v1_pull.md)

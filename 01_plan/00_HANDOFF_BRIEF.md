@@ -1,5 +1,9 @@
 # 현재 개발 인계
 
+2026-12-14 **Inspire-Sweep-After-Final-v1-Pull-v4**는 Pull-v3을 직접 상속하고 3D 접근 반경만 10cm에서 15cm로 늘렸다. [구현과 검증](../02_implementation/logs/2026-12-14_pull_v4.md)
+
+2026-12-14 **Inspire-Sweep-After-Final-v1-Pull-v3**는 Pull-v1을 직접 상속한다. 요청 상한은 처음부터 10개다. 금지 영역 판정 반경은 5,000회까지 1.5r를 유지하고 이후 2,500회 간격으로 1.1r, 0.7r, 0.6r, 0.5r를 적용한다. 보상 8개 가중치를 변경하고 장애물 합성 변위 1.5cm 이후에는 선형으로 차감한다. [구현과 검증](../02_implementation/logs/2026-12-14_pull_v3.md)
+
 2026-12-13 **After-Final-v1-Pull-v0·v1·v2**는 Test-v2의 당기기와 장애물 일정을 유지한다. Reaching 반경과 PPO gamma는 각각 25cm·0.98, 10cm·0.995, 25cm·0.995다. [검증 기록](../02_implementation/logs/2026-12-13_after_final_v1_pull.md)
 
 2026-12-13 **Inspire-Sweep-After-Final-v2**는 v1에서 금지 구역 침범 판정용 장애물 반경만 0~10,000 iteration에 걸쳐 1.5r에서 0.5r로 선형 감소시킨다. 2,048환경 8회 평균 7.05초, 최대 7.81초. [검증 기록](../02_implementation/logs/2026-12-13_after_final_v2.md)
