@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-12-15 **Final-Fast-v1-Pull-v6·v7·v8** 추가. Fast v3-v0 → v6 → v7, Fast v4-v0 → v8이며 세 버전 모두 오프셋을 제거했다. v6은 후면 손끝 접근, v7·v8은 걸기 보상도 사용한다. [이전 평가](../02_implementation/logs/2026-12-15_fast_pull_diagnosis.md) · [구성 대조와 단기 검증](../02_implementation/logs/2026-12-15_fast_pull_v678.md)
+
 2026-12-15 **Final-Fast-v1-Pull-v3-v0·v4-v0·v5-v0**를 각각 당일 After-Final의 같은 접미사 환경에서 파생했다. 4시 45분 Reaching과 10 cm 반경을 유지한다. 99ec289용 DRL cost 7개 적용, K·K2 등 공통 최적화와 Fast 전용 실행 조건을 구분한다. [범위와 검증](../02_implementation/logs/2026-12-15_final_fast_pull.md)
 
 2026-12-15 **After-Final-v1-Pull-v3-v0·v4-v0·v5-v0**를 각 부모의 직계 자식으로 추가했다. 접근 기준점만 추적 OBB 중심에서 선반 4시 45분 방향 수평 8 cm, 위로 10 cm 이동했다. 접근 반경 10 cm 유지. [선정과 검증](../02_implementation/logs/2026-12-15_pull_reach_v0.md) · [부모 정책 실패 분석](../02_implementation/logs/2026-12-15_pull_diagnosis.md)

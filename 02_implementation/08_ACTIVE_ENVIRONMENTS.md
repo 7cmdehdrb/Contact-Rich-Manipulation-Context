@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-15 **Inspire-Sweep-Final-Fast-v1-Pull-v6·v7·v8**은 물체 중심 10 cm Reaching과 목표 반대쪽 손끝 접근을 결합한다. v7·v8은 걸기 보상을 한 번 지급한다. [실행과 조건](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#fast-pull-v6--v7--v8) · [검증](logs/2026-12-15_fast_pull_v678.md)
+
 2026-12-15 **Inspire-Sweep-Final-Fast-v1-Pull-v3-v0·v4-v0·v5-v0**는 각 After-Final-v1-Pull-vN-v0의 접근 기준점과 보상·일정을 유지하고 Fast 실행 경로를 활성화한다. [실행 ID](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#final-fast-v1-pull) · [패치 범위와 검증](logs/2026-12-15_final_fast_pull.md)
 
 2026-12-15 **Inspire-Sweep-After-Final-v1-Pull-v3-v0·v4-v0·v5-v0**는 각각 v3·v4·v5를 상속한다. 10 cm Reaching 구의 중심만 선반 4시 45분 방향 수평 8 cm, 위로 10 cm 이동한다. [환경과 실행](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#pull-v3-v0--pull-v4-v0--pull-v5-v0) · [선정과 검증](logs/2026-12-15_pull_reach_v0.md)

@@ -1,5 +1,26 @@
 # Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7), v1 및 v2
 
+## Fast Pull v6 · v7 · v8
+
+세 환경은 [Fast 실행 조건](#final-fast-v1-pull)을 유지한다. 일반 Reaching은 실시간 물체 경계 상자(OBB) 중심과 EEF의 3차원 거리, 반경 10 cm, 가중치 4.9를 사용한다. 목표 성공 판정은 기존 10초 만료 시 XY 오차 3 cm 이하와 실패 제외 조건을 유지한다.
+
+| Gym ID | 직접 부모 | 학습 실험명 | Finger Reaching | Hook Formation | 전진 / 후퇴 |
+|---|---|---|---:|---:|---:|
+| `Inspire-Sweep-Final-Fast-v1-Pull-v6` | Fast v3-v0 | `inspire_sweep_final_fast_v1-pull-v6` | 15 | 없음 | 100 / −200 |
+| `Inspire-Sweep-Final-Fast-v1-Pull-v7` | Fast v6 | `inspire_sweep_final_fast_v1-pull-v7` | 15 | 0.5 | 100 / −200 |
+| `Inspire-Sweep-Final-Fast-v1-Pull-v8` | Fast v4-v0 | `inspire_sweep_final_fast_v1-pull-v8` | 15 | 0.5 | 150 / −300 |
+
+- `finger_reaching`은 매 스텝 물체 중심에서 목표 반대쪽으로 향하는 수평 벡터를 OBB 로컬 XY에 투영한다. 해당 방향 ±60° 이내, 아래에서 20~80% 높이인 측면까지 가상 손끝 5개 중 최단 3차원 거리를 구한다. 목표 방향이 정의되지 않으면 접근 보상을 지급하지 않는다.
+- 이 거리를 5~150 mm로 제한하고 초기화 시점부터 에피소드 최단 기록이 줄어든 양(m)에 15를 곱한다. 최대 합은 2.175이며 반복 접근에 중복 지급하지 않는다.
+- v7·v8의 `hook_formation`은 같은 측면까지 10 mm 이하, 현재 유효한 손과 타겟 접촉, 최근 3스텝 중 2회 이상 접촉 인식, 힘 정렬도 0.3 이상, 현재 물체 낙하·기울기 실패 없음이 동시에 성립한 최초 1회에 0.5를 지급한다. 실제로 접촉한 손가락의 링크까지 구분하지 않는다.
+- 후면 거리와 기록은 보상 전용이다. Actor·Critic 입력, 기존 Formation과 정렬도 8제곱, 물리·제어, 배치와 PPO gamma 0.995를 유지했다. v8은 [v4](#after-final-v1-pull-v4)의 관절·행동 비용과 장애물 변위 1.5 cm 이후 선형 비용도 유지한다. [전체 대조·검증](../logs/2026-12-15_fast_pull_v678.md)
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Final-Fast-v1-Pull-v6 --num_envs 2048 --headless
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Final-Fast-v1-Pull-v7 --num_envs 2048 --headless
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Final-Fast-v1-Pull-v8 --num_envs 2048 --headless
+```
+
 ## Final-Fast-v1-Pull
 
 2026-12-15 DRL cost 패치 7개를 반영했다. 아래 세 환경은 [4시 45분 접근 실험](#pull-v3-v0--pull-v4-v0--pull-v5-v0)의 환경 설정과 PPO 설정을 각각 직접 상속한다.
