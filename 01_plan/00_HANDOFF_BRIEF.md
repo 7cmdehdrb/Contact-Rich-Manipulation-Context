@@ -1,5 +1,9 @@
 # 현재 개발 인계
 
+2026-12-15 일반 **Final-Final-v0**, High-Freq, All, Stablized의 손목 종료 높이를 30 mm 미만으로 변경했다. 선반 실패 종료 시 높이·속도·변위 조건을 하나로 판정해 −75를 한 번 부과한다. [설명](../02_implementation/environments/AFTER_FINAL_FINAL_V0.md#손목-30-mm와-선반-실패-비용) · [개발 기록](../02_implementation/logs/2026-12-15_final_final_shelf30.md)
+
+2026-12-15 **Inspire-Sweep-After-Final-Final-v0-Stablized** 추가. 일반 v0에 `tight_tgs/final_ex0`의 TGS 반복 설정과 타겟·장애물의 접촉 오프셋 및 침투 해소 속도를 적용했다. [환경 설명](../02_implementation/environments/AFTER_FINAL_FINAL_V0.md#stablized-파생-환경) · [개발 기록](../02_implementation/logs/2026-12-15_final_v0_stablized.md)
+
 2026-12-15 **Inspire-Sweep-After-Final-Final-v0-All** 추가. 일반 v0의 좌우 목표에만 같은 쪽 손 시작을 최대 30% 확률로 요청한다. 손 전체 간격과 통로 검사, 같은 목표 반대쪽 대체를 포함한다. [환경 설명](../02_implementation/environments/AFTER_FINAL_FINAL_V0.md#all-파생-환경) · [개발 기록](../02_implementation/logs/2026-12-15_final_v0_all_implementation.md)
 
 2026-12-15 **Inspire-Sweep-After-Final-Final-v0** 독립 EnvCfg 추가. After-Final-v1 전 방향 배치에 초기 +X ±15° Pull만 v6 접근 보상과 오른쪽 부채꼴을 적용한다. Fast, γ 0.995, 5,000~20,000회에 일곱 단계로 명령 변화 비용·금지 영역 검사 반경·장애물 접촉 및 변위 비용을 변경한다. [설정과 실행](../02_implementation/environments/AFTER_FINAL_FINAL_V0.md) · [성능과 검증](../02_implementation/logs/2026-12-15_after_final_final_v0.md)
