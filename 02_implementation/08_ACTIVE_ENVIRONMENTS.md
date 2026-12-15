@@ -1,5 +1,11 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-15 **Inspire-Sweep-After-Final-Final-v0-All**은 일반 v0의 좌우 목표에 같은 쪽 손 시작을 추가한다. 5,000~20,000회에 0%에서 30%까지 늘리고, 배치가 어려우면 같은 목표의 반대쪽을 재시도한다. [실행·배치·지표](environments/AFTER_FINAL_FINAL_V0.md#all-파생-환경) · [검증](logs/2026-12-15_final_v0_all_implementation.md)
+
+2026-12-15 **Inspire-Sweep-After-Final-Final-v0-High-Freq**는 기본 v0의 물리 간격과 decimation만 변경해 물리 400 Hz와 정책 100 Hz로 동작한다. [설정과 실행](environments/AFTER_FINAL_FINAL_V0.md#high-freq-파생-환경)
+
+2026-12-15 **Inspire-Sweep-After-Final-Final-v0**는 After-Final-v1을 기준으로 새로 구성한 전 방향 환경이다. Pull에서만 오른쪽 부채꼴과 후면 손끝 접근을 적용한다. 모든 방향에서 손목 높이 40 mm 미만은 선반 실패로 종료한다. Fast와 γ 0.995를 사용하고 세 커리큘럼의 네 수치를 기록한다. [실행과 일정](environments/AFTER_FINAL_FINAL_V0.md) · [검증](logs/2026-12-15_after_final_final_v0.md)
+
 2026-12-15 **Inspire-Sweep-Final-Fast-v1-Pull-v6·v7·v8**은 물체 중심 10 cm Reaching과 목표 반대쪽 손끝 접근을 결합한다. v7·v8은 걸기 보상을 한 번 지급한다. [실행과 조건](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#fast-pull-v6--v7--v8) · [검증](logs/2026-12-15_fast_pull_v678.md)
 
 2026-12-15 **Inspire-Sweep-Final-Fast-v1-Pull-v3-v0·v4-v0·v5-v0**는 각 After-Final-v1-Pull-vN-v0의 접근 기준점과 보상·일정을 유지하고 Fast 실행 경로를 활성화한다. [실행 ID](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#final-fast-v1-pull) · [패치 범위와 검증](logs/2026-12-15_final_fast_pull.md)

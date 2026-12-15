@@ -1,5 +1,9 @@
 # 현재 개발 인계
 
+2026-12-15 **Inspire-Sweep-After-Final-Final-v0-All** 추가. 일반 v0의 좌우 목표에만 같은 쪽 손 시작을 최대 30% 확률로 요청한다. 손 전체 간격과 통로 검사, 같은 목표 반대쪽 대체를 포함한다. [환경 설명](../02_implementation/environments/AFTER_FINAL_FINAL_V0.md#all-파생-환경) · [개발 기록](../02_implementation/logs/2026-12-15_final_v0_all_implementation.md)
+
+2026-12-15 **Inspire-Sweep-After-Final-Final-v0** 독립 EnvCfg 추가. After-Final-v1 전 방향 배치에 초기 +X ±15° Pull만 v6 접근 보상과 오른쪽 부채꼴을 적용한다. Fast, γ 0.995, 5,000~20,000회에 일곱 단계로 명령 변화 비용·금지 영역 검사 반경·장애물 접촉 및 변위 비용을 변경한다. [설정과 실행](../02_implementation/environments/AFTER_FINAL_FINAL_V0.md) · [성능과 검증](../02_implementation/logs/2026-12-15_after_final_final_v0.md)
+
 2026-12-15 **Final-Fast-v1-Pull-v6·v7·v8** 추가. Fast v3-v0 → v6 → v7, Fast v4-v0 → v8이며 세 버전 모두 오프셋을 제거했다. v6은 후면 손끝 접근, v7·v8은 걸기 보상도 사용한다. [이전 평가](../02_implementation/logs/2026-12-15_fast_pull_diagnosis.md) · [구성 대조와 단기 검증](../02_implementation/logs/2026-12-15_fast_pull_v678.md)
 
 2026-12-15 **Final-Fast-v1-Pull-v3-v0·v4-v0·v5-v0**를 각각 당일 After-Final의 같은 접미사 환경에서 파생했다. 4시 45분 Reaching과 10 cm 반경을 유지한다. 99ec289용 DRL cost 7개 적용, K·K2 등 공통 최적화와 Fast 전용 실행 조건을 구분한다. [범위와 검증](../02_implementation/logs/2026-12-15_final_fast_pull.md)

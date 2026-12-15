@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Final-v0-All · 좌우 밀기와 손 시작 위치</title>
+<style>
+:root{--paper:#f4f5f1;--navy:#152d37;--sub:#50646d;--line:#d6dfdf;--green:#007967;--yellow:#a04905;--pale:#e2f5ed;--coral:#f3a649;--blue:#3458ce}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif;color:var(--navy);word-break:keep-all}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:white;color:inherit;font-weight:650;padding:8px 14px}button:hover:not(:disabled){border-color:#147c75}button:disabled{opacity:.42;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #4387f3;outline-offset:2px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,38px);line-height:1.24;letter-spacing:-1.7px}h2{font-size:19px;letter-spacing:-.65px}h3{font-size:16px}small,.muted{color:var(--sub);font-size:13px}header{background:var(--navy);color:white}.wrap{max-width:1370px;margin:auto;padding:0 32px}.intro{padding-top:26px;padding-bottom:26px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font:bold 12px/1.5 Consolas,monospace;letter-spacing:1.2px;color:#8ae0bc;margin-bottom:8px}.intro p{font-size:14px;color:#d5e3e7;margin-top:9px}.tag{color:#d2e5e7;border:1px solid #5a7279;border-radius:30px;padding:5px 13px;font-size:12px;display:inline-block}.intro aside{text-align:right;font-size:14px;line-height:1.85}.intro aside div{margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(340px,1fr);gap:18px;margin-top:21px}.card{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 3px #1233;box-shadow:0 2px 4px #182e3610;overflow:hidden}.pad{padding:21px 23px}.top,.line{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}.pair{display:flex;background:#edf1f2;border-radius:10px;padding:4px;gap:2px}.pair button{border:1px solid transparent;color:#49606b;background:transparent;padding:5px 13px;font-size:13px}.pair .on{background:white;box-shadow:0 1px 4px #152d3724;color:var(--navy)}.pair .on[data-side="same"]{color:var(--yellow);background:#fff1d7}.pair .on[data-side="opp"]{color:var(--green);background:var(--pale)}
+.legend{display:flex;flex-wrap:wrap;gap:7px 17px;margin:11px 0 5px;color:var(--sub);font-size:13px}.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:10px;height:10px;border-radius:50%;display:inline-block}.opp{background:var(--green)}.same{background:#db7314}.goal{background:var(--blue)}.lane{width:15px;border-radius:2px;background:repeating-linear-gradient(125deg,#e3e6ed 0 3px,#9eabb6 3px 5px)}
+#map{width:100%;display:block;touch-action:pan-y;cursor:crosshair}svg text{font-family:inherit}#caption{display:flex;gap:10px;padding:13px 15px;background:#ffF5e4;border-radius:10px;color:#7d400c;align-items:baseline;font-size:14px;min-height:65px}#caption b{white-space:nowrap}#caption.easy{background:var(--pale);color:#09574a}#caption.none{background:#f6e7e5;color:#823625}.foot{font-size:12px;color:var(--sub);margin-top:9px}.num{font-variant-numeric:tabular-nums}.stepno{color:var(--green);font-size:13px;font-weight:700}#iter{font-size:25px;letter-spacing:-.8px}#restore{font-size:12px;padding:6px 11px}.slider{width:100%;margin:13px 0 0;accent-color:var(--green);cursor:pointer;height:17px}.ticks{display:flex;justify-content:space-between;color:#536775;font-size:12px}.stats{margin:16px 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats>div{padding:12px;background:#f1f5f6;border-radius:11px}.stats>div:first-child{background:#fff2dc;color:#8b4207}.stats strong{font-size:26px;display:block;line-height:1.4;font-variant-numeric:tabular-nums}.stats span{font-size:13px;font-weight:600}.bar{height:10px;display:flex;border-radius:10px;overflow:hidden;background:var(--green)}#portion{background:#e88526;margin-left:auto;transition:width .2s}.barlabel{margin:7px 0 4px;font-size:13px;font-weight:650;color:var(--green)}#slabel{color:#a04805}hr{border:none;border-top:1px solid #e0e6e5;margin:17px 0}.controls label{display:block;margin-top:14px;font-size:14px}.controls input[type=range]{width:100%;height:15px;accent-color:#304e5c;margin:6px 0 0}.controls output{font-weight:bold;font-variant-numeric:tabular-nums}.check{display:flex;gap:6px 15px;flex-wrap:wrap}.check input{accent-color:var(--green);vertical-align:middle}.check label{font-size:13px;margin-top:8px}.run{width:100%;margin:12px 0 6px;background:var(--navy);color:white;font-size:14px}.refer{display:flex;gap:8px;align-items:center;background:#f2f5f7;border-radius:7px;padding:7px 10px;font-size:12px;color:var(--sub)}.refer i{display:inline-block;min-width:7px;height:7px;border-radius:100%;background:var(--green)}.refer.warn i{background:#bd411f}
+.block{margin-top:18px}.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:16px 0}.step{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;font-size:13px;font-weight:500}.step span{color:var(--sub)}.step b{font-size:21px;color:var(--yellow)}.step i{height:50px;display:flex;align-items:end;width:100%;border-bottom:1px solid #ced6d9}.step em{display:block;background:#f4bd7b;width:100%;border-radius:4px 4px 0 0}.step.sel{background:#15333c;border-color:#15333c;color:white}.step.sel span{color:#e0ecee}.step.sel b{color:#ffcb83}.step.sel em{background:#ffa94d}.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin:16px 0 4px}.notes p{font-size:14px;color:#425962;margin-top:5px}.notes h3{color:#0a665b}details{padding:16px 0;border-top:1px solid var(--line)}details:first-of-type{margin-top:18px}details:last-of-type{padding-bottom:0}summary{cursor:pointer;font-weight:700}details p{margin-top:8px;color:#3b5560;font-size:14px}footer{font-size:12px;color:var(--sub);padding:18px 0 35px}a{color:#006859}code{font-family:Consolas,monospace;overflow-wrap:anywhere}input{max-width:100%}
+@media(max-width:1010px){.layout{grid-template-columns:1fr}.wrap{padding-left:20px;padding-right:20px}.controls{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.controls .line:first-child,.check,.controls .refer,.controls .run{grid-column:1/-1}.steps{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:640px){.intro aside{display:none}.wrap{padding-left:10px;padding-right:10px}.pad{padding:14px}.top,.notes{display:flex;flex-direction:column;align-items:flex-start}.notes{gap:12px}.pair button{padding:6px 9px}.controls{display:block}.step{padding:7px 5px;font-size:11px}.step b{font-size:17px}.step i{height:32px}.legend{font-size:11px;gap:6px 10px}#caption{display:block;font-size:13px}#caption b{display:block;margin-bottom:5px}.steps{gap:4px}.intro p{font-size:13px}.card{border-radius:12px}#map{min-height:205px}.notes h3{font-size:15px}}
+@media print{header,.step.sel{print-color-adjust:exact}.wrap{padding:0}.layout,.block{break-inside:avoid}.run{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap intro"><div><div class="brand">INSPIRE SWEEP &nbsp; / &nbsp; FINAL-V0-ALL</div>
+<h1>좌우 밀기와 손 시작 위치</h1><p>먼저 반대쪽에서 밀기를 익히고, 목표 쪽에서 시작해 물체를 돌아가는 상황을 추가합니다.</p></div>
+<aside><span class="tag">All 커리큘럼 · 평면 근사</span><div>After-Final-Final-v0 &nbsp; · &nbsp; 100 / 50 Hz</div></aside></div></header>
+<main class="wrap">
+<section class="layout">
+<article class="card pad"><div class="top"><h2>선반을 위에서 본 모습</h2><div class="pair" aria-label="물체를 밀 방향"><button data-dir="-1">← 왼쪽 −Y</button><button data-dir="1">오른쪽 +Y →</button></div></div>
+<div class="legend"><span><i class="sw opp"></i>반대쪽 후보</span><span><i class="sw same"></i>같은 쪽 후보</span><span><i class="sw lane"></i>이동 통로</span><span><i class="sw goal"></i>목표</span></div>
+<svg id="map" viewBox="0 0 1140 640" role="img" aria-label="선반 내외부의 EEF 후보와 타겟에서 목표까지의 이동 통로"></svg>
+<div class="line" style="margin-bottom:12px"><div class="pair" aria-label="손 시작 예시"><button data-side="opp">반대쪽 예시</button><button data-side="same">같은 쪽 예시</button></div><small id="coords" class="num"></small></div>
+<div id="caption" aria-live="polite"></div>
+<div class="foot">점 하나가 손 제어점(EEF) 후보입니다. 점을 누르면 예시 손이 이동합니다. 점의 수는 추첨률을 뜻하지 않습니다.</div>
+</article>
+<aside class="card pad">
+<div class="line"><h2>학습 단계</h2><button id="restore">초기 화면</button></div>
+<div class="line" style="margin-top:9px"><b id="iter" class="num"></b><span id="phase" class="stepno"></span></div>
+<input class="slider" type="range" id="epoch" min="0" max="20000" step="250" value="12500" aria-label="PPO 회차">
+<div class="ticks"><span>0</span><span>5,000</span><span>10,000</span><span>15,000</span><span>20,000</span></div>
+<div class="stats"><div><span>같은 쪽 추첨률</span><strong id="prob"></strong></div><div><span>같은 쪽 Y 거리 상한</span><strong id="cap"></strong></div></div>
+<div class="bar"><div id="portion"></div></div><div class="line barlabel"><span id="olabel"></span><span id="slabel"></span></div>
+<p class="muted">좌우 목표만 분모에 포함합니다. 실제 배치 비율은 후보 검사를 거친 뒤 달라질 수 있습니다.</p>
+<hr>
+<div class="controls"><div class="line"><h2>장면 바꿔 보기</h2><button id="edge" style="padding:5px 9px;font-size:12px">가장자리 예시</button></div>
+<label for="target"><span class="line">물체 중심 Y <output id="pos"></output></span><input type="range" id="target" min="-350" max="350" value="0" step="10"></label>
+<label for="angle"><span class="line">목표 각도 · 선반 +X 기준 <output id="theta"></output></span><input type="range" id="angle" min="16" max="164" value="90" step="1"></label>
+<label for="length"><span class="line">목표 거리 <output id="dist"></output></span><input type="range" id="length" min="50" max="150" value="120" step="5"></label>
+<div class="check"><label><input type="checkbox" checked id="outside"> 외부 후보 표시</label><label><input type="checkbox" checked id="route"> 접근 예시 표시</label></div>
+<button id="another" class="run">다른 손 위치 보기 ↗</button><div id="detail" class="refer"></div>
+</div>
+</aside>
+</section>
+<section class="card pad block"><div class="top"><h2>단계별 목표 쪽 추첨률과 허용 범위</h2><small>적용 일정 · 단계를 누르면 위의 배치가 바뀝니다.</small></div>
+<div id="steps" class="steps"></div>
+<p class="muted">가로 거리는 물체 중심과 EEF 사이의 선반 Y축 거리입니다. 마지막 ‘전체’는 추가 거리 제한만 해제합니다. 손 전체 3 mm 간격, 통로와 기존 선반·팔 간섭 검사는 계속 적용합니다.</p></section>
+<section class="card pad block"><h2>검토할 세 가지</h2>
+<div class="notes"><div><h3>01 &nbsp; 밀기 유지</h3><p>기존 반대쪽 70%를 마지막까지 남깁니다. 같은 조건의 기본 v0와 반대쪽 성공률과 최종 오차를 비교합니다.</p></div>
+<div><h3>02 &nbsp; 우회와 밀기 분리</h3><p>같은 쪽에서 출발한 손이 물체 반대편에 먼저 도달했는지, 그 뒤 물체를 목표로 밀었는지 따로 셉니다. 점선은 가능한 접근을 설명하는 예시입니다.</p></div>
+<div><h3>03 &nbsp; 분포 확인</h3><p>추첨한 쪽과 실제로 스폰된 쪽을 따로 기록합니다. 특히 가장자리나 사선 목표에서 한쪽만 반복해서 탈락하는지 확인합니다.</p></div></div>
+<details open><summary>가장자리에서 같은 쪽 시작이 어려워지는 이유</summary>
+<p>오른쪽으로 100 mm를 밀 때 같은 쪽 내부 후보 수를 비교했습니다. 아래 두 줄은 위 슬라이더와 별개인 고정 예시입니다. 물체가 오른쪽 끝에 가까우면 허용 폭을 넓혀도 선반 내부에 남는 자리가 적습니다.</p>
+<div style="display:grid;gap:8px;margin-top:12px;font-size:13px">
+<div>중앙 Y = 0 mm &nbsp; · &nbsp; 5,000회 70점 → 20,000회 1,200점<div style="height:10px;background:#f9ece0;border-radius:5px;overflow:hidden"><div style="width:100%;background:#e68b32;height:100%"></div></div></div>
+<div>가장자리 Y = +350 mm &nbsp; · &nbsp; 5,000회 28점 → 20,000회 28점<div style="height:10px;background:#f9ece0;border-radius:5px;overflow:hidden"><div style="width:2.3333%;background:#e68b32;height:100%"></div></div></div>
+</div></details>
+<details open><summary>그림의 계산 범위</summary><p>선반 1,000 × 400 mm, 타겟 60 × 60 mm, 타겟 X = 0 mm를 가정했습니다. 손은 EEF를 중심으로 X 방향 ±40 mm와 중앙에 반경 40 mm 원 3개를 둔 근사 형상입니다. 그림의 손가락은 방향을 나타냅니다. 후보는 10 mm 격자에서 확인하며 외부는 X = 290 mm 단면을 표시합니다.</p>
+<p>손 전체가 타겟에서 Y로 3 mm 이상 떨어지고, 손의 각 원이 타겟 이동 선분에서 두 반경의 합과 3 mm 이상 떨어질 때만 후보로 그립니다. 빗금은 타겟 이동 통로입니다. 목표가 선반 밖으로 나가면 거리만 줄입니다. 실제 FK·IK, 3차원 충돌, 장애물 배치와 시야 검사는 포함하지 않았습니다.</p></details>
+<details><summary>현재 조건과 변경 범위</summary><p>물체에서 목표로 향하는 각도가 선반 +X 기준 절댓값 15° 초과 165° 미만인 경우에만 적용합니다. ±15° 안의 Pull, ±165° 바깥의 −X는 경계까지 그대로 둡니다. 기존에는 손 전체가 목표 반대편에 있어야 합니다. All에서는 같은 검사를 목표 쪽에도 대칭으로 적용합니다.</p>
+<p>4,999회까지 반대쪽을 유지하고 5,000회부터 2,500회 간격으로 같은 쪽 요청 확률을 최종 30%까지 높입니다. 같은 쪽 배치가 두 라운드 연속 실패하면 목표를 유지한 채 반대쪽을 시도합니다. 정책에 우회 경로를 입력하거나 추가 점수를 주지 않습니다.</p></details>
+</section>
+<footer>Final-v0-All · 2026-12-15 &nbsp; / &nbsp; <a href="../01_plan/environments/2026-12-15_FINAL_V0_ALL_SPAWN_PLAN.md">구현 계획과 검증 기준</a> &nbsp; · &nbsp; <a href="../02_implementation/environments/AFTER_FINAL_FINAL_V0.md#all-파생-환경">실행과 로그</a> &nbsp; · &nbsp; 자체 실행형 HTML &nbsp; · &nbsp; 학습 결과가 아닌 배치 검토용 그림</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
+const rows=[[0,0,0],[5000,3,120],[7500,6,150],[10000,10,180],[12500,15,240],[15000,20,320],[17500,25,450],[20000,30,Infinity]];
+const label=cap=>cap===Infinity?'전체':cap===0?'닫힘':cap+' mm';
+const set=(id,txt)=>$(id).textContent=txt;
+const choose=(query,k,v)=>document.querySelectorAll(query).forEach(b=>{const on=b.dataset[k]===String(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+let sign=1,side='same',pick=null,candidates=[],selected=null;
+const X=y=>570+y,Y=x=>270+x;
+const dot=(x,y,r,fill,attrs='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+attrs+'/>';
+const txt=(x,y,t,fill='#50646d',sz=18,wt=550)=>'<text x="'+x+'" y="'+y+'" fill="'+fill+'" font-size="'+sz+'" font-weight="'+wt+'" text-anchor="middle">'+t+'</text>';
+const rect=(x,y,w,h,bg,r=0,attr='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+bg+'" '+attr+'/>';
+const path=(d,color,w,more='')=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+more+'/>';
+function pointGap(x,y,dx,dy){
+ const f=Math.max(0,Math.min(1,(x*dx+y*dy)/(dx*dx+dy*dy)));
+ return Math.hypot(x-dx*f,y-dy*f)
+}
+const radius=Math.hypot(30,30);
+function valid(x,offset,dx,dy){
+ return Math.abs(offset)>=73 && [-40,0,40].every(o=>pointGap(x+o,offset,dx,dy)>=radius+43)
+}
+function draw(random=false){
+ const it=+$('epoch').value,stage=rows.filter(r=>r[0]<=it).length-1,[start,p,cap]=rows[stage];
+ const y=+$('target').value,deg=+$('angle').value*sign,t=deg*Math.PI/180;
+ const max=Math.min(150,Math.floor((500-radius-y*sign)/Math.abs(Math.sin(t))/5)*5);
+ $('length').max=max;
+ const l=Math.min(+$('length').value,max),dx=Math.cos(t)*l,dy=Math.sin(t)*l;
+ const cx=X(y),cy=Y(0),gx=cx+dy,gy=cy+dx,ext=$('outside').checked;
+ set('iter',fmt(it)+'회'+(it===20000?' 이후':''));set('phase',stage===0?'기본 밀기':stage===7?'최종 분포':'확대 '+stage+' / 7');
+ set('prob',p+'%');set('cap',label(cap));set('olabel','반대쪽 '+(100-p)+'%');set('slabel','같은 쪽 '+p+'%');$('portion').style.width=p+'%';
+ set('pos',(y>0?'+':'')+y+' mm');set('theta',(deg>0?'+':'')+deg+'°');set('dist',l+' mm'+(max<150?' · 상한 '+max:''));
+ document.querySelectorAll('.step').forEach((e,i)=>{e.classList.toggle('sel',stage===i);e.setAttribute('aria-pressed',String(stage===i))});
+ choose('[data-dir]','dir',sign);
+ candidates=[];
+ function add(x,v,outer){
+  const off=v-y,s=off*sign>0?'same':'opp';
+  if((s==='same'&&Math.abs(off)>cap)||!valid(x,off,dx,dy))return;
+  candidates.push({x,y:v,s,outer});
+ }
+ for(let x=-190;x<=190;x+=10)for(let v=-440;v<=440;v+=10)add(x,v,false);
+ if(ext)for(let n=100;n<=180;n+=10)for(const dir of [-1,1])add(290,y+n*dir,true);
+ const groups={same:candidates.filter(d=>d.s==='same'),opp:candidates.filter(d=>d.s==='opp')};
+ if(!p)side='opp';
+ document.querySelector('[data-side=same]').disabled=!p;
+ choose('[data-side]','side',side);
+ const pool=groups[side];
+ const best=(pool,x,v)=>pool.reduce((a,b)=>!a||Math.hypot(b.x-x,b.y-v)<Math.hypot(a.x-x,a.y-v)?b:a,null);
+ if(random&&pool.length){
+  const validPool=pool.filter(d=>d!==selected&&(!selected||d.x!==selected.x||d.y!==selected.y));
+  pick=validPool[Math.floor(Math.random()*validPool.length)]||pool[0];
+ }
+ selected=pick&&pool.find(d=>d.x===pick.x&&d.y===pick.y)||best(pool,side==='same'?140:40,y+sign*(side==='same'?Math.min(cap,175):-155));
+ $('another').disabled=pool.length<2;
+ const count=pool.filter(c=>!c.outer).length;
+ $('detail').className='refer'+(count?'':' warn');
+ $('detail').innerHTML='<i></i>'+(side==='same'?'같은 쪽':'반대쪽')+' 예시 격자 · 내부 '+fmt(count)+'점'+(ext?' / 외부 '+(pool.length-count)+'점':' / 외부 숨김');
+ set('coords',selected?'EEF  (X '+selected.x+', Y '+selected.y+') mm':'표시 후보 없음');
+ $('caption').className=selected?(side==='opp'?'easy':''):'none';
+ $('caption').innerHTML=!selected?'<b>후보 없음</b><span>이 근사 격자에서는 조건을 만족하는 위치가 없습니다. 외부 후보를 켜거나 물체를 중앙으로 옮겨 보세요.</span>':side==='opp'?'<b>① 기본 밀기</b><span>손이 이미 목표 반대편에 있습니다. 물체를 '+(sign>0?'오른쪽':'왼쪽')+'으로 밀기 좋은 쪽에서 출발합니다.</span>':'<b>② 돌아서 밀기</b><span>손이 목표와 같은 쪽에 있습니다. 먼저 '+(sign>0?'왼쪽':'오른쪽')+'으로 돌아간 뒤, 물체를 '+(sign>0?'오른쪽':'왼쪽')+'으로 미는 상황입니다.</span>';
+ let g='<defs><pattern id="grid" width="50" height="50" x="70" y="70" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" stroke="#cfdadc" stroke-width="1.5" fill="none"/></pattern><pattern id="cut" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(32)"><path d="M0 0V10" stroke="#b7c1d1" stroke-width="4"/></pattern>';
+ for(const [k,c] of [['blue','#3458ce'],['go','#90500c'],['ok','#006759']])g+='<marker id="'+k+'" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L6 3.5L0 7Z" fill="'+c+'"/></marker>';
+ g+='</defs>';
+ g+=rect(65,65,1010,410,'#d4dddf',13)+rect(70,70,1000,400,'#f3f6f7',9);
+ const band=(from,to,col)=>{const a=Math.max(-449,Math.min(from,to)),b=Math.min(449,Math.max(from,to));if(a<b)g+=rect(X(a),73,b-a,394,col)};
+ band(y-73*sign,-449*sign,'#dbf1e9');
+ if(p)band(y+73*sign,y+Math.min(cap,1000)*sign,'#ffeccf');
+ g+=rect(70,70,1000,400,'url(#grid)',10);
+ for(let v=-500;v<=500;v+=100){
+  const x=X(v);g+=path('M'+x+' 57v8','#80949d',1.8)+txt(x,47,(v>0?'+':'')+v,'#50646d',17)
+ }
+ g+=txt(1108,47,'Y','#152d37',20,800)+txt(31,266,'X','#152d37',19,800)+txt(31,81,'−200','#50646d',15)+txt(31,466,'+200','#50646d',15);
+ g+=path('M31 279v47m-7 -9l7 9l7 -9','#37525e',2.5);
+ g+=txt(570,508,'선반 앞쪽   ·   로봇 방향  +X  ↓','#465e69',19,650);
+ if(ext)g+=rect(19,541,1102,38,'#f0f3f4',10,'stroke="#bfcbd1" stroke-dasharray="6 5"')+txt(570,617,'외부 후보  ·  X = 290 mm 단면','#526b75',18);
+ const route='M'+cx+' '+cy+'L'+gx+' '+gy;
+ g+=path(route,'#e0e6ef',2*radius)+path(route,'url(#cut)',2*radius);
+ for(const d of candidates)g+=dot(X(d.y),Y(d.x),d.outer?4.2:2.75,d.s==='opp'?'#118471':'#df811c','opacity=".76"');
+ g+=path('M'+cx+' 72V468','#627883',1.6,'stroke-dasharray="8 9" opacity=".65"');
+ if(selected&&$('route').checked){
+  const left=Y(selected.x),right=X(selected.y),a=side==='same',stop=cx-sign*97;
+  const mid=selected.x<0?cy-147:cy+147;
+  const d='M'+right+' '+left+(a?' L'+right+' '+mid+' L'+stop+' '+mid:'')+' L'+stop+' '+cy;
+  g+=path(d,'#fff',9,'opacity=".94"')+path(d,a?'#90500c':'#006759',4.5,'stroke-dasharray="9 9" marker-end="url(#'+(a?'go':'ok')+')"');
+ }
+ g+=dot(gx,gy,l<78?17:30,'#eef2ff','stroke="#3458ce" stroke-width="4" stroke-dasharray="7 4"');
+ const vx=Math.sin(t),vy=Math.cos(t);
+ if(l>=86)g+=path('M'+(cx+vx*27)+' '+(cy+vy*27)+'L'+(gx-vx*27)+' '+(gy-vy*27),'#3458ce',5,'marker-end="url(#blue)"');
+ g+=rect(cx-30,cy-30,60,60,'#1d3542',9)+txt(cx,cy+7,'물체','white',18,700)+txt(gx,gy+(l<78?5:7),'목표','#2848ac',l<78?13:18,800);
+ if(selected){
+  const sx=X(selected.y),sy=Y(selected.x),color=side==='same'?'#994900':'#006654';
+  g+='<g transform="translate('+sx+','+sy+')" stroke="'+color+'" stroke-width="3">';
+  for(const i of [-40,0,40])g+=dot(0,i,40,'white','fill-opacity=".26" stroke-width="1.8" stroke-dasharray="5 5"');
+  g+='<g fill="#fff">'+rect(-25,-20,50,60,'white',14);
+  for(let i=0;i<4;i++){const h=[32,44,48,37][i];g+=rect(-25+13*i,-13-h,11,h+11,'white',6)}
+  g+='<path d="M-23 27Q-43 6 -38 -8Q-32 -16 -25 -5L-15 8"/>'+rect(-19,37,38,12,color,4)+'</g>'+dot(0,0,7,color,'stroke="white"')+'</g>';
+ }
+ $('map').innerHTML=g;
+}
+$('steps').innerHTML=rows.map(([v,p,c],i)=>'<button class="step" data-stage="'+i+'"><span>'+fmt(v)+'회'+(i===7?'+':'')+'</span><i><em style="height:'+p/30*100+'%"></em></i><b>'+p+'%</b><span>'+label(c)+'</span></button>').join('');
+function phase(){pick=null;side=+$('epoch').value>=5000?'same':'opp';draw()}
+$('epoch').oninput=phase;
+document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{$('epoch').value=rows[+b.dataset.stage][0];phase()});
+document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{sign=+b.dataset.dir;pick=null;draw()});
+document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{side=b.dataset.side;pick=null;draw()});
+for(const id of ['angle','length','target','outside','route'])$(id).oninput=()=>draw();
+$('edge').onclick=()=>{$('target').value=350*sign;$('angle').value=90;$('length').value=100;pick=null;phase()};
+$('another').onclick=()=>draw(true);
+$('restore').onclick=()=>{sign=1;$('epoch').value=12500;$('target').value=0;$('angle').value=90;$('length').max=150;$('length').value=120;$('outside').checked=true;$('route').checked=true;phase()};
+$('map').onclick=e=>{
+ const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform($('map').getScreenCTM().inverse());
+ let dmin=20,best=null;
+ for(const d of candidates){const dist=Math.hypot(X(d.y)-pt.x,Y(d.x)-pt.y);if(dist<dmin){best=d;dmin=dist}}
+ if(best){side=best.s;pick=best;draw()}
+};
+draw();
+</script>
+</body>
+</html>
