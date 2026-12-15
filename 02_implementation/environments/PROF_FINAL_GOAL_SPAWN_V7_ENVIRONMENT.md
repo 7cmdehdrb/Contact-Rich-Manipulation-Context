@@ -1,5 +1,39 @@
 # Inspire-Sweep-After-Final-v0 (기존 GoalSpawn-v7), v1 및 v2
 
+## Final-Fast-v1-Pull
+
+2026-12-15 DRL cost 패치 7개를 반영했다. 아래 세 환경은 [4시 45분 접근 실험](#pull-v3-v0--pull-v4-v0--pull-v5-v0)의 환경 설정과 PPO 설정을 각각 직접 상속한다.
+
+| Gym ID | 부모 접미사 | 학습 실험명 |
+|---|---|---|
+| `Inspire-Sweep-Final-Fast-v1-Pull-v3-v0` | After-Final-v1-Pull-v3-v0 | `inspire_sweep_final_fast_v1-pull-v3-v0` |
+| `Inspire-Sweep-Final-Fast-v1-Pull-v4-v0` | After-Final-v1-Pull-v4-v0 | `inspire_sweep_final_fast_v1-pull-v4-v0` |
+| `Inspire-Sweep-Final-Fast-v1-Pull-v5-v0` | After-Final-v1-Pull-v5-v0 | `inspire_sweep_final_fast_v1-pull-v5-v0` |
+
+환경 설정은 `fast_drl_cost=True`가 추가되고 PPO 설정은 실험명만 바뀐다. 기준점은 현재 추적 OBB 중심에서 선반 좌표 (+63.47, +48.70, +100) mm다. 접근 반경 10 cm와 목표 XY 성공 반경 3 cm, 각 부모의 가중치와 일정을 유지한다.
+
+공통 observer의 GPU 작업 공간, Warp 출력 뷰 재사용, 손목과 PPO의 유한값 검사가 최적화된다. Fast는 추가로 렌더링 없는 환경의 센서 표시 해제, 마지막 물리 서브스텝의 변위 비용 계산, 자동 리셋의 손목 관측 재마스킹, 같은 스텝의 기울기·선반 충돌 결과 재사용을 켠다. 패치 전후의 비교에는 패치 전 저장본을 사용한다. [상세 검증과 한계](../logs/2026-12-15_final_fast_pull.md)
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Final-Fast-v1-Pull-v3-v0 --num_envs 2048 --headless
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Final-Fast-v1-Pull-v4-v0 --num_envs 2048 --headless
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-Final-Fast-v1-Pull-v5-v0 --num_envs 2048 --headless
+```
+
+## Pull-v3-v0 · Pull-v4-v0 · Pull-v5-v0
+
+2026-12-15 추가했다. 세 환경은 각각 [Pull-v3](#after-final-v1-pull-v3), [Pull-v4](#after-final-v1-pull-v4), [Pull-v5](#after-final-v1-pull-v5)를 직접 상속하고 Reaching 기준점만 이동한다. 실험명은 부모 이름에 `-v0`을 붙인다.
+
+선반을 위에서 보고 로봇 쪽 +X가 6시, 오른쪽 +Y가 3시다. 현재 추적하는 타겟 OBB 중심 기준으로 4시 45분 방향에 수평 8 cm, 위로 10 cm를 더한다. 선반 좌표에서 `reach_offset_shelf_m`은 약 (+0.063468, +0.048701, +0.100000) m다. 물체의 이동은 따라가고 물체 자체의 회전에 따라 시계 방향이 바뀌지는 않는다.
+
+EEF와 이 점의 3차원 거리 중 10 cm를 초과한 부분의 감소량에 기존 계수를 곱한다. 반경 안의 추가 접근 이득은 0이다. 타겟 추적과 목표 오차, 정렬, 전진·후퇴, XY 3 cm 성공 판정에는 기존 중심을 쓴다. 손가락 접촉을 강제로 생성하지 않는다. [위치 선정과 검증](../logs/2026-12-15_pull_reach_v0.md)
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-v1-Pull-v3-v0 --num_envs 2048 --headless
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-v1-Pull-v4-v0 --num_envs 2048 --headless
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-v1-Pull-v5-v0 --num_envs 2048 --headless
+```
+
 ## After-Final-v1-Pull-v3
 
 `Inspire-Sweep-After-Final-v1-Pull-v3`는 Pull-v1의 환경과 PPO를 직접 상속한다. v3부터 장애물 배치, 손 명령 변화 비용과 선반 종료를 세 버전에 공통 적용한다. v1에서 보인 우회 접근이 장애물 환경에서도 나타나는지 확인하는 기준이다. v4와 v5도 v3의 배치를 사용한다. 세 환경 모두 +X ±15° 목표, EEF와 타겟의 3D 접근 반경 10cm, 목표 XY 성공 반경 3cm와 gamma 0.995를 유지한다.

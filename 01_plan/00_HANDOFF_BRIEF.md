@@ -1,5 +1,9 @@
 # 현재 개발 인계
 
+2026-12-15 **Final-Fast-v1-Pull-v3-v0·v4-v0·v5-v0**를 각각 당일 After-Final의 같은 접미사 환경에서 파생했다. 4시 45분 Reaching과 10 cm 반경을 유지한다. 99ec289용 DRL cost 7개 적용, K·K2 등 공통 최적화와 Fast 전용 실행 조건을 구분한다. [범위와 검증](../02_implementation/logs/2026-12-15_final_fast_pull.md)
+
+2026-12-15 **After-Final-v1-Pull-v3-v0·v4-v0·v5-v0**를 각 부모의 직계 자식으로 추가했다. 접근 기준점만 추적 OBB 중심에서 선반 4시 45분 방향 수평 8 cm, 위로 10 cm 이동했다. 접근 반경 10 cm 유지. [선정과 검증](../02_implementation/logs/2026-12-15_pull_reach_v0.md) · [부모 정책 실패 분석](../02_implementation/logs/2026-12-15_pull_diagnosis.md)
+
 2026-12-14 **Inspire-Sweep-After-Final-v1-Pull-v3·v4·v5**는 오른쪽 120° 부채꼴과 왼쪽 선택 배치를 공유한다. 장애물 판정 반경은 2r에서 0.5r로 줄어든다. 세 버전은 [손 명령 변화 0.5배와 선반 종료 40mm·−75](../02_implementation/logs/2026-12-14_pull_shelf_update.md)를 공유한다. 나머지 항목은 v3에서 v1 보상, v4에서 조정된 가중치와 변위 1.5cm 이후 선형 비용, v5에서 v3 보상에 장애물 접촉·변위 계수 10%→100% 일정을 적용한다. 세 환경의 접근 반경은 10cm다. [구현과 검증](../02_implementation/logs/2026-12-14_pull_v345.md)
 
 2026-12-13 **After-Final-v1-Pull-v0·v1·v2**는 Test-v2의 당기기와 장애물 일정을 유지한다. Reaching 반경과 PPO gamma는 각각 25cm·0.98, 10cm·0.995, 25cm·0.995다. [검증 기록](../02_implementation/logs/2026-12-13_after_final_v1_pull.md)

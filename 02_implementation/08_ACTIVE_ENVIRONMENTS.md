@@ -1,5 +1,9 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-15 **Inspire-Sweep-Final-Fast-v1-Pull-v3-v0·v4-v0·v5-v0**는 각 After-Final-v1-Pull-vN-v0의 접근 기준점과 보상·일정을 유지하고 Fast 실행 경로를 활성화한다. [실행 ID](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#final-fast-v1-pull) · [패치 범위와 검증](logs/2026-12-15_final_fast_pull.md)
+
+2026-12-15 **Inspire-Sweep-After-Final-v1-Pull-v3-v0·v4-v0·v5-v0**는 각각 v3·v4·v5를 상속한다. 10 cm Reaching 구의 중심만 선반 4시 45분 방향 수평 8 cm, 위로 10 cm 이동한다. [환경과 실행](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#pull-v3-v0--pull-v4-v0--pull-v5-v0) · [선정과 검증](logs/2026-12-15_pull_reach_v0.md)
+
 2026-12-14 **Inspire-Sweep-After-Final-v1-Pull-v3·v4·v5**는 오른쪽 120° 부채꼴과 왼쪽 선택 배치를 공유한다. 장애물 판정 반경은 2r에서 0.5r로 줄어든다. 세 버전은 [손 명령 변화 0.5배와 선반 종료 40mm·−75](logs/2026-12-14_pull_shelf_update.md)를 공유한다. 나머지 항목은 v3에서 v1 보상, v4에서 조정된 가중치와 변위 1.5cm 이후 선형 비용, v5에서 v3 보상에 장애물 접촉·변위 계수 10%→100% 일정을 적용한다. 세 환경의 접근 반경은 10cm다. [환경 설명](environments/PROF_FINAL_GOAL_SPAWN_V7_ENVIRONMENT.md#after-final-v1-pull-v3) · [검증 기록](logs/2026-12-14_pull_v345.md)
 
 2026-12-13 **After-Final-v1-Pull-v0·v1·v2**는 Test-v2의 당기기와 장애물 일정을 유지한다. Reaching 반경과 PPO gamma는 각각 25cm·0.98, 10cm·0.995, 25cm·0.995다. [검증 기록](logs/2026-12-13_after_final_v1_pull.md)
