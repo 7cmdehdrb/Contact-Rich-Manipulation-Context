@@ -14,6 +14,21 @@ python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Fi
 
 [환경 설정](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/envs/after_final_final_envs.py) · [런타임](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/runtime/after_final_final.py) · [PPO 설정](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/agent/after_final_final_ppo_cfg.py)
 
+## Stablized 파생 환경
+
+`Inspire-Sweep-After-Final-Final-v1-Stablized`는 위 일반 v1에서 [핸드를 포함한 접촉 실험](../logs/2026-12-15_contact_box_hand.md)의 CEM 선정 후보 `g1_03`을 적용한다. [검증 및 변경 대조](../logs/2026-12-16_final_final_v1_stablized.md)
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-Final-v1-Stablized --num_envs 2048 --headless --seed 42
+```
+
+실험명은 `inspire_sweep_after_final_final_v1_stablized`다. v1의 4스텝 실이동 방향, 시작 영역 커리큘럼, 제어, 보상, 종료, PPO를 상속한다. v0-Stablized의 `final_ex0`와는 적용값이 다르다.
+
+- 장면은 TGS와 10 ms를 유지한다. 위치 반복은 16회, 속도 반복은 0회로 제한하고 매 반복 외력을 적용한다. 마찰 상관 거리 4 mm, 마찰 적용 거리 20 mm, 반발 속도 임계값 0.5 m/s를 쓴다.
+- 타겟과 장애물 17개 슬롯, [핸드의 손바닥·손가락·센서 패드 30개 링크](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/assets/revision_spawners.py)에 접촉 오프셋 5 mm, 정지 오프셋 0, 분리 속도 상한 3 m/s, 선·각 감쇠 0.25와 0.05, 선·각속도 상한 1000 m/s와 120 °/s를 적용한다. 자이로 힘은 끄고 수면 임계값은 0으로 둔다.
+- 손의 관절과 구동기는 v1을 유지한다. 반복 횟수와 수면 설정은 로봇 관절계 전체에 적용되며 팔과 Axia80의 개별 강체·충돌 속성은 유지한다. 물체 질량·마찰 난수화와 비활성 물체의 중력 관리는 부모와 같다.
+- GPU 용량은 녹화에서 접촉 누락을 피한 중간 묶음을 사용한다. `gpu_found_lost_pairs_capacity`만 2,097,152로 유지한다. 박스 실험의 결과를 이 환경의 안정화나 정책 성능 측정치로 간주하지 않는다.
+
 ## 전진 방향과 거리
 
 [이동 상태](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/common/prof_revision_state.py)는 각 행의 실제 추적 OBB 중심을 고정 월드 좌표계에 저장한다. 기본 `sweep_motion_steps=4`는 80 ms에 해당한다. 1스텝 비교 실험에서는 1을 넣는다. 두 벡터는 같은 시점의 중심에서 출발한다. 초기 구간에는 reset 직후의 중심을 쓴다.
