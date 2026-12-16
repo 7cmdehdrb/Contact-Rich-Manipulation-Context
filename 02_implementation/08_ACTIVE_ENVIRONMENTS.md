@@ -1,10 +1,12 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-16 **Inspire-Sweep-After-Final-Final-v1**은 일반 v0를 상속한다. 전진액에는 실이동 방향의 코사인 8제곱을 적용한다. 네 방향 모두 기본 영역과 새로 열린 영역을 합쳐 면적에 비례해 뽑는다. [실행·일정·계측](environments/AFTER_FINAL_FINAL_V1.md) · [검증 기록](logs/2026-12-16_final_final_v1_implementation.md)
+
 2026-12-15 **Inspire-Sweep-After-Final-Final-v0-Stablized**는 일반 v0에 소형 박스 실험의 `final_ex0` 장면 및 물체 설정을 적용한다. [실행과 물성](environments/AFTER_FINAL_FINAL_V0.md#stablized-파생-환경) · [검증](logs/2026-12-15_final_v0_stablized.md)
 
 2026-12-15 **Inspire-Sweep-After-Final-Final-v0-All**은 일반 v0의 좌우 목표에 같은 쪽 손 시작을 추가한다. 5,000~20,000회에 0%에서 30%까지 늘리고, 배치가 어려우면 같은 목표의 반대쪽을 재시도한다. [실행·배치·지표](environments/AFTER_FINAL_FINAL_V0.md#all-파생-환경) · [검증](logs/2026-12-15_final_v0_all_implementation.md)
 
-2026-12-15 **Inspire-Sweep-After-Final-Final-v0-High-Freq**는 기본 v0의 물리 간격과 decimation만 변경해 물리 400 Hz와 정책 100 Hz로 동작한다. [설정과 실행](environments/AFTER_FINAL_FINAL_V0.md#high-freq-파생-환경)
+2026-12-16 **Inspire-Sweep-After-Final-Final-v0-High-Freq**는 물리 400 Hz와 정책 100 Hz로 동작한다. 기본 실험명은 `inspire_sweep_after_final_final_v0_high_freq`다. [설정과 실행](environments/AFTER_FINAL_FINAL_V0.md#high-freq-파생-환경)
 
 2026-12-15 **Inspire-Sweep-After-Final-Final-v0**는 After-Final-v1을 기준으로 새로 구성한 전 방향 환경이다. Pull에서만 오른쪽 부채꼴과 후면 손끝 접근을 적용한다. 일반 v0와 High-Freq, All, Stablized 모두 손목 높이 30 mm 미만에서 종료하고 모든 선반 실패에 −75를 한 번 부과한다. Fast와 γ 0.995를 사용하고 세 커리큘럼의 네 수치를 기록한다. [실행과 일정](environments/AFTER_FINAL_FINAL_V0.md) · [초기 검증](logs/2026-12-15_after_final_final_v0.md) · [선반 변경 검증](logs/2026-12-15_final_final_shelf30.md)
 

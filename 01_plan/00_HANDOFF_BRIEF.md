@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-12-16 **Inspire-Sweep-After-Final-Final-v1** 추가. 일반 v0의 전진 방향을 실제 물체의 4스텝 XY 순이동으로 계산한다. 좌우 5,000회, Pull 6,000회, Push 7,000회부터 출발 범위를 연속 확장한다. [실행과 지표](../02_implementation/environments/AFTER_FINAL_FINAL_V1.md) · [개발 및 실측 기록](../02_implementation/logs/2026-12-16_final_final_v1_implementation.md)
+
 2026-12-15 일반 **Final-Final-v0**, High-Freq, All, Stablized의 손목 종료 높이를 30 mm 미만으로 변경했다. 선반 실패 종료 시 높이·속도·변위 조건을 하나로 판정해 −75를 한 번 부과한다. [설명](../02_implementation/environments/AFTER_FINAL_FINAL_V0.md#손목-30-mm와-선반-실패-비용) · [개발 기록](../02_implementation/logs/2026-12-15_final_final_shelf30.md)
 
 2026-12-15 **Inspire-Sweep-After-Final-Final-v0-Stablized** 추가. 일반 v0에 `tight_tgs/final_ex0`의 TGS 반복 설정과 타겟·장애물의 접촉 오프셋 및 침투 해소 속도를 적용했다. [환경 설명](../02_implementation/environments/AFTER_FINAL_FINAL_V0.md#stablized-파생-환경) · [개발 기록](../02_implementation/logs/2026-12-15_final_v0_stablized.md)

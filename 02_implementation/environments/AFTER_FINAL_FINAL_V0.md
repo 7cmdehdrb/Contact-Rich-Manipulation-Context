@@ -85,7 +85,7 @@ python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Fi
 
 High-Freq에서는 보상식의 시간 간격을 0.01초로 읽는다. 타겟 접촉과 장애물 하중을 제어 스텝당 물리 표본 4개로 집계한다. 접촉 인정은 기존처럼 최근 3개 제어 스텝 중 2개 이상이며 현재 스텝도 유효해야 전진 보상이 나온다. 행동 스케일, γ 0.995, 보상 가중치와 커리큘럼 회차는 유지한다. 렌더 간격은 2로 유지해 렌더링 활성 시 제어 스텝당 두 번 렌더링할 수 있다.
 
-기본 v0와 PPO 실험명 및 상위 로그 폴더를 공유한다. [검증 기록](../logs/2026-12-15_after_final_final_v0.md#high-freq-파생-환경)
+기본 실험명은 `inspire_sweep_after_final_final_v0_high_freq`다. 아래 명령은 `logs/rsl_rl/inspire_sweep_after_final_final_v0_high_freq/`에 실행 시각별 폴더를 만든다. 변경 전에 일반 v0 폴더에 저장한 체크포인트는 기존 경로에 남아 있다. [주파수 검증](../logs/2026-12-15_after_final_final_v0.md#high-freq-파생-환경) · [실험명 변경](../logs/2026-12-16_high_freq_experiment_name.md)
 
 ```powershell
 python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Final-Final-v0-High-Freq --num_envs 2048 --headless

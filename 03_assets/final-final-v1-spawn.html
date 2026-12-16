@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final-Final-v1 · 손 출발 영역</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f43;--muted:#526b78;--line:#dae3e7;--paper:#fff;--bg:#f1f5f6;--green:#00756c;--orange:#ad4c09;--navy:#112f41;--purple:#6446cd;--mono:Consolas,monospace}
+body{margin:0;background:var(--bg);font:15px/1.55 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all;color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1330px;margin:auto;padding:25px 32px 36px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.5vw,32px);font-weight:750;letter-spacing:-.052em;line-height:1.25}h2{font-size:18px;letter-spacing:-.035em}h3{font-size:15px}small,.sm{font-size:13px;color:var(--muted)}b{font-weight:700}
+button,input{font:inherit}button,summary{cursor:pointer;user-select:none}input[type=range]{accent-color:var(--green);cursor:pointer;min-width:0;width:100%;margin:0;display:block}button{background:white;color:var(--ink);border:1px solid #ccd9df;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:600}
+button:hover,summary:hover{color:var(--green);border-color:var(--green)}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #a48bf8;outline-offset:3px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.brand{color:#046e68;font:bold 13px var(--mono);letter-spacing:.06em;margin-bottom:7px;display:flex;align-items:center;gap:8px}.brand svg{width:22px}.head{margin-bottom:20px}.head .sm{margin-top:8px}.badge{border:1px solid #cadade;background:#fff8;padding:4px 9px;border-radius:99px;font-size:12px;color:#466271}
+.card{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 3px #15394704}
+.time{background:var(--navy);color:#fff;border-radius:16px;padding:18px 22px 16px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:14px 28px;align-items:center}
+.time small{color:#bed3db}.time button{border-color:#446170;background:transparent;color:#dce9ed;padding:5px 10px}.time button:hover{background:#24495d;color:white}
+#run{background:#94f0dd;color:#0e3f44;border:none;width:39px;height:39px;border-radius:50%;padding:0;font-size:18px;line-height:39px;flex:none}
+#iter{color:#fff;font:bold 28px var(--mono);text-align:center;width:116px;letter-spacing:.01em;background:#214355;border:1px solid #436371;border-radius:8px;padding:4px 0}
+#time{appearance:none;width:100%;height:7px;margin:10px 0 7px;border-radius:10px;background:linear-gradient(90deg,#76e0ce var(--pct),#456171 var(--pct))}
+#time::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;border:3px solid #84edd9;background:white;box-shadow:0 1px 7px #00162277}
+#time::-moz-range-thumb{width:13px;height:13px;border:3px solid #84edd9;background:white;border-radius:50%}
+.ticks{display:flex;justify-content:space-between;font:12px var(--mono);color:#c2d8e0}.timebottom{grid-column:1/-1;border-top:1px solid #355264;padding-top:12px}.timebottom .inline{gap:6px}
+#status{font-size:13px;color:#a1ebdb}.jump{display:flex;flex-wrap:wrap;gap:5px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.tab{display:block;text-align:left;padding:12px 14px 8px;overflow:hidden;color:var(--ink)}.tab[aria-pressed=true]{border-color:#0a8176;box-shadow:inset 0 0 0 1px #0a8176;background:#fcfffe}.tab .row{gap:5px}.tab strong{font:bold 16px var(--mono);letter-spacing:0}.tab .arrow{color:var(--green);font-size:18px;margin-right:6px}
+.tab svg{width:100%;height:clamp(78px,8.1vw,104px);display:block;margin-top:3px}.tab .dist{font:bold 15px var(--mono);color:var(--orange)}.tab .micro{font-size:12px;font-weight:500;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 343px;gap:16px;align-items:start}
+.map{padding:19px 20px 13px;min-width:0}.legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px}.legend span{display:flex;align-items:center;gap:5px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px}.old{background:#6bc9b7}.fresh{background:#ffad5b}.off{background:#e6edef}.hat{background:repeating-linear-gradient(-45deg,#fcf0df 0px,#fcf0df 3px,#cc9e75 3px,#cc9e75 4px)}
+#map{width:100%;display:block;touch-action:pan-y;cursor:crosshair;margin-top:6px}svg text{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:600;letter-spacing:0}svg .num{font-family:Consolas,monospace;font-weight:500}
+.mapfoot{border-top:1px solid var(--line);padding-top:10px;min-height:40px}.mapfoot button{padding:5px 10px}
+#read{font-size:13px;color:#415d70;font-variant-numeric:tabular-nums}
+aside{padding:18px 19px}.rule{margin:11px 0 12px;padding:10px 12px;background:#eef4f7;border-radius:9px;font-size:13px;line-height:1.65}.tag{font-size:12px;font-weight:bold;color:#00756c}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metrics output{display:block;font:bold 25px/1.3 var(--mono);color:var(--orange);letter-spacing:-.04em}.metrics small{font-size:12px}
+.bar{height:11px;display:flex;overflow:hidden;border-radius:5px;margin:8px 0}.bar div{height:100%}.key{font-size:12px}.teal{color:var(--green)}.amber{color:var(--orange)}
+hr{border:none;border-top:1px solid var(--line);margin:15px 0}
+.samples{font-size:13px}.samples b{font:600 16px var(--mono)}.samples label{cursor:pointer}input[type=checkbox]{accent-color:var(--green);vertical-align:middle}
+#zoom{width:100%;display:block}.widthNote{color:var(--muted);font-size:12px;line-height:1.6}
+details{margin-top:14px;padding:14px 18px}summary{font-weight:700;font-size:15px}details[open] summary{margin-bottom:14px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:13px 28px}.controls label{font-size:14px}.controls output{color:var(--green);font:600 14px var(--mono);float:right}.controls input{margin-top:8px}
+.note{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.75}.box{padding:13px 18px;margin-top:14px;background:#e3ebee;border-radius:11px;font-size:13px;color:#405c6d;line-height:1.75}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid var(--line);padding:7px 10px}th:first-child,td:first-child{text-align:left}th{background:#f1f6f7}tr.active{background:#e2f5ef}td button{padding:3px 7px;font-family:var(--mono)}
+@media(max-width:1040px){.layout{grid-template-columns:minmax(0,1fr) 290px}main{padding:18px}.tab{padding:9px}.tab .micro{font-size:11px}.tab svg{height:80px}.map{padding:13px}.layout{gap:10px}.legend{gap:10px}aside{padding:14px}.metrics output{font-size:22px}}
+@media(max-width:850px){.layout{display:block}aside{margin-top:10px}.tabs{gap:8px}.tab .micro{display:none}.tab .dist{font-size:13px}.tab strong{font-size:14px}.tab svg{height:68px}.time{grid-template-columns:190px 1fr;gap:10px}.controls{grid-template-columns:1fr 1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}aside>hr{display:none}#zoom{max-height:120px}}
+@media(max-width:620px){main{padding:14px 10px}.head{margin-bottom:12px}.head .badge{display:none}.time{display:block;padding:13px 14px}.timebottom{margin-top:12px}.time .line{margin-top:16px}.time button{font-size:12px;padding:5px 8px}.tabs{grid-template-columns:1fr 1fr;margin:10px 0}.tab svg{height:70px}.legend{font-size:12px;gap:9px}.map{padding:12px 9px}.mapfoot{display:block}#read{display:block;margin-bottom:5px}aside{display:block}aside>hr{display:block}.controls{grid-template-columns:1fr}.map h2{font-size:16px}.ticks{font-size:10px}.head .sm{font-size:12px}.note{font-size:12px}.tab .row{gap:2px}.tab .dist{font-size:12px}.tab .arrow{font-size:15px}#map{margin:10px 0}.metrics output{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+<header class="row head"><div><div class="brand"><svg viewBox="0 0 24 20" aria-hidden="true"><path fill="#0a8878" d="M0 4 10 0l10 4-10 4zM0 8l10 4 10-4v4l-10 4-10-4z"/><circle fill="#ec903b" cx="20" cy="16" r="4"/></svg>FINAL-FINAL-v1</div><h1>학습 회차별 손 출발 영역</h1><p class="sm">색칠된 영역 전체에서 손의 제어점(EEF)을 균등하게 뽑습니다. 회차가 늘수록 주황색 영역이 넓어집니다.</p></div>
+<div class="inline"><span class="badge">구현 전 설계 · 선반 평면도</span><button id="reset">초기 화면</button></div></header>
+<div class="time">
+<div class="inline"><button id="run" aria-label="회차 자동 재생">▶</button><input id="iter" inputmode="numeric" aria-label="회차 직접 입력" value="15,000"><small>iter</small></div>
+<div class="line"><input id="time" type="range" min="0" max="30000" step="1" value="15000" aria-label="학습 회차"><div class="ticks"><span>0</span><span>5k</span><span>10k</span><span>15k</span><span>20k</span><span>25k</span><span>30k</span></div></div>
+<div class="row timebottom"><div class="jump" id="quick"></div><span id="status"></span></div>
+</div>
+<nav class="tabs" id="tabs" aria-label="방향별 비교 및 선택"></nav>
+<div class="layout">
+<section class="card map"><div class="row"><h2 id="mapTitle"></h2><div class="legend"><span><i class="sw old"></i>기존</span><span><i class="sw fresh"></i>추가</span><span><i class="sw off"></i>미개방</span><span><i class="sw hat"></i>간격 부족</span></div></div>
+<svg id="map" viewBox="0 0 1120 646" role="img" aria-label="선반 위의 물체, 목표, 손 출발 가능 영역"></svg>
+<div class="row mapfoot"><span id="read">지도에서 위치를 선택하면 손의 예상 범위를 볼 수 있습니다.</span><div class="inline"><button id="pick">한 점 추첨</button><button id="clear">선택 해제</button></div></div></section>
+<aside class="card">
+<div><div class="row"><h2 id="sideTitle"></h2><span class="tag" id="phase"></span></div><div class="rule" id="rule"></div>
+<div class="metrics"><div><small>내부 확장 거리</small><output id="cap"></output><small>mm · 기존 경계 기준</small></div><div><small>추가 영역 면적 비중</small><output id="share"></output><small>전체 허용 면적 기준</small></div></div>
+<div class="bar"><div class="old" id="oldBar"></div><div class="fresh" id="newBar"></div></div>
+<div class="row key"><span class="teal" id="oldArea"></span><span class="amber" id="newArea"></span></div>
+<hr><div class="samples"><div class="row"><label><input id="dots" type="checkbox" checked> 균등 추첨 300점</label><button id="shuffle">다시 추첨</button></div><div class="row" style="margin-top:8px"><span>추가 영역에 뽑힌 점</span><b class="amber" id="count"></b></div></div></div>
+<hr>
+<div><div class="row"><h3>경계 확대</h3><span class="sm" id="zoomtitle"></span></div>
+<svg id="zoom" viewBox="0 0 320 94" role="img" aria-label="기존 경계에서부터 열린 거리"></svg>
+<p class="widthNote" id="boundary"></p></div></aside>
+</div>
+<details class="card" id="geo"><summary>물체 위치와 손 크기 바꿔 보기</summary><div class="controls" id="controls"></div>
+<p class="note">모든 길이는 mm입니다. 기본 예시는 물체 87 × 87, 손 경계의 깊이 236, 폭 160, 손 중심은 EEF에서 +X로 42만큼 떨어진 고정 자세입니다. 값을 바꾸면 해당 자세의 경계와 추첨 면적을 다시 계산합니다.</p></details>
+<details class="card"><summary>현재 방향의 확장 일정과 비용 변경 시점</summary>
+<div class="scroll"><table><thead><tr><th>기준 회차</th><th>내부 확장 거리</th><th>외부 확장 거리</th><th>구간</th></tr></thead><tbody id="sched"></tbody></table></div>
+<p class="note">회차를 선택하면 그 시점으로 이동합니다. 첫 3,000회 동안 100회마다, 이후 10회마다 거리를 조금씩 늘립니다. 비용 변경 전후 100회는 확장을 멈추고 나머지 갱신 횟수에 맞춰 보간합니다.</p>
+<div class="scroll"><table><thead><tr><th>변경 항목</th><th>현재 값</th><th>최초 ~ 최종</th><th>간격</th></tr></thead><tbody id="cost"></tbody></table></div></details>
+<div class="box"><b>그림을 읽는 법</b>　선반 안쪽이 위, 로봇 방향이 아래입니다. 점은 손의 제어점이며, 물체에서 목표로 향하는 화살표는 대표 명령입니다. 외부 창은 선반 앞에 있는 두 개의 좁은 띠입니다. 고정된 출발 비율 없이 내부와 외부의 허용 면적에 비례해 뽑습니다.<br>
+<b>표시 범위</b>　선반 XY 후보 창과 손·물체의 직사각형 투영 간격을 계산한 개념도입니다. 실제 IK, 손바닥 법선, 관절과 선반 충돌, 목표 이동 통로, 장애물·가시성 검증 전이므로 최종 스폰 분포와 다를 수 있습니다. Push는 로봇 쪽에서 선반 안쪽으로 넓히는 명세의 잠정안을 따릅니다.</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'),clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi)),mm=x=>Number(x.toFixed(3)).toString(),rnd=x=>Number(x.toFixed(1));
+const dirs=[
+ {name:'Right',title:'오른쪽 밀기',arrow:'→',sign:1,start:5000,goal:[0,115],rule:'물체 왼쪽에서 출발합니다. 물체 옆을 거쳐 오른쪽까지 열립니다.'},
+ {name:'Left',title:'왼쪽 밀기',arrow:'←',sign:-1,start:5000,goal:[0,-115],rule:'물체 오른쪽에서 출발합니다. 물체 옆을 거쳐 왼쪽까지 열립니다.'},
+ {name:'Pull',title:'당기기',arrow:'↓',sign:-1,start:6000,goal:[115,0],rule:'오른쪽의 손바닥 방향에서 왼쪽의 손등 방향까지 엽니다. 목표 각도는 처음부터 ±15°입니다.'},
+ {name:'Push',title:'안쪽 밀기',arrow:'↑',sign:0,start:7000,goal:[-115,0],rule:'로봇 쪽(+X)에서 선반 안쪽(−X)으로 넓힙니다. 양옆으로 우회할 수 있고 외부 창은 사용하지 않습니다.'}
+];
+const costs=[['행동 변화',7500,-.005,-.03],['장애물 접촉',8500,-.012,-.12],['장애물 변위',8500,-.15,-1.5],['금지 반경 배율',9500,2,.5]];
+const changes=costs.flatMap(([name,start])=>Array.from({length:7},(_,i)=>({t:start+3000*i,name})));
+const frozen=t=>changes.some(a=>Math.abs(a.t-t)<=100);
+const knots=[0,1000,2000,3000,4000,6000,8000,10000,12000,14000,16000,18000];
+for(const d of dirs)d.ticks=knots.slice(1).map((end,i)=>{
+ let a=[],step=i<3?100:10;
+ for(let t=d.start+knots[i]+(i?step:0);t<=d.start+end;t+=step)if(!frozen(t))a.push(t);
+ return a;
+});
+function phase(d,t){
+ if(t<d.start)return 0;
+ let i=knots.findIndex(k=>d.start+k>t);
+ if(i<0)return 11;
+ const a=d.ticks[i-1];let j=a.findIndex(x=>x>t);
+ return i-1+(j<0?1:j/a.length);
+}
+const settings=[['cy','물체 좌우 위치 Y',-230,230,5,0],['cx','물체 깊이 위치 X',-30,30,5,0],['size','물체 한 변',60,120,1,87],['hand','손 전체 폭 Y',100,190,1,160],['dy','손 중심의 EEF 상대 Y',-20,20,1,0],['depth','손 전체 깊이 X',180,280,2,236]];
+const state={it:15000,dir:1,seed:925,point:null};
+function resetModel(){settings.forEach(([id,,,,,v])=>state[id]=v)}
+resetModel();
+function geometry(dir,it,st=state){
+ const d=dirs[dir],s=d.sign, push=!s, {cy,cx,size,hand,dy,depth}=st, dx=42;
+ const R=(size+hand)/2+3,W=R*2, A=cx+199;
+ const baseY=cy-dy-s*R;
+ const insideMax=push?A:449-s*baseY, outsideMax=push?0:180+R+s*dy;
+ const p=phase(d,it),idx=Math.floor(p);
+ function caps(end){
+  let prev=0;
+  return [0,5,10,20,...(push?[.15,.25,.40,.55,.70,.80,.90].map(r=>r*A):[.15*W,.30*W,.50*W,.75*W,W,W+20,W+60]),end].map(x=>prev=clamp(x,prev,end));
+ }
+ const inside=caps(insideMax),outside=caps(outsideMax);
+ const at=a=>a[idx]+(p-idx)*(a[Math.min(11,idx+1)]-a[idx]);
+ const L=at(inside),E=at(outside);
+ const windows=[[-199,199,-449,449,false,L]];
+ if(!push)windows.push([281,299,cy-180,cy-100,true,E],[281,299,cy+100,cy+180,true,E]);
+ const b=(x,y)=>push?cx-x:s*(y+dy-cy)+R;
+ function type(x,y,l){
+  let offset=b(x,y);
+  if(offset>l+1e-8)return 'closed';
+  const gx=Math.abs(x+dx-cx)-(depth+size)/2,gy=Math.abs(y+dy-cy)-(hand+size)/2;
+  if(push?(gx<3&&gy<10):(offset>0&&offset<W&&gx<10))return 'gap';
+  return offset<=0?'old':'new';
+ }
+ const zones=[],eligible=[],totals={old:0,new:0,closed:0,gap:0,ext:0};
+ function cuts(lo,hi,vals){return [...new Set([lo,...vals.filter(x=>lo<x&&x<hi),hi])].sort((a,b)=>a-b)}
+ // Each inequality has an axis-aligned boundary. Partition once at all edges.
+ for(const [x0,x1,y0,y1,ext,l] of windows){
+  const gx=(depth+size)/2+(push?3:10),gy=(hand+size)/2+10;
+  const xs=cuts(x0,x1,[cx-dx-gx,cx-dx+gx,...(push?[cx,cx-l]:[])]);
+  const ys=cuts(y0,y1,push?[cy-dy-gy,cy-dy+gy]:[baseY,baseY+s*W,baseY+s*l]);
+  for(let i=1;i<xs.length;i++)for(let j=1;j<ys.length;j++){
+   let x=xs[i-1],y=ys[j-1],w=ys[j]-y,h=xs[i]-x;
+   let kind=type(x+h/2,y+w/2,l),cell={x,y,w,h,area:w*h,kind,ext};
+   if(cell.area<1e-8)continue;
+   zones.push(cell);totals[kind]+=cell.area;
+   if(kind==='old'||kind==='new'){eligible.push(cell);if(ext)totals.ext+=cell.area}
+  }
+ }
+ const total=totals.old+totals.new;
+ function classify(x,y){const win=windows.find(a=>x>=a[0]&&x<=a[1]&&y>=a[2]&&y<=a[3]);return win?type(x,y,win[5]):'out'}
+ return {dir,d,s,push,cy,cx,size,hand,dy,depth,dx,R,W,A,baseY,p,L,E,inside,outside,windows,zones,eligible,totals,total,b,classify};
+}
+function samples(m,n,seed){
+ // Independent uniform XY draws in the union, without prescribing a side.
+ let s=seed>>>0;function rng(){s=(Math.imul(1664525,s)+1013904223)>>>0;return (s+.5)/4294967296}
+ let a=[];
+ if(!m.total)return a;
+ for(let i=0;i<n;i++){
+  let f=rng()*m.total,c;
+  for(c of m.eligible){f-=c.area;if(f<0)break}
+  a.push({x:c.x+rng()*c.h,y:c.y+rng()*c.w,kind:c.kind,ext:c.ext});
+ }
+ return a;
+}
+const rect=(x,y,w,h,fill,attr='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" '+attr+'/>';
+const circ=(x,y,r,fill,attr='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+attr+'/>';
+const line=(x,y,X,Y,color,width=1,attr='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+color+'" stroke-width="'+width+'" '+attr+'/>';
+const textAt=(x,y,txt,sz=17,col='#475f70',anchor='middle',attr='')=>'<text x="'+x+'" y="'+y+'" fill="'+col+'" font-size="'+sz+'" text-anchor="'+anchor+'" '+attr+'>'+txt+'</text>';
+const colors={old:'#95ddce',new:'#ffbc71',closed:'#e9eff2',gap:'#f6e6d7'};
+const dotColors={old:'#08766b',new:'#b44c0d'};
+const labels={old:'기존 영역',new:'추가 영역',closed:'아직 열리지 않은 위치',gap:'손·물체 간격 부족',out:'후보 창 밖'};
+const pct=(n,d)=>d?Number((100*n/d).toFixed(2))+'%':'—';
+const sign=x=>(x>0?'+':'')+Math.round(x);
+function draw(m,mini=false,points=[]){
+ const {dir,d,cy,cx,push,s,size,L,baseY}=m;
+ const col='#6142c0',hh=mini?14:6;
+ let svg=mini?'':'<defs><pattern id="hatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="11" height="11" fill="#f8eee0"/><path d="M0 0V11" stroke="#d8b68e" stroke-width="3"/></pattern></defs>';
+ svg+='<g transform="translate('+(mini?'510 205':'560 282')+')">';
+ svg+=rect(-500,-200,1000,400,'#fbfcfc','stroke="#adc1cc" stroke-width="'+(mini?6:2)+'" rx="4"');
+ for(let kind of Object.keys(colors)){
+  let path=m.zones.filter(r=>r.kind===kind).map(c=>'M'+c.y+' '+c.x+'h'+c.w+'v'+c.h+'h'+(-c.w)+'Z').join('');
+  svg+='<path d="'+path+'" fill="'+(kind==='gap'&&!mini?'url(#hatch)':colors[kind])+'" shape-rendering="crispEdges"/>';
+ }
+ if(!mini){
+  for(let i=-400;i<=400;i+=100){
+   svg+=line(i,-199,i,199,'#38596d',1,'opacity=".16"');
+   if(i%200===0)svg+=textAt(i,-213,sign(i),18,'#506776','middle','class="num"')
+  }
+  for(let i=-200;i<=200;i+=100){
+   svg+=line(-500,i,500,i,'#38596d',1,'opacity=".17"');
+   svg+=textAt(-511,i+6,sign(i),17,'#506776','end','class="num"')
+  }
+  svg+=textAt(0,-251,'−X   선반 안쪽',19)+textAt(-500,-251,'−Y   왼쪽',18,'#566f7b','start')+textAt(500,-251,'오른쪽   +Y',18,'#566f7b','end');
+  svg+=textAt(-500,240,'내부 EEF 창   ±449 × ±199 mm',17,'#56707f','start');
+  svg+=textAt(500,240,push?'Push  ·  외부 창 없음':'외부 창   X +281 ~ +299 mm',17,'#56707f','end');
+  svg+=textAt(0,344,'+X   로봇 쪽',19);
+  for(const [x0,x1,y0,y1,ext] of m.windows){
+   svg+=rect(y0,x0,y1-y0,x1-x0,'none','stroke="#718b99" stroke-width="1.6" '+(ext?'':'stroke-dasharray="6 6"'));
+  }
+  const bd=push?cx:baseY, edge=push?cx-L:baseY+s*L;
+  const mark=(z,c,w,style)=>push?line(-449,z,449,z,c,w,style):line(z,-199,z,199,c,w,style);
+  svg+=mark(bd,'#1e635f',2.4,'stroke-dasharray="8 6"');
+  if(L>0)svg+=mark(edge,'#ad500e',2.6,'');
+  svg+=textAt(-500,295,'100 mm',16,'#506776','start')+line(-500,268,-400,268,'#506776',2)+line(-500,263,-500,273,'#506776',2)+line(-400,263,-400,273,'#506776',2);
+  for(const q of points)svg+=circ(q.y,q.x,3.25,dotColors[q.kind],'opacity=".82"');
+ }
+ const gx=cx+d.goal[0],gy=cy+d.goal[1],angle=[0,180,90,-90][dir];
+ svg+=circ(gy,gx,mini?32:30,'#efeaff','stroke="'+col+'" stroke-width="'+(mini?7:2.6)+'" stroke-dasharray="'+(mini?'100 0':'5 4')+'"');
+ svg+=line(cy,cx,gy,gx,col,hh);
+ svg+='<path d="M2 0L-'+(mini?33:17)+' -'+(mini?23:10)+'V'+(mini?23:10)+'Z" fill="'+col+'" transform="translate('+gy+' '+gx+') rotate('+angle+')"/>';
+ svg+=rect(cy-size/2,cx-size/2,size,size,'#1d3a50','rx="7" stroke="#fff" stroke-width="2.5"');
+ if(!mini){
+  svg+=textAt(cy,cx+6,'물체',17,'#fff');
+  svg+=textAt(gy+(dir===0?40:dir===1?-40:40),gx+6,'목표',17,col,dir===1?'end':'start','paint-order="stroke" stroke="white" stroke-width="5"');
+  svg+='<g id="focus"></g>';
+ }
+ return svg+'</g>';
+}
+let current,points,token,playing=false;
+function inspect(q){
+ const m=current;
+ if(!q){$('focus').innerHTML='';$('read').textContent='지도에서 위치를 선택하면 손의 예상 범위를 볼 수 있습니다.';return}
+ const {x,y}=q,k=m.classify(x,y),c=dotColors[k]||'#9f3540';
+ let bx=x+m.dx,by=y+m.dy;
+ const pullSide=m.dir===2 && (k==='old'||k==='new') ? (m.b(x,y)<=0?'손바닥 방향':m.b(x,y)>=m.W?'손등 방향':'방향 전환 구간'):'';
+ $('focus').innerHTML=rect(by-m.hand/2,bx-m.depth/2,m.hand,m.depth,'#ffffff60','rx="8" stroke="'+c+'" stroke-width="3" stroke-dasharray="8 5"')+circ(y,x,8,c,'stroke="white" stroke-width="3"')+textAt(y+14,x-11,'EEF',17,c,'start','paint-order="stroke" stroke="white" stroke-width="5"');
+ $('read').textContent=labels[k]+(pullSide?' · '+pullSide:'')+'  ·  X '+sign(x)+' / Y '+sign(y)+' mm'+(k==='out'?'':'  ·  경계 기준 '+rnd(m.b(x,y))+' mm');
+}
+function drawZoom(m){
+ const n=m.L<=5?5:m.L<=10?10:m.L<=20?20:m.L<=60?60:Math.ceil(m.inside[11]/50)*50;
+ const x=58+242*m.L/n;
+ let svg=rect(8,29,50,26,colors.old)+rect(58,29,242,26,colors.closed)+rect(58,29,x-58,26,colors.new);
+ for(let i=0;i<=5;i++){let xx=58+242*i/5;svg+=line(xx,55,xx,61,'#7e94a1')+textAt(xx,77,i*n/5,11,'#486072','middle','class="num"')}
+ svg+=line(58,24,58,58,'#14786e',1.5,'stroke-dasharray="3 3"')+line(x,22,x,56,'#b14c0b',2);
+ svg+=textAt(clamp(x,58,280),15,mm(m.L)+' mm',12,'#a54400');
+ svg+=textAt(32,46,'기존',11,'#096459');
+ $('zoom').innerHTML=svg;
+ $('zoomtitle').textContent='0 ~ '+n+' mm';
+ $('boundary').textContent=(m.push?'0은 물체 중심 X입니다. 내부 창의 안쪽 끝까지 '+mm(m.A)+' mm입니다.':'0은 손 전체와 물체가 3 mm 떨어진 경계입니다. '+mm(m.W/2)+' mm에서 중심 Y가 같아지고 '+mm(m.W)+' mm에서 반대쪽에 완전히 놓입니다.')+' 눈금은 거리만 표시합니다.';
+}
+function render(){
+ const t=state.it;
+ $('time').value=t;$('time').style.setProperty('--pct',100*t/30000+'%');
+ $('iter').value=fmt(t);
+ let models=dirs.map((d,i)=>geometry(i,t));current=models[state.dir];
+ const m=current,d=m.d;
+ for(const item of models){
+  const i=item.dir,b=$('tab'+i);b.setAttribute('aria-pressed',String(i===state.dir));
+  b.querySelector('.dist').textContent=rnd(item.L)+' mm';
+  b.querySelector('svg').innerHTML=draw(item,true);
+ }
+ $('mapTitle').textContent=d.arrow+'  '+d.name+' · '+d.title;
+ $('sideTitle').textContent='출발 위치 규칙';$('phase').textContent=m.p===0?'기본 영역만':m.p===11?'전체 개방':'확장 중';
+ $('rule').textContent=d.rule;
+ $('cap').textContent=mm(m.L);$('share').textContent=pct(m.totals.new,m.total);
+ $('oldBar').style.width=pct(m.totals.old,m.total);$('newBar').style.width=pct(m.totals.new,m.total);
+ $('oldArea').textContent='기존 '+fmt(Math.round(m.totals.old/100))+' cm²';
+ $('newArea').textContent='추가 '+fmt(rnd(m.totals.new/100))+' cm²';
+ points=samples(m,300,state.seed);
+ $('count').textContent=points.filter(x=>x.kind==='new').length+' / '+points.length;
+ $('map').innerHTML=draw(m,false,$('dots').checked?points:[]);
+ inspect(state.point);drawZoom(m);
+ let freeze=[...new Set(changes.filter(c=>Math.abs(c.t-t)<=100).map(c=>c.name))];
+ $('status').textContent=m.p===0?'확장 시작  '+fmt(d.start)+'회':m.p===11?'출발 영역 확장 완료':frozen(t)?'확장 고정  ·  '+freeze.join(' / '):'다음 갱신  '+fmt(d.ticks.flat().find(x=>x>t))+'회';
+ let next=[['처음',0],['시작 직전',d.start-1],['+5 mm',d.start+1000],['+20 mm',d.start+3000],[m.push?'40% 깊이':'중심 일치',d.start+8000],['전체 개방',d.start+18000]];
+ if($('quick').dataset.index!==String(state.dir)){
+ $('quick').innerHTML=next.map(([title,k])=>'<button data-go="'+k+'">'+title+'</button>').join('');$('quick').dataset.index=state.dir}
+ $('sched').innerHTML=knots.map((off,i)=>'<tr class="'+(i===Math.floor(m.p)?'active':'')+'"><td><button data-go="'+(d.start+off-(i?0:1))+'">'+fmt(d.start+off-(i?0:1))+'</button></td><td>'+mm(m.inside[i])+' mm</td><td>'+(m.push?'—':mm(m.outside[i])+' mm')+'</td><td>'+(i===0?'확장 직전':i===11?'전체 개방':'시작 후 '+fmt(off)+'회')+'</td></tr>').join('');
+ $('cost').innerHTML=costs.map(([name,first,from,to])=>{
+ let f=clamp(Math.floor((t-first)/3000)+1,0,7)/7;
+ return '<tr><td>'+name+'</td><td>'+(from+f*(to-from)).toFixed(5)+'</td><td>'+fmt(first)+' ~ '+fmt(first+18000)+'</td><td>3,000</td></tr>'
+ }).join('');
+}
+function stop(){clearInterval(token);playing=false;$('run').textContent='▶';$('run').setAttribute('aria-label','회차 자동 재생')}
+function go(v){stop();if(Number.isFinite(v))state.it=clamp(Math.round(v),0,30000);state.point=null;render()}
+$('run').onclick=()=>{
+ if(playing){stop();return}
+ if(state.it===30000)state.it=0;state.point=null;playing=true;$('run').textContent='Ⅱ';$('run').setAttribute('aria-label','일시 정지');
+ token=setInterval(()=>{state.it=Math.min(30000,state.it+100);render();if(state.it===30000)stop()},85)
+};
+$('tabs').innerHTML=dirs.map((d,i)=>'<button id="tab'+i+'" class="tab card" aria-label="'+d.name+' '+d.title+'"><span class="row"><span><span class="arrow">'+d.arrow+'</span><strong>'+d.name+'</strong></span><span class="dist"></span></span><svg viewBox="0 0 1020 510" aria-hidden="true"></svg><span class="micro">'+fmt(d.start)+' ~ '+fmt(d.start+18000)+'회</span></button>').join('');
+dirs.forEach((d,i)=>$('tab'+i).onclick=()=>{state.dir=i;go(state.it)});
+$('time').oninput=e=>go(+e.target.value);
+$('iter').onfocus=e=>{stop();e.target.select()};
+$('iter').onchange=e=>go(Number(e.target.value.replaceAll(',','')));
+$('iter').onkeydown=e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){e.target.value=fmt(state.it);e.target.blur()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+$('pick').onclick=()=>{stop();state.point=samples(current,1,++state.seed*10009)[0];inspect(state.point)};
+$('clear').onclick=()=>{state.point=null;inspect(null)};
+$('map').onclick=e=>{stop();let p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('map').getScreenCTM().inverse());state.point={x:p.y-282,y:p.x-560};inspect(state.point)};
+$('shuffle').onclick=()=>{state.seed+=7919;$('dots').checked=true;go(state.it)};
+$('dots').onchange=render;
+function configure(){
+ $('controls').innerHTML=settings.map(([key,title,min,max,step,v])=>'<label>'+title+'<output id="v'+key+'">'+v+' mm</output><input type="range" id="g'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>').join('');
+ for(let [key] of settings)$('g'+key).oninput=e=>{state[key]=+e.target.value;$('v'+key).value=state[key]+' mm';go(state.it)}
+}
+$('reset').onclick=()=>{resetModel();state.dir=1;state.seed=925;$('dots').checked=true;configure();go(15000)};
+configure();render();
+</script>
+</body></html>
