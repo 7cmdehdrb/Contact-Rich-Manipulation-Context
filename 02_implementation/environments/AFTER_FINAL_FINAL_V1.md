@@ -14,6 +14,25 @@ python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Fi
 
 [환경 설정](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/envs/after_final_final_envs.py) · [런타임](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/runtime/after_final_final.py) · [PPO 설정](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/agent/after_final_final_ppo_cfg.py)
 
+## Object 파생 환경
+
+`Final-Final-v1-Object`는 일반 v1에서 물체 종류만 확장한다. `Inspire-Sweep-After-Final-Final-v1-Object`도 같은 설정에 등록했다. 학습 실험명은 `inspire_sweep_after_final_final_v1_object`다.
+
+```powershell
+python src/inspire_sweep_baseline/scripts/train.py --task Final-Final-v1-Object --num_envs 2048 --headless --seed 42
+```
+
+| 추가 물체 | 이름 | 최대 외형, mm | 바닥, mm | 충돌체 |
+|---|---|---|---|---|
+| A 좁은 굽 텀블러 | `tumbler` | Ø68 × 120 | Ø38 | 볼록 껍질 1개 |
+| B 납작한 타원형 병 | `oval_bottle` | 74 × 38 × 120 | 56 × 26 | 몸체와 뚜껑 각각 1개, 단일 강체 |
+
+기존 8종 뒤에 A와 B를 붙였다. 생성 시 각 환경의 타겟은 10종 중 균등 추첨한다. 장애물 16슬롯에는 10종을 하나씩 놓고 6종을 한 번씩 더 넣는다. 중복 6종은 환경 번호에 따라 순환한다. 실제 활성 장애물은 기존 배치 규칙에 따라 최대 10개이므로 한 에피소드에 A와 B가 모두 보인다는 보장은 없다.
+
+v1의 등방 배율 0.9~1.5, 배율과 독립인 질량 0.345~0.750 kg, 정지 마찰계수 0.235~0.395, 운동 마찰계수 0.188~0.316을 적용한다. 마찰은 기존 4,096개 버킷에서 뽑는다. 리셋 시 슬롯별 종류·배율·물성은 고정하며 위치·방향·활성 집합은 부모 규칙을 따른다. 제어, 보상, 종료, 관측, 커리큘럼, PPO 설정은 일반 v1과 같다.
+
+[2뷰 녹화](../../../../src/inspire_sweep_baseline/scripts/record_two_views.py)에서 이 환경을 지정하면 `--target-kind tumbler` 또는 `--target-kind oval_bottle`로 타겟만 고정할 수 있다. [후보 비교](../logs/2026-12-17_v1_object_candidates.md) · [구현 및 검증](../logs/2026-12-17_final_final_v1_object.md)
+
 ## Stablized 파생 환경
 
 `Inspire-Sweep-After-Final-Final-v1-Stablized`는 위 일반 v1에서 [핸드를 포함한 접촉 실험](../logs/2026-12-15_contact_box_hand.md)의 CEM 선정 후보 `g1_03`을 적용한다. [검증 및 변경 대조](../logs/2026-12-16_final_final_v1_stablized.md)

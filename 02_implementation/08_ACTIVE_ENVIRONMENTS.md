@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-17 **Final-Final-v1-Object**는 일반 v1의 타겟과 장애물에 좁은 굽 텀블러와 납작한 타원형 병을 추가한다. 생성 시 10종에서 타겟을 추첨하고 장애물 16슬롯에 10종을 배정한다. [실행과 물성](environments/AFTER_FINAL_FINAL_V1.md#object-파생-환경) · [검증](logs/2026-12-17_final_final_v1_object.md)
+
 2026-12-16 **Inspire-Sweep-After-Final-Final-v1-Stablized**는 일반 v1의 타겟, 장애물과 관절형 Inspire 핸드에 `g1_03` 접촉 설정을 적용한다. [설정과 실행](environments/AFTER_FINAL_FINAL_V1.md#stablized-파생-환경) · [검증 기록](logs/2026-12-16_final_final_v1_stablized.md)
 
 2026-12-16 **Inspire-Sweep-After-Final-Final-v1**은 일반 v0를 상속한다. 전진액에는 실이동 방향의 코사인 8제곱을 적용한다. 네 방향 모두 기본 영역과 새로 열린 영역을 합쳐 면적에 비례해 뽑는다. [실행·일정·계측](environments/AFTER_FINAL_FINAL_V1.md) · [검증 기록](logs/2026-12-16_final_final_v1_implementation.md)
