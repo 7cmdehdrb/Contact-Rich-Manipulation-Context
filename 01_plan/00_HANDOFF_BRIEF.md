@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-12-18 **Final-Final-v3**에 관측 비교용 환경 4개를 추가했다. [실험별 실행 ID](../02_implementation/environments/AFTER_FINAL_FINAL_V3.md#관측-제거-실험) · [대조와 검증](../02_implementation/logs/2026-12-18_final_final_v3_ablations.md)
+
 2026-12-18 **Inspire-Sweep-After-Final-Final-v3** 추가. v1-Object의 10종을 유지하고 손 출발은 21,000회에서 멈추며 장애물 금지 반경은 31,000회부터 1.0r로 유지한다. [실행](../02_implementation/environments/AFTER_FINAL_FINAL_V3.md) · [검증](../02_implementation/logs/2026-12-18_final_final_v3.md)
 
 2026-12-17 **Final-Final-v1-Object** 추가. 일반 v1에서 타겟과 장애물의 후보를 기존 8종과 텀블러·타원형 병까지 10종으로 확장했다. 타겟 1슬롯과 장애물 16슬롯을 유지한다. [실행](../02_implementation/environments/AFTER_FINAL_FINAL_V1.md#object-파생-환경) · [검증](../02_implementation/logs/2026-12-17_final_final_v1_object.md)

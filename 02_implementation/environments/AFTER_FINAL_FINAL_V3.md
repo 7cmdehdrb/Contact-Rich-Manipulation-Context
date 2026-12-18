@@ -30,6 +30,22 @@ python src/inspire_sweep_baseline/scripts/train.py --task Inspire-Sweep-After-Fi
 
 회차마다 선형 보간한다. 1.0r은 통로 등 금지 영역에서 장애물 반경만큼 중심을 이격하는 조건이다. 물체 간 분리와 초기 손 충돌 검사는 유지한다. Curriculum에는 forbidden_radius_scale, lateral_spawn_phase, pull_spawn_phase, push_spawn_phase가 남는다.
 
+## 관측 제거 실험
+
+네 환경은 v3를 직접 상속한다. 물체 10종, 제어, 센서 하드웨어, 물리 기반 보상, 종료, 커리큘럼과 감마 0.98은 동일하다. actor와 critic은 각각 policy와 obstacles 그룹을 사용한다. 아래 입력은 각 모델의 첫 번째 은닉층에 들어가는 차원이다.
+
+| Gym ID | policy | 장애물 입력 | 첫 층 입력 | 실험명 접미사 |
+|---|---:|---:|---:|---|
+| `Inspire-Sweep-After-Final-Final-v3` | 108 | 16 | 124 | 없음 |
+| `Inspire-Sweep-After-Final-Final-v3-wo_FT` | 102 | 16 | 118 | `_wo_ft` |
+| `Inspire-Sweep-After-Final-Final-v3-wo_Tactile` | 91 | 16 | 107 | `_wo_tactile` |
+| `Inspire-Sweep-After-Final-Final-v3-wo_Sensor` | 85 | 16 | 101 | `_wo_sensor` |
+| `Inspire-Sweep-After-Final-Final-v3-wo_Encoder` | 108 | 176 | 284 | `_wo_encoder` |
+
+실행 명령의 `--task`에 위 ID를 넣는다. 실험명은 `inspire_sweep_after_final_final_v3` 뒤에 표의 접미사를 붙인다. 센서 실험은 [기존 관측 구성](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/mdp/observations/prof_final.py)으로 손목 F/T 6개, 촉각 17개 또는 두 항목 23개를 제거한다. F/T가 관측에서 빠져도 손목 힘과 모멘트 변화 비용은 계속 계산한다.
+
+모든 환경이 장애물 16슬롯에서 각각 유효 표시 1개와 OBB 10개를 읽는다. `wo_Encoder`는 [ProfFinalFlattenModel](../../../../src/inspire_sweep_baseline/inspire_sweep_baseline/agent/prof_final_models.py)을 양쪽에 적용해 비활성 슬롯을 0으로 유지하고 176차원을 순서대로 연결한다. 정책 및 가치 함수의 256 → 128 → 64 은닉층은 유지한다. 입력 폭이 다르므로 각 실험은 해당 모델 구조의 체크포인트를 사용한다. [대조와 학습 검증](../logs/2026-12-18_final_final_v3_ablations.md)
+
 ## 장기 학습 시 확인할 항목
 
 [설계 검토](../logs/2026-12-18_spawn_curriculum_review.md)의 1,000회 간격 고정 평가와 2,000회 연기 기준은 실험 운영 제안이다. v3 자체는 절대 회차를 사용하며 평가 결과로 자동 연기하지 않는다. 기본 출발과 반대편의 접촉률 및 성공률, 물체별 전도율, 장애물 이동량을 구분해 관찰한다.
