@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-18 **Inspire-Sweep-After-Final-Final-v3**는 v1-Object의 10종에 메시 기반 낙하 판정 2종, 감마 0.98, 고정 비용과 배치 일정을 적용한다. [실행과 설정](environments/AFTER_FINAL_FINAL_V3.md) · [검증](logs/2026-12-18_final_final_v3.md)
+
 2026-12-17 **Final-Final-v1-Object**는 일반 v1의 타겟과 장애물에 좁은 굽 텀블러와 납작한 타원형 병을 추가한다. 생성 시 10종에서 타겟을 추첨하고 장애물 16슬롯에 10종을 배정한다. [실행과 물성](environments/AFTER_FINAL_FINAL_V1.md#object-파생-환경) · [검증](logs/2026-12-17_final_final_v1_object.md)
 
 2026-12-16 **Inspire-Sweep-After-Final-Final-v1-Stablized**는 일반 v1의 타겟, 장애물과 관절형 Inspire 핸드에 `g1_03` 접촉 설정을 적용한다. [설정과 실행](environments/AFTER_FINAL_FINAL_V1.md#stablized-파생-환경) · [검증 기록](logs/2026-12-16_final_final_v1_stablized.md)
