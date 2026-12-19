@@ -1,5 +1,7 @@
 # 현재 개발 인계
 
+2026-12-20 **Final-Final-v4 및 v4-TiltRate** 구현. 사용자 정정에 따라 타겟 14종 모두 밑면 이동 기준을 쓴다. 초기 기울기 비용과 비교용 기울기 각속도 비용은 타겟 6종만 해당한다. [실행](../02_implementation/environments/AFTER_FINAL_FINAL_V4.md) · [검증](../02_implementation/logs/2026-12-20_final_final_v4.md) · [명세](environments/2026-12-20_FINAL_FINAL_V4_SPEC.md)
+
 2026-12-18 **Final-Final-v3**에 관측 비교용 환경 4개를 추가했다. [실험별 실행 ID](../02_implementation/environments/AFTER_FINAL_FINAL_V3.md#관측-제거-실험) · [대조와 검증](../02_implementation/logs/2026-12-18_final_final_v3_ablations.md)
 
 2026-12-18 **Inspire-Sweep-After-Final-Final-v3** 추가. v1-Object의 10종을 유지하고 손 출발은 21,000회에서 멈추며 장애물 금지 반경은 31,000회부터 1.0r로 유지한다. [실행](../02_implementation/environments/AFTER_FINAL_FINAL_V3.md) · [검증](../02_implementation/logs/2026-12-18_final_final_v3.md)

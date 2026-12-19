@@ -1,5 +1,7 @@
 # Revision · Holding · Final 환경 안내
 
+2026-12-20 **Inspire-Sweep-After-Final-Final-v4**와 **v4-TiltRate**는 14종 모두 밑면으로 Sweep을 계산한다. 6종에만 초기 기울기 비용을 적용하고 TiltRate에서 기울기 증가 속도 비용을 더한다. [실행 및 복구](environments/AFTER_FINAL_FINAL_V4.md) · [검증](logs/2026-12-20_final_final_v4.md)
+
 2026-12-18 **Final-Final-v3 관측 제거 실험**으로 wo_FT, wo_Tactile, wo_Sensor, wo_Encoder를 추가했다. [등록 ID와 입력 차원](environments/AFTER_FINAL_FINAL_V3.md#관측-제거-실험) · [학습 검증](logs/2026-12-18_final_final_v3_ablations.md)
 
 2026-12-18 **Inspire-Sweep-After-Final-Final-v3**는 v1-Object의 10종에 메시 기반 낙하 판정 2종, 감마 0.98, 고정 비용과 배치 일정을 적용한다. [실행과 설정](environments/AFTER_FINAL_FINAL_V3.md) · [검증](logs/2026-12-18_final_final_v3.md)
